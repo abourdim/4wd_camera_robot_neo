@@ -2,7 +2,7 @@
 
 The adapter replaces the AI-Thinker ESP32-CAM in the main board's U1 sockets:
 two 1x8 male headers underneath, at the exact ESP32-CAM pin geometry, and two 1x8
-female sockets on top for the SuperMini. See docs/esp32c3_supermini_study.md.
+female sockets on top for the SuperMini. See docs/design/esp32c3_supermini_study.md.
 
 Run from kicad/ with KiCad's Python:
     "/c/Program Files/KiCad/9.0/bin/python.exe" scripts/make_c3_adapter.py sch
@@ -19,7 +19,7 @@ import sys
 import uuid
 
 NAME = "adapter_c3_supermini"
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", NAME)
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "adapters", NAME)
 SYMDIR = r"C:\Program Files\KiCad\9.0\share\kicad\symbols"
 FPDIR = r"C:\Program Files\KiCad\9.0\share\kicad\footprints"
 KICAD_CLI = r"C:\Program Files\KiCad\9.0\bin\kicad-cli.exe"

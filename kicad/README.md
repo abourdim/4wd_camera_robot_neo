@@ -1,7 +1,7 @@
 # 4WD camera robot (4wd_camera_robot): KiCad project, v1
 
 One 2-layer board in the chassis outline (about 135 × 158 mm with the corner ears), routed. Design intent and background are in the spec,
-[../docs/4wd_camera_robot_spec.html](../docs/4wd_camera_robot_spec.html) (draft 0.27). The top-level
+[../docs/design/4wd_camera_robot_spec.html](../docs/design/4wd_camera_robot_spec.html) (draft 0.27). The top-level
 overview is [../README.md](../README.md).
 
 ## Files
@@ -12,11 +12,11 @@ overview is [../README.md](../README.md).
 | `fp-lib-table`, `sym-lib-table` | Project library tables (`4wd_camera_robot` symbol and footprint libraries) |
 | `kicad_parts/` | Project symbols, footprints (copies from v5.2/v8 plus hand-solder variants) and 3D models |
 | `outputs/4wd_camera_robot_schematic.pdf` | Schematic, one A0 sheet: a framed section per function, a dashed box per circuit group |
-| `outputs/4wd_camera_robot_bom.csv` | BOM grouped by value, with `LCSC`, `LCSC status` (ok = checked, check = proposed) and `MPN / note`. Last refreshed 8 December 2026: it misses J24 and the bulk capacitors C13–C16 |
-| `production/` | JLCPCB files from the Fabrication Toolkit plugin (9 December 2026): Gerber zip, `bom.csv`, `positions.csv`, `designators.csv`, `netlist.ipc`; `bom_cms.csv` / `bom_tht.csv` split SMD and through-hole. Settings in `fabrication-toolkit-options.json` |
+| `outputs/4wd_camera_robot_bom.csv` | BOM grouped by value, with `LCSC`, `LCSC status` (ok = checked, check = proposed) and `MPN / note`. Last refreshed 8 December 2026: it misses J24 and the bulk capacitors C13–C16 (the LED, 100 nF, PCF8574 and 330 Ω lines were updated for the NeoPixel rings on 11 December 2026) |
+| `production/` | JLCPCB files from the Fabrication Toolkit plugin (11 December 2026): Gerber zip, `bom.csv`, `positions.csv`, `designators.csv`, `netlist.ipc`; `bom_cms.csv` / `bom_tht.csv` split SMD and through-hole. Settings in `fabrication-toolkit-options.json` |
 | `svg/` | SVG exports of board layers (Edge.Cuts, courtyards, F.Cu) and LightBurn parts (caster, N20 bracket) |
-| `adapter_c3_supermini/` | ESP32-C3 SuperMini plug-in adapter for the U1 sockets. See its [README](adapter_c3_supermini/README.md) |
-| `adapter_sr04_riser/`, `adapter_vl53l0x_riser/` | Risers that lift the HC-SR04P or the VL53L0X above the OLED eyes. See their READMEs ([SR04](adapter_sr04_riser/README.md), [VL53L0X](adapter_vl53l0x_riser/README.md)) |
+| `adapters/adapter_c3_supermini/` | ESP32-C3 SuperMini plug-in adapter for the U1 sockets. See its [README](adapters/adapter_c3_supermini/README.md) |
+| `adapters/adapter_sr04_riser/`, `adapters/adapter_vl53l0x_riser/` | Risers that lift the HC-SR04P or the VL53L0X above the OLED eyes. See their READMEs ([SR04](adapters/adapter_sr04_riser/README.md), [VL53L0X](adapters/adapter_vl53l0x_riser/README.md)) |
 | `outputs/4wd_camera_robot.net` | Netlist |
 | `outputs/erc.rpt`, `outputs/drc.rpt` | Check reports |
 | `outputs/renders/` | 3D renders (refreshed 10 December 2026): `routed_top.png`, `routed_bottom.png`, `render_top.png`, `render_bottom.png`, `render_iso.png`; `front_modules.png` and `j18_charge_port.png` are older views |
@@ -32,14 +32,14 @@ overview is [../README.md](../README.md).
 | Battery | 1 × 18650 holder BT1, LiPo on J1 (JST-PH) or wires on the 2-pin screw terminal J3 (Phoenix MPT 2.54 mm, added 10 December 2026); DW01A (U4) + 2 × AO3400A protection |
 | Bulk capacitors | On VSYS, one per rear corner, fit one of each pair: C13/C14 4700 µF 16 V (D16 × 20 mm, LCSC C47896) or C15/C16 10000 µF 16 V (D16 × 35 mm, C240406), 7.5 mm pitch. The pairs share holes. C12 470 µF stays |
 | Power switching | Soft power button SW2 or slide switch SW3 (fit one); AO3401A P-FETs for reverse block, load sharing and the main switch; power hold from the XL9535 |
-| 3.3 V | TPS63001 buck-boost (U6, VSON-10) with 1.5 µH L1 |
-| Motors | 4 × N20 on brackets M3–M6; 4 × L9110S drivers (U14, U15, U17, U18); motor pads J6, J8, J15, J17 next to the drivers, each with a parallel 2-pin pad near its motor (J7, J9, J16, J18).* The 3D view shows 43 mm mecanum wheels (top rollers form an X seen from above: FL and RR hand A, FR and RL hand B); `scripts/set_mecanum.py plain` switches back to the plain wheels, `scripts/make_mecanum_wrl.py` rebuilds the models. Renders: `outputs/renders/render_mecanum_top.png`, `render_mecanum_iso.png` |
+| 3.3 V | AP2112K-3.3 LDO (U6, SOT-23-5, LCSC C51118): 600 mA, about 0.2 V dropout at 0.5 A. It replaced the TPS63001 buck-boost and its 1.5 µH L1 on 11 December 2026 (leadless VSON-10, hard to hand-solder). +3V3 holds 3.3 V down to a cell of about 3.5 V, then follows the cell |
+| Motors | 4 × N20 on brackets M3–M6; 4 × L9110S drivers (U14, U15, U17, U18); motor pads J6, J8, J15, J17 next to the drivers, each with a parallel 2-pin pad near its motor (J7, J9, J16, J18).* Plain 43 mm wheels (since 11 December 2026; the 3D view shows them too). `scripts/set_mecanum.py mecanum` brings back the mecanum models (`scripts/make_mecanum_wrl.py` rebuilds them; old renders `outputs/renders/render_mecanum_*.png`) |
 | PWM | PCA9685 (U8, 0x40): channels 0–7 drive the motors, 8–15 go to the PWM header J5 |
 | I/O expander | XL9535 (U13, 0x20): bumpers, user buttons, IMU interrupt, power sense and hold, ToF XSHUT; interrupt to IO13 |
 | ADC | ADS7830 (U7, 0x48): CH5 light sensor, CH6 battery voltage, CH7 system voltage, CH0–CH4 free |
 | Light sensor | GL5528 LDR (R78) from 3V3 to CH5 with a 10k pull-down (R79) and 100 nF filter (C47). The ADS7830 uses its internal 2.5 V reference, so readings clip in bright light. R78 sits at (151.5, 56.5), with R79 and C47 just below it; the AIN5 track runs to U7 pin 6 |
-| LED rings | 4 rings of 8 × 3 mm LEDs, each driven by its own PCF8574AM (U9–U12, 0x38–0x3B), 330 Ω per LED; LED → chip/pin map in [../docs/ring_channels.csv](../docs/ring_channels.csv) |
-| NeoPixels | 8 × XL-5050RGBC-2812B: one at each ring centre on top, one under it on the bottom; data from IO12 |
+| LED rings | NeoPixels only (since 11 December 2026): at each wheel, 4 × XL-5050RGBC-2812B on top 7.6 mm from the centre (front, right, rear, left; D8–D23) with a 100 nF on each diagonal, around the centre pair below |
+| NeoPixels | 24 × XL-5050RGBC-2812B on one chain from IO12 (33 Ω, 10k pull-down): per ring the centre top, the 4 ring LEDs and the centre bottom (D24–D27, D44–D47) in a row; order in [../docs/design/ring_channels.csv](../docs/design/ring_channels.csv). About 60 mA each at full white (1.4 A for all 24 on VSYS): cap the brightness in firmware |
 | Displays | 2 × 0.96" OLED (J10 left, J11 right, both 0x3C) behind a PCA9546A I²C switch (U16, 0x71). J13 and J14 are vertical 1x4 sockets wired in parallel with J10 and J11, for mounting an OLED flat; fit one socket per side (their courtyards overlap on purpose) |
 | Sensors | Front distance sensor, fit one: VL53L0X time-of-flight on a right-angle socket (J23, 0x29, XSHUT on XL9535 P11) or HC-SR04P 3.3 V ultrasonic on a 1x4 socket (J24: TRIG from XL9535 P05, ECHO to ESP32-CAM IO4). Either can sit higher on a riser (see Files). GY-521 / MPU-6050 IMU (J12, 0x68); 4 × bumper micro switches (SW6–SW9) |
 | User I/O | USER1/USER2 buttons (SW4, SW5), buzzer BZ1 on IO2 |
@@ -53,16 +53,16 @@ ESP32-CAM pins: IO14 SDA, IO15 SCL, IO13 XL9535 interrupt, IO12 NeoPixel data, I
 IO4 HC-SR04P ECHO (shared with the module's flash LED, which glows with each echo pulse), U0R/U0T to the
 CH340C. IO16 (PSRAM) is left alone.
 
-## Check results (10 December 2026)
+## Check results (11 December 2026)
 
 - **ERC: 0 violations.** One error is excluded on purpose: U1 pin 16 (`GND_3`) reaches GND only through
   solder jumper **JP1**, which is open by default, so ERC sees an undriven power pin. The exclusion and its
   comment are stored in `4wd_camera_robot.kicad_pro`.
-- **DRC: 5 errors, 0 unconnected items, 0 schematic parity issues.** The 5 errors are courtyard overlaps
+- **DRC: 5 errors, 0 unconnected items, 0 schematic parity issues** (rechecked after the NeoPixel rings). The 5 errors are courtyard overlaps
   between either/or footprints, accepted: J10/J13 and J11/J14 (OLED upright or flat), J23/J24 (VL53L0X or
   HC-SR04P), C13/C16 and C14/C15 (4700 µF or 10000 µF).
 - **Warnings, all accepted:** silkscreen past the board edge (the 16 mm capacitor outlines and the edge-mounted
-  parts) and silkscreen overlaps (KiCad caps each list at 199), 35 silkscreen over copper, 4 co-located holes
+  parts) and silkscreen overlaps (KiCad caps each list at 199), 34 silkscreen over copper, 4 co-located holes
   (the either/or capacitors share holes) and one footprint-library note (H1).
 - **Re-annotation (8, 9 and 10 December 2026):** the schematic was re-annotated and the board follows it.
   On 10 December the new screw terminal took J3, so every connector from the USB-C port up moved one number
@@ -88,73 +88,55 @@ capacitors, VSYS at 0.6 mm to C15/C16) were routed on top. The screw terminal J3
   0.6 mm on F.Cu to C15/C16 and BUMP_RL/RR were extended to the new switch pads. The front-left GND pour round
   SW6 had relied on the capacitors' through-hole pads to join the bottom pour, so 2 GND vias at (104.0, 23.75)
   and (105.0, 23.75) now stitch it.
-- **Chassis outline (7 December 2026):** Edge.Cuts imported from `chassis/chassis10.svg` (repo root). The bumper switches SW6–SW9
+- **Chassis outline (7 December 2026):** Edge.Cuts imported from `chassis/iterations/chassis10.svg` (repo root). The bumper switches SW6–SW9
   sit on the four corner ears; SW6–SW9, C20/C21 and J2 were moved by hand to fit. BUMP_FL/FR/RL/RR run down the
   middle of each ear's 4 mm arm; USB_DM's bottom run was lifted above the rear-right notch. Ball caster CST1
   (W420 rhomboid on 2 × M3 × 6.5 mm standoffs) sits on the two chassis holes 40 mm apart at the front.
-- **Placement changes made for routing:** L1 rotated 90° in place, so both pads face U6; R25/R26 (VSYS sense
-  divider) moved up 0.7 mm to clear L1's courtyard.
-- **U6 switch nodes:** hand-routed and locked. U6 pin 4 → L1 upper pad, pin 2 → L1 lower pad, 0.35 mm neck off the
-  0.5 mm-pitch pins, then 0.8 mm.
+- **3.3 V regulator swap (11 December 2026):** U6 is now an AP2112K-3.3 (SOT-23-5 `_HandSoldering`) at the old
+  TPS63001 spot, and L1 with its switch-node tracks is gone (R25/R26 keep the place they took to clear L1).
+  VIN (pin 1) and EN (pin 3) are joined at 0.5 mm round the left of the GND pad and reach C8 through EN's old
+  VSYS track; GND (pin 2) drops to the bottom pour through a via under the body; VOUT (pin 5) feeds the old
+  +3V3 run to C10/C11. The C9 → VSYS-via diagonal moved 0.3 mm away from the NC pad (pin 4).
+- **NeoPixel rings (11 December 2026):** the 3 mm LEDs, 330 Ω resistors and PCF8574AM U9–U12 were deleted with their
+  tracks, and each ring got 4 × 5050 NeoPixels at 7.6 mm from the centre LED (top/bottom at 0°, left/right at 90°) with
+  a 100 nF cap on each diagonal (5.66 mm, 45°/135°), the layout of the 2WD neo board. F.Cu tracks and all vias within
+  11 mm of each ring centre were removed and the rings re-routed with Freerouting 2.6 (fanout and optimizer off,
+  net classes on, neck-down limited to 0.3 mm, 0.55 mm from the edge); everything else kept its old copper. New
+  segments were then widened to their class width where clearance allowed. Result: 366 new segments and 62 new vias;
+  VSYS in the rings is mostly 0.3 mm (255 mm of it; at most 4 NeoPixels, about 240 mA, per ring), the FR motor pad
+  J6 and RR pad J15 have 0.3 mm stretches (8–12 mm), and FL pad J8 pin 1 has a 14.7 mm run at 0.25 mm next to the
+  board edge. The inner GND pours of the FL and FR rings were cut off by the ring tracks, so each got a stitching
+  via to the bottom pour (at 96.66, 48.80 and 177.41, 40.78).
+- **Net-class fix (11 December 2026):** the Power class patterns still named the motor pads by their pre-10 December
+  numbers (J5, J7, J14, J16). They now name J6, J8, J15 and J17, so the motor nets are 0.8 mm class again.
 - **USB-C VBUS (Net-(D1-A), J4 A4/B9 and A9/B4):** 0.4 mm, necking to 0.3 mm at the J4 pads, the widest that fits
   between the connector pins. Vias stay outside the pads and clear of J4's plastic pegs. Fine for charging
   current up to about 1.5 A.
 - **BAT+:** the Q2/R7 end reaches the rest of BAT+ the long way round L1: 24.8 mm at 0.8 mm with 6 vias.
 - **Board edge:** no copper within 0.5 mm of Edge.Cuts. Tracks Freerouting put closer were removed and re-routed
   inside a temporary keep-out.
-- **GND:** pours on F.Cu and B.Cu plus GND tracks. Five GND pads where the pour could not fit 2 thermal spokes
-  are set to a solid connection: J5 pin 10, J15 pin 2, R26 pin 2, SW6 pin 3, SW9 pin 3, U8 pin 14.
+- **GND:** pours on F.Cu and B.Cu plus GND tracks. GND pads where the pour could not fit 2 thermal spokes
+  are set to a solid connection: J5 pin 10, J15 pin 2, R26 pin 2, SW6 pin 3, SW9 pin 3, U8 pin 14, and in the rings
+  (11 December 2026) C36, C47, C48, C52, C53, C54, C57 pin 2 and D8, D10, D15, D17 pin 3.
 - **Antenna:** copper keep-out on both layers under the ESP32-CAM antenna, plus a board cut-out there.
 - **Check by eye:** a few short necks remain where Freerouting narrowed a track to reach a fine-pitch pad
   (six default-class segments at 0.15–0.19 mm, short 3V3/VSYS stubs at 0.24 mm). Look at BAT+ around L1 and at
   the J4 VBUS necks before ordering.
 
-### Ring LED colours
+### NeoPixel chain (index → LED)
 
-Car-style groups, angle clockwise from the front seen from above. Yellow is XL-302UYD (590 nm, the turn-signal
-amber colour; there is no orange in the XL-302 3 mm range), red XL-302SURD (C2895470), yellow-green XL-302SYGD.
-All three run at about 2 V, so they stay lit as the cell runs down; white, blue and pure green would not.
+One chain from IO12, ring by ring, so the data line only goes top ↔ bottom through a via inside each ring and
+crosses the board three times (NEO_D2, NEO_D4, NEO_D6). Ring LEDs go clockwise seen from above.
 
-| Ring | Yellow: headlight / turn signal | Red: tail / brake | Yellow-green: status |
-|---|---|---|---|
-| FL | D20, D8, D21 (front), D17, D18 (left side) | – | D19, D10, D9 |
-| FR | D16, D22, D15 (front), D23, D11 (right side) | – | D12, D13, D14 |
-| RL | D43, D38 (left side) | D33, D32, D31 (rear) | D37, D39, D42 |
-| RR | D35, D40 (right side) | D30, D29, D28 (rear) | D34, D36, D41 |
+| Ring | Indices | Order |
+|---|---|---|
+| FL | 0–5 | D24 centre top, D8 left, D9 front, D10 right, D11 rear, D25 centre bottom |
+| FR | 6–11 | D26 centre bottom, D12 right, D13 rear, D14 left, D15 front, D27 centre top |
+| RR | 12–17 | D44 centre top, D16 left, D17 front, D18 right, D19 rear, D45 centre bottom |
+| RL | 18–23 | D46 centre bottom, D20 right, D21 rear, D22 left, D23 front, D47 centre top |
 
-14 yellow, 6 red, 12 yellow-green. White headlights and blue status go on the ring-centre NeoPixels.
-
-### Ring LED map (bit → LED → position)
-
-Each ring is driven by one PCF8574AM, output low = LED on. The LED-to-bit assignment was permuted on the board to remove ratsnest crossings, so bit order is **not** the angular order; use this table in firmware. Angle is clockwise from the front of the robot, seen from above.
-
-**FL ring (U10, front left)**
-
-| bit | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|---|
-| LED | D8 | D9 | D10 | D17 | D18 | D19 | D20 | D21 |
-| angle | 346° | 166° | 121° | 211° | 256° | 76° | 301° | 31° |
-
-**FR ring (U12, front right)**
-
-| bit | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|---|
-| LED | D11 | D12 | D13 | D14 | D15 | D16 | D22 | D23 |
-| angle | 121° | 166° | 211° | 256° | 31° | 301° | 346° | 76° |
-
-**RL ring (U9, rear left)**
-
-| bit | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|---|
-| LED | D31 | D32 | D33 | D37 | D38 | D39 | D42 | D43 |
-| angle | 211° | 166° | 121° | 346° | 301° | 31° | 76° | 256° |
-
-**RR ring (U11, rear right)**
-
-| bit | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
-|---|---|---|---|---|---|---|---|---|
-| LED | D28 | D29 | D30 | D34 | D35 | D36 | D40 | D41 |
-| angle | 211° | 166° | 121° | 301° | 31° | 256° | 76° | 346° |
+The bottom pixels light the floor under each wheel. Suggested use: front pixels white (headlights), rear red,
+side pixels amber for turn signals, centre top for status.
 
 ## Silkscreen labels
 
@@ -166,10 +148,10 @@ SW7, and C13/C14 (which sit on top of C16/C15). Pin labels on the add-on boards 
 ## Hand-solder footprints
 
 - **Passives and LEDs:** 0805 `_HandSolder`.
-- **Small transistors and chips:** SOT-23 / SOT-23-6 `_Handsoldering`.
+- **Small transistors and chips:** SOT-23 / SOT-23-5 / SOT-23-6 `_Handsoldering`.
 - **Driver, charger, USB-serial:** so-8, ESOP-8 and SOIC-16 `_HandSolder`.
 - **Made for this board** (pads 0.7–0.9 mm longer outward): TSSOP-16/24/28 (ADS7830, PCA9546A, XL9535,
-  PCA9685); VSON-10 (TPS63001) with its thermal-pad vias enlarged to 0.3 mm drill / 0.6 mm pad; USB-C 16P; JST-SH.
+  PCA9685); USB-C 16P; JST-SH.
 - **Through-hole:** everything else.
 
 ## Design notes
@@ -182,11 +164,15 @@ SW7, and C13/C14 (which sit on top of C16/C15). Pin labels on the add-on boards 
    reset it.
 4. **18650 holder crosswise on the bottom,** between the front and rear motors; it does not fit lengthwise
    (an N20 with gearbox is 29 mm long).
-5. **TPS63001 is leadless (VSON-10).** It needs hot air, a hot plate, or solder fed through the back vias.
+5. **3.3 V comes from an LDO, not a buck-boost** (since 11 December 2026), so every chip can be soldered with an
+   iron. It cannot boost: below a cell of about 3.5 V the 3.3 V rail follows the battery. The ESP32-CAM keeps
+   working to about 3.0 V (cell about 3.2 V), so the firmware should stop at about 3.3 V on `VSYS_SENSE`. The
+   AP2112K gives 600 mA: keep the module's flash LED off (short glows from the HC-SR04P echo on IO4 are fine).
 6. **Battery protection uses 2 × AO3400A** instead of an FS8205A, as on v5.2 (easier to hand-solder);
    FS8205A (SOT-23-6) is a drop-in alternative.
-7. **Ring LED leads sit over the motors.** Most ring LEDs have their through-hole leads above a motor body or
-   bracket: trim them flush.
+7. **Ring LEDs are SMD NeoPixels** (since 11 December 2026), so nothing pokes through above the motors any more.
+   The 3 mm LEDs, their 32 resistors and the four PCF8574AM ring drivers (0x38–0x3B) are gone; those I²C
+   addresses are free.
 8. **Bottom NeoPixels sit over the gearboxes.** Their 1.6 mm height is close to the gearbox top; check the gap
    on the prototype.
 9. **Decoupling:** 14 capacitors sit about 2 mm from their supply pins; C2 at the TP4056 stays at 5 mm (no room).
@@ -202,7 +188,7 @@ SW7, and C13/C14 (which sit on top of C16/C15). Pin labels on the add-on boards 
   The schematic PDF was regenerated on 10 December 2026.
 - **Motor pad values:** J7, J9, J16, J18 all read "Motor FR" on the board.
 - **IMU orientation:** the socket is the v8 footprint (module standing up); the spec had it lying flat.
-- **Ring LEDs near the OLED sockets:** check the OLED modules clear the nearest ring LEDs when fitted.
+- **Ring NeoPixels near the OLED sockets:** check the OLED modules clear the front ring NeoPixels when fitted.
 - **LCSC numbers** still marked `check` in the BOM.
 
 ## Scripts (`scripts/`)
@@ -219,6 +205,6 @@ overwrite that work. The scripts also still contain the Windows paths they were 
 | `route.py`, `textfit.py`, `silk.py`, `silkclip.py` | Schematic wiring, text placement, silkscreen placement and clipping |
 | `fill_zones.py` | Refill the GND pours |
 | `review.py`, `analyze.py` | Placement and board checks |
-| `lcsc_cart.py` | Build an LCSC cart for N hand-assembled robots: `docs/lcsc_cart_<N>_robots.csv` (what earlier LCSC orders in `00_inventory/csvs` don't cover), `_full.csv` (everything) and a formatted [HTML page](../docs/lcsc_cart_5_robots.html). Run `python kicad/scripts/lcsc_cart.py 5` from the repo root |
-| `order_cost.py` | Fetch live JLCPCB/LCSC prices and write [`docs/order_and_cost.html`](../docs/order_and_cost.html) (costs for 5 to 100 boards). Reads `production/bom.csv` and the board; either/or alternatives are listed in `ALTERNATIVES` at the top. Run from the repo root after regenerating the production files |
+| `lcsc_cart.py` | Build an LCSC cart for N hand-assembled robots: `docs/ordering/lcsc_cart_<N>_robots.csv` (what earlier LCSC orders in `00_inventory/csvs` don't cover), `_full.csv` (everything) and a formatted [HTML page](../docs/ordering/lcsc_cart_5_robots.html). Run `python kicad/scripts/lcsc_cart.py 5` from the repo root |
+| `order_cost.py` | Fetch live JLCPCB/LCSC prices and write [`docs/ordering/order_and_cost.html`](../docs/ordering/order_and_cost.html) (costs for 5 to 100 boards). Reads `production/bom.csv` and the board; either/or alternatives are listed in `ALTERNATIVES` at the top. Run from the repo root after regenerating the production files |
 | `md2html.py` | Make the `.html` version of every Markdown doc. Run it after editing any `.md` file |

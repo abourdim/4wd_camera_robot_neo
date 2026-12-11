@@ -162,10 +162,10 @@ P('SW5', 'Switch:SW_Push', 'POWER 12x12', 'Button_Switch_THT:SW_PUSH-12mm_Wuerth
 P('SW6', '02_SK12D07VG4:SK12D07VG4', 'SK12D07VG4', NR + 'SK12D07VG4', ('C393937', 'ok', 'slide switch, in stock (option B)'),
   {'1': 'GND', 'COM': 'PWR_G'}, 'pwrsw2')
 
-# 3.3 V buck-boost
-P('U6', 'Regulator_Switching:TPS63001', 'TPS63001', NR + 'Texas_DRC0010J_ThermalVias_HandSolder', ('C28060', 'ok', 'TPS63001DRCR 3.3 V fixed'),
-  {'1': '+3V3', '2': 'BB_L2', '3': 'GND', '4': 'BB_L1', '5': 'VSYS', '6': 'VSYS', '7': 'GND', '8': 'VSYS', '9': 'GND', '10': '+3V3', '11': 'GND'}, 'bb')
-P('L1', 'Device:L', '1.5µH', NR + 'L_Changjiang_FXL0630', ('C167217', 'ok', 'FXL0630-1R5-M'), {'1': 'BB_L1', '2': 'BB_L2'}, 'bb')
+# 3.3 V LDO (11 Dec 2026: replaces the TPS63001 buck-boost + 1.5 uH L1, which is leadless and hard to hand-solder).
+# AP2112K-3.3: 600 mA, ~0.2 V dropout at 0.5 A, so +3V3 follows the cell below ~3.5 V; firmware cuts off on VSYS_SENSE.
+P('U6', 'Regulator_Linear:AP2112K-3.3', 'AP2112K-3.3', 'Package_TO_SOT_SMD:SOT-23-5_HandSoldering', ('C51118', 'ok', 'AP2112K-3.3TRG1 600 mA LDO'),
+  {'1': 'VSYS', '2': 'GND', '3': 'VSYS', '5': '+3V3'}, 'bb')
 C('10uF', 'VSYS', 'GND', 'bb'); C('100nF', 'VSYS', 'GND', 'bb')
 C('22uF', '+3V3', 'GND', 'bb'); C('22uF', '+3V3', 'GND', 'bb')
 C('470uF', 'VSYS', 'GND', 'bulk')
@@ -185,8 +185,6 @@ def pca(ref, a0, a1, outs, grp, lcgrp):
 
 MOT = ['FL', 'FR', 'RL', 'RR']
 pca('U7', 'GND', 'GND', ['M_%s_I%s' % (m, ab) for m in MOT for ab in 'AB'] + ['PWM%d' % i for i in range(8, 16)], 'pca1', 'pca1')
-pca('U8', '+3V3', 'GND', ['RING_FL_%d' % i for i in range(8)] + ['RING_FR_%d' % i for i in range(8)], 'pca2', 'pca2')
-pca('U9', 'GND', '+3V3', ['RING_RL_%d' % i for i in range(8)] + ['RING_RR_%d' % i for i in range(8)], 'pca3', 'pca3')
 for m in MOT:
     for ab in 'AB':
         R('10k', 'M_%s_I%s' % (m, ab), 'GND', 'pca1')
@@ -243,30 +241,27 @@ for i, m in enumerate(MOT):
       ('C19191548', 'ok', 'DS037-01C-30-C, in stock'), {'2': 'BUMP_' + m, '3': 'GND'}, 'bump' + m)
     C('100nF', 'BUMP_' + m, 'GND', 'bump' + m)
 
-# ------------------------------------------------------------------ LED rings + NeoPixels
-RING_LED = {'FL': ('XL-302UYD yellow', ('C2895472', 'ok', 'XL-302UYD 3 mm yellow')),
-            'FR': ('XL-302UYD yellow', ('C2895472', 'ok', 'XL-302UYD 3 mm yellow')),
-            'RL': ('XL-302SYGD yel-green', ('C2895478', 'ok', 'XL-302SYGD 3 mm yellow-green')),
-            'RR': ('XL-302SYGD yel-green', ('C2895478', 'ok', 'XL-302SYGD 3 mm yellow-green'))}
-for m in MOT:
-    for k in range(8):
-        P('D?', 'Device:LED', RING_LED[m][0], 'LED_THT:LED_D3.0mm', RING_LED[m][1],
-          {'1': 'RING_%s_K%d' % (m, k), '2': 'VSYS'}, 'ring' + m, ringpos=k)
-        R('220R', 'RING_%s_K%d' % (m, k), 'RING_%s_%d' % (m, k), 'rres' + m)
-
-# 8 NeoPixels: one on top at each ring centre, one on the bottom right under it (as on v5.2).
-# Chain, ring by ring so each ring's top and bottom pixels follow each other (a via, not a run across the board):
-# top FL -> bottom FL -> bottom FR -> top FR -> top RR -> bottom RR -> bottom RL -> top RL.
-chain = [('FL', 'F'), ('FL', 'B'), ('FR', 'B'), ('FR', 'F'), ('RR', 'F'), ('RR', 'B'), ('RL', 'B'), ('RL', 'F')]
+# ------------------------------------------------------------------ LED rings: NeoPixels only (11 Dec 2026)
+# Each wheel ring: one NeoPixel on top at the centre, one on the bottom under it, and 4 on top around the centre
+# (7.6 mm out, top/right/bottom/left) with a 100 nF on each diagonal. The 3 mm LEDs, their resistors and the
+# PCF8574 ring drivers are gone. One chain from IO12, ring by ring:
+# FL: top, 4 ring, bottom -> FR: bottom, 4 ring, top -> RR: top, 4 ring, bottom -> RL: bottom, 4 ring, top.
+chain = []
+for m, first, last in (('FL', 'F', 'B'), ('FR', 'B', 'F'), ('RR', 'F', 'B'), ('RL', 'B', 'F')):
+    chain += [(m, first)] + [(m, 'r%d' % k) for k in range(4)] + [(m, last)]
 din = 'NEO_DIN'
 for i, (m, side) in enumerate(chain):
     dout = 'NEO_D%d' % (i + 1) if i < len(chain) - 1 else None
     pins = {'1': 'VSYS', '3': 'GND', '4': din}
     if dout:
         pins['2'] = dout
-    P('D%d' % (40 + i), '4wd_camera_robot:NeoPixel_5050', 'XL-5050RGBC-2812B', NR + 'led_tx1812cxa_5050_hand_soldering',
-      ('C2843785', 'ok', 'XL-5050RGBC-2812B'), pins, 'ring' + m, ringpos='c' if side == 'F' else 'bc')
-    C('100nF', 'VSYS', 'GND', 'ring' + m, ringpos='cap' if side == 'F' else 'bcap')
+    P('D?', '4wd_camera_robot:NeoPixel_5050', 'XL-5050RGBC-2812B', NR + 'led_tx1812cxa_5050_hand_soldering',
+      ('C2843785', 'ok', 'XL-5050RGBC-2812B'), pins, 'ring' + m,
+      ringpos={'F': 'c', 'B': 'bc'}.get(side, side))
+    if side in ('F', 'B'):
+        C('100nF', 'VSYS', 'GND', 'ring' + m, ringpos='cap' if side == 'F' else 'bcap')
+    else:
+        C('100nF', 'VSYS', 'GND', 'ring' + m, ringpos='d' + side)
     din = dout
 C('10uF', 'VSYS', 'GND', 'ringFL', ringpos='cap2')
 

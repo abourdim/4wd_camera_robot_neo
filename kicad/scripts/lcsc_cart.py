@@ -6,8 +6,8 @@ and looks up live stock, minimum order and price on LCSC.
 
     python kicad/scripts/lcsc_cart.py [robots] [inventory_csv_folder]      # from the repo root
 
-Writes docs/lcsc_cart_<N>_robots.csv (what is still missing), docs/lcsc_cart_<N>_robots_full.csv (everything,
-ignoring past orders) and docs/lcsc_cart_<N>_robots.html.
+Writes docs/ordering/lcsc_cart_<N>_robots.csv (what is still missing), docs/ordering/lcsc_cart_<N>_robots_full.csv (everything,
+ignoring past orders) and docs/ordering/lcsc_cart_<N>_robots.html.
 
 Default build: every part soldered by hand (no JLCPCB assembly), OLEDs upright, VL53L0X on its riser,
 slide switch, 4700 uF bulk capacitors. Past orders count as stock: parts already used are not known.
@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 BOM = os.path.join(ROOT, 'kicad', 'production', 'bom.csv')
 N = int(sys.argv[1]) if len(sys.argv) > 1 else 5
 INV = sys.argv[2] if len(sys.argv) > 2 else os.path.normpath(os.path.join(ROOT, '..', '..', '..', '00_inventory', 'csvs'))
-OUT = os.path.join(ROOT, 'docs', 'lcsc_cart_%d_robots' % N)
+OUT = os.path.join(ROOT, 'docs', 'ordering', 'lcsc_cart_%d_robots' % N)
 
 # Either/or footprints left out of the default build (DNP C15/C16 too)
 ALTERNATIVES = {'J13', 'J14', 'J24', 'J1', 'J3', 'SW2', 'C15', 'C16'}
@@ -37,6 +37,8 @@ EXTRA = [
     ('C40877', 'riser J2', '1x6 female header, straight (VL53L0X riser socket)', 1, 0),
     ('C2337', 'riser J1', '1x6 pins cut from a 40-pin strip (VL53L0X riser)', 0, 6),
 ]
+# Buy at least this many (price break or spares): PCA9685 at 10 costs $2.73 each instead of $3.20 (11 Dec 2026)
+BUY_AT_LEAST = {'C2678753': 10}
 # Parts that count as the same for stock (BOM code -> codes bought earlier)
 SAME = {'C16581': ['C725790']}
 # Groups for the page, by footprint/value
@@ -125,7 +127,8 @@ def main():
             if not n:
                 return 0
             if not info:
-                return n
+                return max(n, BUY_AT_LEAST.get(c, 0))
+            n = max(n, BUY_AT_LEAST.get(c, 0))
             return int(math.ceil(max(n, info['min']) / info['step']) * info['step'])
         buy, full = round_buy(short), round_buy(need)
         unit = price_at(info['ladder'], buy) if info and buy else 0.0
@@ -242,8 +245,8 @@ count: each 40-pin strip is cut to length.</p>
 <h2>Not in this cart</h2>
 <ul>{else_rows}
 <li><strong>Modules and mechanics</strong> (AliExpress, already in your order history): ESP32-CAM with OV2640, 2 × 0.96" I²C
-OLED (check the GND-VCC-SCL-SDA order), GY-521 MPU-6050, VL53L0X, 4 × N20 motors with brackets, 4 × 43 mm mecanum wheels
-(2 of each hand), 2 × SG90, ball caster with M3 standoffs, 18650 cell.</li>
+OLED (check the GND-VCC-SCL-SDA order), GY-521 MPU-6050, VL53L0X, 4 × N20 motors with brackets, 4 × 43 mm wheels,
+2 × SG90, ball caster with M3 standoffs, 18650 cell.</li>
 <li><strong>Bare PCBs</strong> from JLCPCB: main board and the VL53L0X riser.</li>
 <li><strong>Alternatives left out:</strong> flat OLED sockets J13/J14, LiPo connector J1, screw terminal J3, push-button
 SW2, 10000 µF C15/C16. For the HC-SR04P instead of the VL53L0X: its riser needs a 1x4 right-angle socket (C54876733) and

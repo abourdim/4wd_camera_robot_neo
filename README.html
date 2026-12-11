@@ -8,27 +8,33 @@ a{color:#185fa5}img{max-width:100%}footer{margin-top:3em;font-size:.8em;color:#8
 rings with NeoPixels, two OLED eyes, a time-of-flight or ultrasonic distance sensor, an IMU, bumpers and
 buttons. Designed in KiCad 9, parts chosen for hand
 soldering.</p>
-<h2 id="status-v1-checked-10-december-2026">Status: v1 (checked 10 December 2026)</h2>
+<h2 id="status-v1-checked-11-december-2026">Status: v1 (checked 11 December 2026)</h2>
 <ul>
 <li>Schematic done: <strong>ERC 0</strong> (one intended error excluded: U1 pin 16 goes to GND through solder jumper JP1,
   open by default).</li>
 <li>Board placed and <strong>fully routed</strong> (re-routed 7 December 2026 after the placement rework; chassis outline
-  from <a href="chassis/chassis10.svg"><code>chassis/chassis10.svg</code></a>): DRC shows <strong>0 unconnected items and 0 schematic
+  from <a href="chassis/iterations/chassis10.svg"><code>chassis/iterations/chassis10.svg</code></a>): DRC shows <strong>0 unconnected items and 0 schematic
   parity issues</strong>. Its 5 errors are intended courtyard overlaps between either/or footprints (fit one of
   each pair); the warnings are silkscreen, four shared holes of the either/or capacitors, and one library note.</li>
 <li>Added 9 December 2026: an <strong>HC-SR04P ultrasonic header J24</strong> (either/or with the VL53L0X J23), <strong>bulk
   capacitors on VSYS</strong> (4700 µF C13/C14 or 10000 µF C15/C16, one per rear corner), board labels renamed to
   the current references, and JLCPCB files in <code>kicad/production/</code>.</li>
-<li><strong>Add-on boards</strong> in <code>kicad/</code>: an ESP32-C3 SuperMini adapter for the U1 sockets, and two risers that lift
+<li>Changed 11 December 2026: the 3.3 V supply is now an <strong>AP2112K-3.3 LDO</strong> (U6, SOT-23-5, LCSC C51118) instead of
+  the TPS63001 buck-boost and its inductor L1, so every chip can be hand-soldered with an iron. ERC and DRC results
+  are unchanged; the 3.3 V rail now follows the cell below about 3.5 V.</li>
+<li>Changed 11 December 2026: the <strong>LED rings are NeoPixels only</strong>: 4 × XL-5050RGBC-2812B around each wheel's centre
+  pair (24 on one chain), replacing the 32 × 3 mm LEDs, their 32 resistors and the 4 × PCF8574AM. The robot uses
+  <strong>plain 43 mm wheels</strong> instead of mecanum wheels.</li>
+<li><strong>Add-on boards</strong> in <code>kicad/adapters/</code>: an ESP32-C3 SuperMini adapter for the U1 sockets, and two risers that lift
   the HC-SR04P or the VL53L0X above the OLED eyes (all three are routed).</li>
 <li>v1 changes from the spec draft 0.26: the front sensor bar is gone (no floor IR sensors, one VL53L0X instead
-  of three, no Qwiic socket), the LED rings use 4 × PCF8574AM, the I/O expander is an XL9535, the OLED
+  of three, no Qwiic socket), the I/O expander is an XL9535, the OLED
   I²C switch moved to 0x71, and the auto-boot transistor was removed.</li>
 <li>Still open: more mounting holes, <code>kicad/outputs/</code> BOM refresh (<code>kicad/production/bom.csv</code> is current),
   IMU orientation. See
   <a href="kicad/README.html#open-items">kicad/README.md</a>.</li>
 <li>To make the design ready to sell (firmware, testing, guides, license, buyer package, a cheaper Lite version):
-  see <a href="docs/todo.html">docs/todo.md</a> and <a href="docs/enhancements.html">docs/enhancements.md</a>.</li>
+  see <a href="docs/todo.html">docs/todo.md</a> and <a href="docs/design/enhancements.html">docs/design/enhancements.md</a>.</li>
 </ul>
 <h2 id="layout">Layout</h2>
 <table>
@@ -56,18 +62,6 @@ soldering.</p>
 <td>Python scripts that generated the first schematic and board, plus helpers such as <code>md2html.py</code></td>
 </tr>
 <tr>
-<td><code>docs/</code></td>
-<td>Spec (<a href="docs/4wd_camera_robot_spec.html">4wd_camera_robot_spec.html</a>), <a href="docs/order_and_cost.html">order and cost</a>, <a href="docs/lcsc_cart_5_robots.html">LCSC cart for 5 robots</a>, <a href="docs/todo.html">to do before selling</a>, <a href="docs/enhancements.html">enhancements</a>, <a href="docs/battery_2cell_study.html">two-cell battery study</a>, hardware explainers, design-session export, LED ring channel map</td>
-</tr>
-<tr>
-<td><code>kicad/adapter_c3_supermini/</code></td>
-<td>ESP32-C3 SuperMini plug-in adapter board</td>
-</tr>
-<tr>
-<td><code>kicad/adapter_sr04_riser/</code>, <code>kicad/adapter_vl53l0x_riser/</code></td>
-<td>Riser boards that lift the HC-SR04P and the VL53L0X above the OLEDs</td>
-</tr>
-<tr>
 <td><code>kicad/production/</code></td>
 <td>Fabrication Toolkit output for JLCPCB (gerber zip, BOM, positions)</td>
 </tr>
@@ -76,12 +70,48 @@ soldering.</p>
 <td>SVG exports of board layers and LightBurn parts</td>
 </tr>
 <tr>
+<td><code>kicad/adapters/</code></td>
+<td>Add-on boards: <code>adapter_c3_supermini/</code> (ESP32-C3 SuperMini plug-in adapter), <code>adapter_sr04_riser/</code> and <code>adapter_vl53l0x_riser/</code> (risers that lift the HC-SR04P and the VL53L0X above the OLEDs)</td>
+</tr>
+<tr>
+<td><code>docs/</code></td>
+<td><a href="docs/todo.html">To do before selling</a></td>
+</tr>
+<tr>
+<td><code>docs/design/</code></td>
+<td><a href="docs/design/4wd_camera_robot_spec.html">Spec</a>, <a href="docs/design/enhancements.html">enhancements</a>, <a href="docs/design/battery_2cell_study.html">two-cell battery study</a>, <a href="docs/design/esp32c3_supermini_study.html">ESP32-C3 SuperMini study</a>, hardware explainers, LED ring channel map</td>
+</tr>
+<tr>
+<td><code>docs/ordering/</code></td>
+<td><a href="docs/ordering/order_and_cost.html">Order and cost</a>, <a href="docs/ordering/lcsc_cart_5_robots.html">LCSC cart for 5 robots</a>, <a href="docs/ordering/lcsc_order_after_last_order.html">LCSC order after the last order</a></td>
+</tr>
+<tr>
+<td><code>docs/videos/</code></td>
+<td>Video scripts (promo, kit, makers, Facebook) in French, English and Arabic</td>
+</tr>
+<tr>
+<td><code>docs/workshops/</code></td>
+<td>School workshop guides in French, English and Arabic</td>
+</tr>
+<tr>
+<td><code>docs/sessions/</code></td>
+<td>Design-session exports (5 and 7 December 2026)</td>
+</tr>
+<tr>
 <td><code>chassis/</code></td>
-<td>Laser-cut chassis: LightBurn file <code>chassis.lbrn2</code> and the outline iterations <code>chassis*.svg</code> (<code>chassis27.svg</code> is the latest)</td>
+<td>Laser-cut chassis: LightBurn file <code>chassis.lbrn2</code> and the latest outline <code>chassis27.svg</code></td>
+</tr>
+<tr>
+<td><code>chassis/iterations/</code></td>
+<td>Earlier outline iterations <code>chassis*.svg</code> (<code>chassis10.svg</code> is the one imported into the board)</td>
 </tr>
 <tr>
 <td><code>chassis/holes/</code></td>
 <td>Hole and cut-out templates (3.6 mm, 7 mm, 25 × 50 mm, M3 pairs)</td>
+</tr>
+<tr>
+<td><code>media/</code></td>
+<td>Robot videos (French, English, Arabic; 9:16 and 4:5) and the French teaser</td>
 </tr>
 <tr>
 <td><code>archive/</code></td>

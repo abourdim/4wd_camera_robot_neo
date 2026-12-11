@@ -1,4 +1,4 @@
-"""Build docs/order_and_cost.html: JLCPCB order steps and cost estimate for the v1 board.
+"""Build docs/ordering/order_and_cost.html: JLCPCB order steps and cost estimate for the v1 board.
 
 Reads the production BOM (kicad/production/bom.csv, from the Fabrication Toolkit) and the board (side, SMD/THT,
 pad count, DNP flags),
@@ -18,7 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 K = os.path.join(ROOT, 'kicad')
 BOM = os.path.join(K, 'production', 'bom.csv')
 PCB = os.path.join(K, '4wd_camera_robot.kicad_pcb')
-OUT = os.path.join(ROOT, 'docs', 'order_and_cost.html')
+OUT = os.path.join(ROOT, 'docs', 'ordering', 'order_and_cost.html')
 
 PCBS, ASSEMBLED = 5, 5   # detail tables are for this order
 QTYS = [5, 10, 20, 30, 100]   # quantity table: every board assembled
@@ -40,7 +40,7 @@ OFFBOARD = [  # (item, qty per robot, typical unit price USD, note): estimates, 
     ('GY-521 MPU-6050 IMU module', 1, 1.5, 'J12'),
     ('VL53L0X time-of-flight module, 6 pins', 1, 3.0, 'J23 (or a 3.3 V HC-SR04P on J24 instead, about the same price)'),
     ('N20 gear motor (3 V, 300 rpm) with bracket', 4, 3.0, 'M3-M6'),
-    ('43 mm mecanum wheel for N20 (3 mm D-shaft)', 4, 2.5, '2 of hand A, 2 of hand B'),
+    ('43 mm rubber wheel for N20 (3 mm D-shaft)', 4, 1.0, 'plain wheels; price is an estimate'),
     ('SG90 micro servo', 2, 2.0, 'M1, M2'),
     ('Ball caster W420 with 2 x M3 6.5 mm standoffs', 1, 1.0, 'CST1, front'),
     ('18650 Li-ion cell', 1, 4.0, 'unprotected is fine: the board has DW01A protection'),
@@ -327,7 +327,7 @@ tooling holes "Added by JLCPCB", "Confirm parts placement" <em>Yes</em> (costs {
 not placed; leave them unticked. Check that every top-side SMD line below is ticked and in stock.</li>
 <li><strong>Check the placement preview</strong> part by part. The plugin corrects the rotation for standard KiCad footprints, but these
 board footprints are custom and need a careful look: pin 1 or polarity must match the silkscreen.
-<ul><li>L9110S (<code>so-8_HandSolder</code>), TP4056 (<code>ESOP-8_EP</code>), TPS63001 (VSON-10)</li>
+<ul><li>L9110S (<code>so-8_HandSolder</code>), TP4056 (<code>ESOP-8_EP</code>)</li>
 <li>XL-5050RGBC-2812B NeoPixels (5050), the two USB-C sockets, the B3FS buttons, the 470 µF capacitor</li>
 <li>SOT-23 transistors and SOT-23-6 chips, SOIC-16 and TSSOP chips (usually right, but look at pin 1)</li>
 <li>Diodes and LEDs: the cathode bar must match the silkscreen</li></ul>

@@ -1,0 +1,168 @@
+<!doctype html><html><head><meta charset="utf-8"><title>ESP32-C3 SuperMini plug-in adapter</title><style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2em auto;padding:0 1em;line-height:1.55;color:#222;background:#fafaf7}
+h1,h2,h3{line-height:1.25}h2{border-bottom:1px solid #ddd;padding-bottom:.2em;margin-top:1.6em}
+table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #ccc;padding:.3em .6em;vertical-align:top}th{background:#f1efe8;text-align:left}
+code{background:#f1efe8;padding:0 .25em;border-radius:3px}pre{background:#f1efe8;padding:.7em;overflow:auto;border-radius:6px}pre code{background:none;padding:0}
+a{color:#185fa5}img{max-width:100%}footer{margin-top:3em;font-size:.8em;color:#888}</style></head><body><h1 id="esp32-c3-supermini-plug-in-adapter">ESP32-C3 SuperMini plug-in adapter</h1>
+<p>A small board that takes the place of the AI-Thinker ESP32-CAM in the main board's U1 sockets and carries an
+<strong>ESP32-C3 SuperMini</strong> instead. <strong>Nothing changes on the main board.</strong> The background and trade-offs are in
+<a href="../../../docs/design/esp32c3_supermini_study.html">docs/design/esp32c3_supermini_study.md</a> (option A).</p>
+<p><img alt="top" src="render_top.png" /></p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Outline</td>
+<td>27.1 × 30.55 mm (y 57.0–87.55): it starts just in front of the pins and runs 6 mm past the ESP32-CAM outline at the rear, for the antenna, 2 mm round corners, 2 layers. A 4.2 × 3.25 mm notch at the right rear corner (x &gt; 141.1, y &gt; 84.3) clears the main board's J3 screw terminal</td>
+</tr>
+<tr>
+<td>J1, J3</td>
+<td>1×8 male headers <strong>on the bottom side</strong>, at the ESP32-CAM pin geometry (rows 22.86 mm apart)</td>
+</tr>
+<tr>
+<td>Logo (G2)</td>
+<td>WORKSHOP DIY in gold (copper with the mask open), copied from the main board, on the <strong>bottom</strong> side in the rear strip, behind the antenna cutout</td>
+</tr>
+<tr>
+<td>J2, J4</td>
+<td>1×8 female sockets on top for the SuperMini (rows 15.24 mm apart), mounted <strong>vertically</strong>: the module's long side runs front to back, USB-C toward the front, alongside the ESP32-CAM headers</td>
+</tr>
+<tr>
+<td>JP1</td>
+<td>solder jumper, bridged: robot 3V3 rail ↔ SuperMini 3V3</td>
+</tr>
+<tr>
+<td>State</td>
+<td>Routed (10 December 2026): 2 layers, 0.25 mm signals, 0.5 mm power, no copper pours, one keep-out rule area at the antenna. DRC 0 errors, 0 unconnected, schematic parity 0.</td>
+</tr>
+</tbody>
+</table>
+<p>The board uses the main board's coordinates, so J1 pin 1 sits exactly on U1 pin 1 (143.2, 59.08).</p>
+<h2 id="pin-map">Pin map</h2>
+<table>
+<thead>
+<tr>
+<th>ESP32-CAM pin (main board net)</th>
+<th>Adapter</th>
+<th>SuperMini</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 IO2 (/BUZZ)</td>
+<td>J1.2</td>
+<td>GPIO4</td>
+</tr>
+<tr>
+<td>3 IO14 (/SDA)</td>
+<td>J1.3</td>
+<td>GPIO6</td>
+</tr>
+<tr>
+<td>4 IO15 (/SCL)</td>
+<td>J1.4</td>
+<td>GPIO7</td>
+</tr>
+<tr>
+<td>5 IO13 (/INT_N)</td>
+<td>J1.5</td>
+<td>GPIO5</td>
+</tr>
+<tr>
+<td>6 IO12 (/NEO_IO)</td>
+<td>J1.6</td>
+<td>GPIO10</td>
+</tr>
+<tr>
+<td>7 GND, 12 GND</td>
+<td>J1.7, J3.4</td>
+<td>GND</td>
+</tr>
+<tr>
+<td>9 3V3 (+3V3)</td>
+<td>J3.1 → JP1</td>
+<td>3V3</td>
+</tr>
+<tr>
+<td>11 IO0 (/IO0)</td>
+<td>J3.3</td>
+<td>GPIO9 (BOOT)</td>
+</tr>
+<tr>
+<td>14 U0R (/ESP_RX)</td>
+<td>J3.6</td>
+<td>GPIO20 (RX)</td>
+</tr>
+<tr>
+<td>15 U0T (/ESP_TX)</td>
+<td>J3.7</td>
+<td>GPIO21 (TX)</td>
+</tr>
+<tr>
+<td>1 IO4, 8 5V, 10 IO16, 13 VCC, 16 GND_3</td>
+<td>—</td>
+<td>not connected</td>
+</tr>
+</tbody>
+</table>
+<p>SuperMini 5V and GPIO0–3, GPIO8 are left free.</p>
+<h2 id="mounting">Mounting</h2>
+<ul>
+<li>The SuperMini sits <strong>component side up</strong> (chip, buttons and USB-C visible), standing <strong>vertically</strong>: USB-C
+  toward the front, sticking out about 0.8 mm past the adapter's front edge, the ceramic antenna toward the rear. The sockets sit
+  right beside the ESP32-CAM headers (J4 next to J3, J2 next to J1). Its GPIO5…21 row is J4 (left), its
+  5V/GND/3V3/GPIO4…0 row is J2 (right, ESP32-CAM pin 1 side).</li>
+<li>Every pin is labelled on both sides: GPIO number + signal inside each SuperMini socket row, and the
+  ESP32-CAM pin number between each header and its socket.</li>
+<li>Fit J1/J3 on the bottom (short pins up through the adapter, soldered on top), J2/J4 on top.</li>
+<li><strong>JP1</strong> (at the rear, behind the antenna cutout): bridged by default, so the robot's 3.3 V regulator (U6) powers the SuperMini. With the jumper bridged and USB
+  plugged in, the SuperMini's LDO also drives the robot's 3V3 rail. Cut JP1 if that matters. The SuperMini
+  then runs from USB only, so flash it with the robot switched off, or bridge JP1 again for normal use.</li>
+</ul>
+<h2 id="wi-fi-antenna">Wi-Fi antenna</h2>
+<p>The SuperMini's ceramic chip antenna is at the module's end opposite USB-C, between the two pin rows. With
+USB-C at the front, the antenna sits at the rear end of the module (about y 74.7–78.7):</p>
+<ul>
+<li><strong>Adapter.</strong> The board is 6 mm longer at the rear, and a 5.5 × 6.2 mm cutout with rounded corners
+  (x 129.0–134.5, y 74.0–80.2) leaves no FR4 and no copper under the antenna. A keep-out rule area (both
+  layers, x 128.5–135.0, y 73.5–80.7) keeps tracks away from its edge. The adapter has no copper pours.</li>
+<li><strong>Main board.</strong> The antenna is <strong>not over</strong> the main board's <code>ANTENNA_KEEPOUT</code> (y 37.3–52.8, the
+  copper-free area made for the ESP32-CAM antenna). It sits over the rear of the U1 area, which has copper,
+  so expect less Wi-Fi range than the ESP32-CAM had.</li>
+</ul>
+<p>Many SuperMini boards also have a weak, badly matched antenna. They fail to connect (<code>AUTH_EXPIRED</code>) or
+drop out at full transmit power. The usual cure is in firmware: lower the TX power just after
+<code>WiFi.begin()</code>:</p>
+<pre><code class="language-cpp">WiFi.begin(ssid, pass);
+WiFi.setTxPower(WIFI_POWER_8_5dBm);
+</code></pre>
+<p>If that is not enough, buy a newer revision or a "SuperMini Plus". Some users also solder a ~31 mm wire
+antenna to the antenna feed. Results with the wire mod are mixed.</p>
+<h2 id="not-verified-yet">Not verified yet</h2>
+<ul>
+<li><strong>Which row is which.</strong> The row assignment follows the ProtoSupplies pinout drawing, a component-side view
+  with USB-C up: GPIO5…21 on the left, 5V…GPIO0 on the right. SuperMini clones print their pin labels on the
+  back, and a mirrored drawing would put +3V3 and GND on signal pins. Before the first power-up, check the
+  module's back labels against the J3/J4 silkscreen.</li>
+<li>The adapter now reaches y 87.55, 6 mm past the ESP32-CAM outline. The notch clears the J3 screw terminal;
+  the buzzer BZ1 still sits under the rear strip, so check its height against the gap under the adapter.</li>
+<li>SuperMini dimensions (22.5 × 18 mm, rows 15.24 mm apart, USB/antenna ends) come from public pinout pages,
+  not from a measured board. Check them with a real module before ordering.</li>
+<li>Clearance of the USB-C plug next to the VL53L0X / OLED area of the main board, and the total height
+  (header + 1.6 mm + 8.5 mm socket + module) under the top deck.</li>
+<li>No DRC was run.</li>
+</ul>
+<h2 id="files">Files</h2>
+<ul>
+<li><code>adapter_c3_supermini.kicad_sch</code> / <code>.kicad_pcb</code> / <code>.kicad_pro</code>: the KiCad 9 project</li>
+<li><code>adapter_c3_supermini.pdf</code>: schematic</li>
+<li><code>erc.rpt</code>: ERC report (0 errors, 0 warnings)</li>
+<li><code>render_top.png</code>, <code>render_bottom.png</code>, <code>render_iso.png</code></li>
+</ul>
+<p>The project is generated by <a href="../../scripts/make_c3_adapter.py"><code>../scripts/make_c3_adapter.py</code></a>
+(<code>sch</code>, then <code>pcb</code>, with KiCad's Python). Running <code>pcb</code> again overwrites the board, including any routing
+done since, so after the first hand edits, edit in KiCad instead.</p><footer>Generated from README.md by kicad/scripts/md2html.py. Edit the .md file, then run the script again.</footer></body></html>

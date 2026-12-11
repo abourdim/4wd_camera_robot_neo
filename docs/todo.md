@@ -2,7 +2,7 @@
 
 What the 4WD camera robot design still needs before it is attractive to buyers of the design files
 (digital download on Etsy, Gumroad or similar). Started 7 December 2026, for the `route-v1` board
-(placement rework, VL53L0X, re-routed). Details and reasons for the ideas: [enhancements.md](enhancements.md).
+(placement rework, VL53L0X, re-routed). Details and reasons for the ideas: [enhancements.md](design/enhancements.md).
 
 ☐ = open · ◐ = started · ☑ = done
 
@@ -12,12 +12,12 @@ Without these, few people will buy.
 
 | | Item | Why | Notes |
 |---|---|---|---|
-| ☐ | **Build and test a real robot** | Buyers pay for a design that is proven to work. No board has been built yet. | Order 5 boards, build at least one, run the acceptance tests in section 15 of the [spec](4wd_camera_robot_spec.html). Fix what is wrong, then call it v1.0. |
+| ☐ | **Build and test a real robot** | Buyers pay for a design that is proven to work. No board has been built yet. | Order 5 boards, build at least one, run the acceptance tests in section 15 of the [spec](design/4wd_camera_robot_spec.html). Fix what is wrong, then call it v1.0. |
 | ☐ | **Photos and a short video** | Today there are only KiCad renders. | 30–60 s clip: driving, OLED eyes, LED rings, camera stream. |
 | ☐ | **Firmware** | An ESP32-CAM board without code is just a board. There is no code in the repo. | Motors, OLED eyes, LED rings, buzzer, VL53L0X, IMU, bumpers, buttons, battery level, camera stream on a web page with on-screen drive controls. |
 | ☐ | **Mounting holes** | The board has one M3 hole (H1, centre) plus the caster standoffs. Buyers need more holes to fix it to a chassis or lid; the laser-cut chassis in `chassis/` has its own hole pattern to match. | Open item in [kicad/README.md](../kicad/README.md#open-items). |
 | ☐ | **BOM for v1** | The schematic PDF was regenerated on 10 December 2026. `kicad/outputs/4wd_camera_robot_bom.csv` still misses J24 and C13–C16 (`kicad/production/bom.csv` is current); some LCSC numbers are still marked `check`. | |
-| ◐ | **Order guide and cost** | Buyers need Gerbers, BOM and positions ready to upload, and the cost per robot. | Production files are in `kicad/production/`; [order_and_cost.html](order_and_cost.html) has the JLCPCB steps and live prices (10 December 2026: about $95 per robot for 5, $68 for 100, before VAT). Still to do: check the PCB and shipping estimates in the JLCPCB quote tool, and a buyer-facing version. |
+| ◐ | **Order guide and cost** | Buyers need Gerbers, BOM and positions ready to upload, and the cost per robot. | Production files are in `kicad/production/`; [order_and_cost.html](ordering/order_and_cost.html) has the JLCPCB steps and live prices (10 December 2026: about $95 per robot for 5, $68 for 100, before VAT). Still to do: check the PCB and shipping estimates in the JLCPCB quote tool, and a buyer-facing version. |
 | ☐ | **IMU orientation decided** | Footprint has the module standing; the spec had it flat. | |
 | ☐ | **Second source for BT1** | The 18650 holder (MPD BH-18650-PC, LCSC C5339083) is out of stock at LCSC. | Give buyers a link where they can buy it. |
 | ☐ | **License file** | The repo has none; buyers need to know what they may do. | For example: personal use only, no reselling boards or files. A commercial license can be sold separately. |
@@ -50,7 +50,7 @@ What makes it worth paying for instead of a free robot.
 
 ## 4. Cheaper "Lite" version (ideas, not decided)
 
-Rough estimates; prices not checked live. Details in [enhancements.md](enhancements.md).
+Rough estimates; prices not checked live. Details in [enhancements.md](design/enhancements.md).
 
 | | Idea | Saving per robot | Effect |
 |---|---|---|---|
@@ -60,7 +60,7 @@ Rough estimates; prices not checked live. Details in [enhancements.md](enhanceme
 | ☐ | **LED rings → RGB NeoPixels** (drop 32 LEDs, 4 PCF8574, 32 resistors) | about $1.5, fewer hand-solder joints | full-colour rings |
 | ☐ | **Drop the PCA9546A**: second OLED set to 0x3D | about $1 | buyer moves one resistor on the OLED |
 | ☐ | **Fewer Extended part types** at JLCPCB ($3.07 each per order) | about $0.5–1 | none |
-| ☐ | **Two 18650 cells, charged outside the robot** (2P or 2S): charger leaves the board | about $0.5 + 2 Extended fees; holder $3.6 cheaper | 2 × run time. See [battery_2cell_study.md](battery_2cell_study.md). |
+| ☐ | **Two 18650 cells, charged outside the robot** (2P or 2S): charger leaves the board | about $0.5 + 2 Extended fees; holder $3.6 cheaper | 2 × run time. See [battery_2cell_study.md](design/battery_2cell_study.md). |
 
 ## 5. Product page
 

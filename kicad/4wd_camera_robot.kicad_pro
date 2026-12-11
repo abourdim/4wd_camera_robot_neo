@@ -584,43 +584,35 @@
       },
       {
         "netclass": "Power",
-        "pattern": "Net-(U6-L1)"
+        "pattern": "Net-(J6-Pin_1)"
       },
       {
         "netclass": "Power",
-        "pattern": "Net-(U6-L2)"
+        "pattern": "Net-(J6-Pin_2)"
       },
       {
         "netclass": "Power",
-        "pattern": "Net-(J5-Pin_1)"
+        "pattern": "Net-(J8-Pin_1)"
       },
       {
         "netclass": "Power",
-        "pattern": "Net-(J5-Pin_2)"
+        "pattern": "Net-(J8-Pin_2)"
       },
       {
         "netclass": "Power",
-        "pattern": "Net-(J7-Pin_1)"
+        "pattern": "Net-(J15-Pin_1)"
       },
       {
         "netclass": "Power",
-        "pattern": "Net-(J7-Pin_2)"
+        "pattern": "Net-(J15-Pin_2)"
       },
       {
         "netclass": "Power",
-        "pattern": "Net-(J14-Pin_1)"
+        "pattern": "Net-(J17-Pin_1)"
       },
       {
         "netclass": "Power",
-        "pattern": "Net-(J14-Pin_2)"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "Net-(J16-Pin_1)"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "Net-(J16-Pin_2)"
+        "pattern": "Net-(J17-Pin_2)"
       },
       {
         "netclass": "VSYS",

@@ -226,6 +226,12 @@ for p in parts:
             place_center(fps[p['ref']], cx, cy + 5.2, 0, 'B')
         elif k == 'cap2':
             place_center(fps[p['ref']], cx, cy - 5.2, 0, 'F')
+        elif isinstance(k, str) and k[:1] == 'r':    # ring NeoPixel k: left, top, right, bottom, 7.6 mm out
+            dx, dy, rot = [(-7.6, 0, 90), (0, -7.6, 0), (7.6, 0, 90), (0, 7.6, 0)][int(k[1:])]
+            place_center(fps[p['ref']], cx + dx, cy + dy, rot, 'F')
+        elif isinstance(k, str) and k[:2] == 'dr':   # its 100 nF on a diagonal
+            dx, dy, rot = [(-5.66, -5.66, 45), (5.66, -5.66, 135), (5.66, 5.66, 45), (-5.66, 5.66, 135)][int(k[2:])]
+            place_center(fps[p['ref']], cx + dx, cy + dy, rot, 'F')
         else:
             a = math.radians(22.5 + 45 * k - 90)
             place_center(fps[p['ref']], cx + RING_R * math.cos(a), cy + RING_R * math.sin(a), -math.degrees(a) + 90, 'F')
