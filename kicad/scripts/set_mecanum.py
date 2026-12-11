@@ -12,7 +12,7 @@ import io
 import re
 import sys
 
-F = '4wd_camera_robot.kicad_pcb'
+F = '4wd_camera_robot_neo.kicad_pcb'
 HAND = {'M3': 'A', 'M4': 'B', 'M5': 'B', 'M6': 'A'}
 D = '${KIPRJMOD}/kicad_parts/3dmodels/WHEEL.3dshapes/'
 PLAIN = D + 'Wheel_N20_43x19mm_D3.step'

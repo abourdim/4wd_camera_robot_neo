@@ -18,7 +18,7 @@ modifier. Même identité que la [vidéo promo](video_promo_fr.md) : logo WORKSH
 - **Logo** WORKSHOP DIY : en filigrane, coin haut droit, pendant toute la vidéo ; en grand dans
   l'intro (3 s).
 - **QR code GitHub** : en petit dans le coin bas droit pendant le chapitre « Fichiers » ; en grand sur
-  l'écran de fin (5 s) avec l'URL https://github.com/abourdim/4wd_camera_robot.
+  l'écran de fin (5 s) avec l'URL https://github.com/abourdim/4wd_camera_robot_neo.
 - Gros plan sur le **QR code sérigraphié sur la carte** : on le scanne en direct avec un téléphone.
 - Carte de fin YouTube : lien vers le dépôt + vidéo suivante.
 
@@ -61,7 +61,7 @@ Accroche avec demi-tour sur place (3 s), puis bus I²C (8 s), IMU avec et sans c
 Robot 4WD caméra open source : ESP32-CAM, IMU MPU-6050, capteur laser VL53L0X, 4 moteurs N20,
 24 LED RVB (NeoPixel), batterie 18650 rechargeable en USB-C. Carte 2 couches, KiCad 9, à souder à la main.
 
-Fichiers (schéma, PCB, fabrication, nomenclature) : https://github.com/abourdim/4wd_camera_robot
+Fichiers (schéma, PCB, fabrication, nomenclature) : https://github.com/abourdim/4wd_camera_robot_neo
 
 0:00 Accroche · 0:15 Vue d'ensemble · 0:35 Cerveau · 0:55 Bus I²C · 1:20 IMU · 1:45 Laser ou ultrason
 2:05 Énergie · 2:20 Pour le modifier · 2:35 Fichiers · 2:45 Limites

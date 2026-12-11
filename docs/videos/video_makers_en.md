@@ -18,7 +18,7 @@ version of [video_makers_fr.md](video_makers_fr.md).
 
 - **WORKSHOP DIY logo:** watermark top right for the whole video; large in the intro (3 s).
 - **GitHub QR code:** small in the bottom right during the "Files" chapter; large on the end card
-  (5 s) with the URL https://github.com/abourdim/4wd_camera_robot.
+  (5 s) with the URL https://github.com/abourdim/4wd_camera_robot_neo.
 - Close-up of the **QR code printed on the board**, scanned live with a phone.
 - YouTube end screen: link to the repository + next video.
 
@@ -61,7 +61,7 @@ Spin-on-the-spot hook (3 s), then the I²C bus (8 s), IMU with and without corre
 Open-source 4WD camera robot: ESP32-CAM, MPU-6050 IMU, VL53L0X laser sensor, 4 N20 motors,
 24 RGB LEDs (NeoPixels), 18650 battery with USB-C charging. 2-layer board, KiCad 9, hand-solderable.
 
-Files (schematic, PCB, fab, BOM): https://github.com/abourdim/4wd_camera_robot
+Files (schematic, PCB, fab, BOM): https://github.com/abourdim/4wd_camera_robot_neo
 
 0:00 Hook · 0:15 Overview · 0:35 Brain · 0:55 I²C bus · 1:20 IMU · 1:45 Laser or ultrasound
 2:05 Power · 2:20 Hack it · 2:35 Files · 2:45 Limits

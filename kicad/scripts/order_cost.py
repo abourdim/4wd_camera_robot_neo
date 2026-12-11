@@ -17,7 +17,7 @@ import csv, datetime, html, json, math, os, re, time, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 K = os.path.join(ROOT, 'kicad')
 BOM = os.path.join(K, 'production', 'bom.csv')
-PCB = os.path.join(K, '4wd_camera_robot.kicad_pcb')
+PCB = os.path.join(K, '4wd_camera_robot_neo.kicad_pcb')
 OUT = os.path.join(ROOT, 'docs', 'ordering', 'order_and_cost.html')
 
 PCBS, ASSEMBLED = 5, 5   # detail tables are for this order
@@ -266,9 +266,9 @@ table{border-collapse:collapse;margin:.6em 0 1.2em;font-size:.9em}td,th{border:1
 th{background:#f1efe8}tr.warn td{background:#fdecea}tr.total td{font-weight:600;background:#f1efe8}code{background:#f1efe8;padding:0 .2em}
 .note{border-left:4px solid #d4a106;background:#fff8e1;padding:.5em .9em;margin:1em 0}h2{margin-top:1.8em}ol li{margin:.3em 0}'''
     H = '<th>%s</th>'
-    page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>4wd_camera_robot v1: order and cost</title>
+    page = f'''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>4wd_camera_robot_neo v1: order and cost</title>
 <style>{CSS}</style></head><body>
-<h1>4wd_camera_robot v1: order and cost</h1>
+<h1>4wd_camera_robot_neo v1: order and cost</h1>
 <p>Prices checked on {today} from the JLCPCB parts library and LCSC, in US dollars without VAT. Made by
 <code>kicad/scripts/order_cost.py</code>; run it again for fresh prices. Plan: <strong>{PCBS} boards, {ASSEMBLED} assembled</strong>
 by JLCPCB Economic PCBA (top side only); bottom-side SMD parts, through-hole parts and modules are hand-soldered.</p>
@@ -317,7 +317,7 @@ round part quantities up; the parts total above does not include that.</div>
 
 <h2>JLCPCB order, step by step</h2>
 <ol>
-<li>Go to <a href="https://cart.jlcpcb.com/quote">cart.jlcpcb.com/quote</a> and upload <code>kicad/production/4wd_camera_robot_v1.zip</code>.</li>
+<li>Go to <a href="https://cart.jlcpcb.com/quote">cart.jlcpcb.com/quote</a> and upload <code>kicad/production/4wd_camera_robot_neo_v1.zip</code>.</li>
 <li>PCB options: 2 layers, about {BOARD_MM[0]} × {BOARD_MM[1]} mm (read from the Gerbers), quantity {PCBS}, thickness 1.6 mm, HASL lead-free or HASL,
 any colour (green is cheapest and fastest), other options at their defaults.</li>
 <li>Turn on <strong>PCB Assembly</strong>: <em>Economic</em>, <em>Top side</em>, quantity <strong>{ASSEMBLED}</strong>,

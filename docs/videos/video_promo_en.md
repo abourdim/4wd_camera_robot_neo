@@ -12,7 +12,7 @@ footage, English voice-over and subtitles.
 | Deliverables | 1 main 60 s video + 3 short 15 s versions (one per audience) |
 | Formats | 9:16 (Reels, TikTok, Shorts) and 16:9 (YouTube), 1080p, 30 fps |
 | Sound | English voice-over + burned-in subtitles (many people watch muted), royalty-free music |
-| Brand | WORKSHOP DIY logo + QR code to https://github.com/abourdim/4wd_camera_robot |
+| Brand | WORKSHOP DIY logo + QR code to https://github.com/abourdim/4wd_camera_robot_neo |
 
 ### ⚠️ Before filming
 The repository has **no firmware yet** ([todo.md](../todo.md)). The action shots (straight line with the
@@ -62,7 +62,7 @@ Files to prepare:
 | **5** · 32–40 s | Camera view on the phone while the robot drives | "Drive it from your phone and see what it sees." | Live video · Wi-Fi |
 | **6** · 40–48 s | Quick cuts: OLED eyes, LED rings, bumpers, USB-C plug | "Expressive eyes, lights, bumpers. And it charges over USB-C." | — |
 | **7** · 48–55 s | Assembly time-lapse: chassis, board, sensors; close-up of the QR printed on the board | "You build it yourself. Everything is open source." | Open source · Solder it yourself |
-| **8** · 55–60 s | End card: logo, QR code, URL | "Code and design files are on GitHub." | WORKSHOP DIY · github.com/abourdim/4wd_camera_robot |
+| **8** · 55–60 s | End card: logo, QR code, URL | "Code and design files are on GitHub." | WORKSHOP DIY · github.com/abourdim/4wd_camera_robot_neo |
 
 Voice-over length: about 100 words, a calm pace of under 2 words per second.
 

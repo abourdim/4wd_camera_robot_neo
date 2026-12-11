@@ -212,7 +212,7 @@ code{{background:var(--head);padding:0 .25em;border-radius:3px}}ol li,ul li{{mar
 @media print{{body{{max-width:none;margin:0}}th{{position:static}}.cards{{grid-template-columns:repeat(4,1fr)}}}}
 </style></head><body>
 <h1>LCSC cart for {N} robots</h1>
-<p class="sub">4wd_camera_robot main board plus the VL53L0X riser, every part soldered by hand. Prices and stock checked on
+<p class="sub">4wd_camera_robot_neo main board plus the VL53L0X riser, every part soldered by hand. Prices and stock checked on
 LCSC on {today}, in US dollars without VAT or shipping. Made by <code>kicad/scripts/lcsc_cart.py</code>.</p>
 
 <div class="cards">

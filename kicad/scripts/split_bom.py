@@ -12,7 +12,7 @@ import sys
 
 import pcbnew
 
-BOARD = '4wd_camera_robot.kicad_pcb'
+BOARD = '4wd_camera_robot_neo.kicad_pcb'
 SRC = 'production/bom.csv'
 
 b = pcbnew.LoadBoard(BOARD)

@@ -1,5 +1,5 @@
-** Drc report for 4wd_camera_robot.kicad_pcb **
-** Created on 2026-12-11T09:20:51+0100 **
+** Drc report for 4wd_camera_robot_neo.kicad_pcb **
+** Created on 2026-12-11T09:53:47+0100 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 439 DRC violations **
@@ -43,10 +43,6 @@
     Rule: board setup constraints silk; warning
     @(169,1336 mm, 44,5150 mm): Reference field of D27
     @(168,8400 mm, 46,0050 mm): Segment of D14 on F.Silkscreen
-[silk_overlap]: Silkscreen overlap
-    Rule: board setup constraints silk; warning
-    @(78,9015 mm, 44,4500 mm): Reference field of J9
-    @(78,6708 mm, 44,5150 mm): Reference field of D8
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
     @(84,8208 mm, 46,0050 mm): Segment of D8 on F.Silkscreen
@@ -336,6 +332,10 @@
     Rule: board setup constraints silk; warning
     @(129,8625 mm, 24,7600 mm): Segment of J23 on F.Silkscreen
     @(129,9045 mm, 31,4700 mm): Segment of J24 on F.Silkscreen
+[silk_overlap]: Silkscreen overlap
+    Rule: board setup constraints silk; warning
+    @(78,9015 mm, 44,4500 mm): Reference field of J9
+    @(78,6708 mm, 44,5150 mm): Reference field of D8
 [silk_overlap]: Silkscreen overlap
     Rule: board setup constraints silk; warning
     @(107,8081 mm, 24,8200 mm): Segment of J10 on F.Silkscreen

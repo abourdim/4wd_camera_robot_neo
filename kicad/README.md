@@ -1,4 +1,4 @@
-# 4WD camera robot (4wd_camera_robot): KiCad project, v1
+# 4WD camera robot, NeoPixel version (4wd_camera_robot_neo): KiCad project, v1
 
 One 2-layer board in the chassis outline (about 135 × 158 mm with the corner ears), routed. Design intent and background are in the spec,
 [../docs/design/4wd_camera_robot_spec.html](../docs/design/4wd_camera_robot_spec.html) (draft 0.27). The top-level
@@ -8,16 +8,16 @@ overview is [../README.md](../README.md).
 
 | Path | What |
 |---|---|
-| `4wd_camera_robot.kicad_pro / .kicad_sch / .kicad_pcb` | KiCad 9 project. Open the `.kicad_pro` |
+| `4wd_camera_robot_neo.kicad_pro / .kicad_sch / .kicad_pcb` | KiCad 9 project. Open the `.kicad_pro` |
 | `fp-lib-table`, `sym-lib-table` | Project library tables (`4wd_camera_robot` symbol and footprint libraries) |
 | `kicad_parts/` | Project symbols, footprints (copies from v5.2/v8 plus hand-solder variants) and 3D models |
-| `outputs/4wd_camera_robot_schematic.pdf` | Schematic, one A0 sheet: a framed section per function, a dashed box per circuit group |
-| `outputs/4wd_camera_robot_bom.csv` | BOM grouped by value, with `LCSC`, `LCSC status` (ok = checked, check = proposed) and `MPN / note`. Last refreshed 8 December 2026: it misses J24 and the bulk capacitors C13–C16 (the LED, 100 nF, PCF8574 and 330 Ω lines were updated for the NeoPixel rings on 11 December 2026) |
+| `outputs/4wd_camera_robot_neo_schematic.pdf` | Schematic, one A0 sheet: a framed section per function, a dashed box per circuit group |
+| `outputs/4wd_camera_robot_neo_bom.csv` | BOM grouped by value, with `LCSC`, `LCSC status` (ok = checked, check = proposed) and `MPN / note`. Last refreshed 8 December 2026: it misses J24 and the bulk capacitors C13–C16 (the LED, 100 nF, PCF8574 and 330 Ω lines were updated for the NeoPixel rings on 11 December 2026) |
 | `production/` | JLCPCB files from the Fabrication Toolkit plugin (11 December 2026): Gerber zip, `bom.csv`, `positions.csv`, `designators.csv`, `netlist.ipc`; `bom_cms.csv` / `bom_tht.csv` split SMD and through-hole. Settings in `fabrication-toolkit-options.json` |
 | `svg/` | SVG exports of board layers (Edge.Cuts, courtyards, F.Cu) and LightBurn parts (caster, N20 bracket) |
 | `adapters/adapter_c3_supermini/` | ESP32-C3 SuperMini plug-in adapter for the U1 sockets. See its [README](adapters/adapter_c3_supermini/README.md) |
 | `adapters/adapter_sr04_riser/`, `adapters/adapter_vl53l0x_riser/` | Risers that lift the HC-SR04P or the VL53L0X above the OLED eyes. See their READMEs ([SR04](adapters/adapter_sr04_riser/README.md), [VL53L0X](adapters/adapter_vl53l0x_riser/README.md)) |
-| `outputs/4wd_camera_robot.net` | Netlist |
+| `outputs/4wd_camera_robot_neo.net` | Netlist |
 | `outputs/erc.rpt`, `outputs/drc.rpt` | Check reports |
 | `outputs/renders/` | 3D renders (refreshed 10 December 2026): `routed_top.png`, `routed_bottom.png`, `render_top.png`, `render_bottom.png`, `render_iso.png`; `front_modules.png` and `j18_charge_port.png` are older views |
 | `scripts/` | Python scripts that generated the first schematic and board, plus helpers (see below) |
@@ -45,7 +45,7 @@ overview is [../README.md](../README.md).
 | User I/O | USER1/USER2 buttons (SW4, SW5), buzzer BZ1 on IO2 |
 | Servos | 2 × SG90 in through-board cut-outs M1, M2; headers J20 (M1, PCA9685 ch 14) and J19 (M2, ch 15), spare headers J21 (ch 12) and J22 (ch 13); all also on J5; servo + is VSYS |
 | Mounting | One M3 hole H1 near the centre; ball caster CST1 on two M3 standoffs at the front |
-| Logo and QR code | WORKSHOP DIY logo on the front (gold: copper with the mask open). QR code G1 on the bottom silkscreen, about (114–126, 99–111) mm, reading from below: it opens https://github.com/abourdim/4wd_camera_robot. A second copy, G2, goes on the top silkscreen (parked to the right of the board until placed). Every add-on board carries the same QR code on its back |
+| Logo and QR code | WORKSHOP DIY logo on the front (gold: copper with the mask open). QR code G1 on the bottom silkscreen, about (114–126, 99–111) mm, reading from below: it opens https://github.com/abourdim/4wd_camera_robot_neo (redrawn 11 December 2026 for this repository). A second copy, G2, goes on the top silkscreen (parked to the right of the board until placed). Every add-on board carries a QR code on its back that still opens the original repository, https://github.com/abourdim/4wd_camera_robot |
 
 \* The board values of the far motor pads J7, J9, J16 and J18 all read "Motor FR"; go by the reference.
 
@@ -57,7 +57,7 @@ CH340C. IO16 (PSRAM) is left alone.
 
 - **ERC: 0 violations.** One error is excluded on purpose: U1 pin 16 (`GND_3`) reaches GND only through
   solder jumper **JP1**, which is open by default, so ERC sees an undriven power pin. The exclusion and its
-  comment are stored in `4wd_camera_robot.kicad_pro`.
+  comment are stored in `4wd_camera_robot_neo.kicad_pro`.
 - **DRC: 5 errors, 0 unconnected items, 0 schematic parity issues** (rechecked after the NeoPixel rings). The 5 errors are courtyard overlaps
   between either/or footprints, accepted: J10/J13 and J11/J14 (OLED upright or flat), J23/J24 (VL53L0X or
   HC-SR04P), C13/C16 and C14/C15 (4700 µF or 10000 µF).
@@ -184,7 +184,7 @@ SW7, and C13/C14 (which sit on top of C16/C15). Pin labels on the add-on boards 
 
 - **Mounting holes:** only H1 (centre) so far; the chassis holes are in the LightBurn file
   (`../chassis/chassis.lbrn2`).
-- **BOM:** `outputs/4wd_camera_robot_bom.csv` misses J24 and C13–C16; `production/bom.csv` is current.
+- **BOM:** `outputs/4wd_camera_robot_neo_bom.csv` misses J24 and C13–C16; `production/bom.csv` is current.
   The schematic PDF was regenerated on 10 December 2026.
 - **Motor pad values:** J7, J9, J16, J18 all read "Motor FR" on the board.
 - **IMU orientation:** the socket is the v8 footprint (module standing up); the spec had it lying flat.

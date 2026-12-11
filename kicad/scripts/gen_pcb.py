@@ -1,4 +1,4 @@
-"""Build 4wd_camera_robot.kicad_pcb: footprints placed (not routed), nets assigned, two board outlines.
+"""Build 4wd_camera_robot_neo.kicad_pcb: footprints placed (not routed), nets assigned, two board outlines.
 Run with KiCad's python."""
 import json, math, os, sys
 import pcbnew
@@ -160,7 +160,7 @@ for p in parts:
 import subprocess
 from sexp import parse as sparse, find as sfind, findall as sfindall
 NETF = os.path.join(os.path.dirname(os.path.abspath(__file__)), '_parity.net')
-subprocess.run([r'C:/Program Files/KiCad/9.0/bin/kicad-cli.exe', 'sch', 'export', 'netlist', '-o', NETF, PRJ + '/4wd_camera_robot.kicad_sch'],
+subprocess.run([r'C:/Program Files/KiCad/9.0/bin/kicad-cli.exe', 'sch', 'export', 'netlist', '-o', NETF, PRJ + '/4wd_camera_robot_neo.kicad_sch'],
                check=True, capture_output=True)
 nl = sparse(open(NETF, encoding='utf-8').read())
 nc = 0
@@ -432,7 +432,7 @@ print('references with no clean spot:', bad)
 ds = board.GetDesignSettings()
 ds.m_MinSilkTextHeight = mm(0.6)   # 0.6 mm references, as on v5.1
 board.SetCopperLayerCount(2)
-out = PRJ + '/4wd_camera_robot.kicad_pcb'
+out = PRJ + '/4wd_camera_robot_neo.kicad_pcb'
 board.Save(out)
 print('saved', out, len(parts), 'parts')
 # fill the GND zones in a fresh process (filling the board built here crashes pcbnew 9)

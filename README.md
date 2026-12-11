@@ -1,4 +1,8 @@
-# 4WD camera robot (4wd_camera_robot)
+# 4WD camera robot, NeoPixel version (4wd_camera_robot_neo)
+
+This is the NeoPixel version of [4wd_camera_robot](https://github.com/abourdim/4wd_camera_robot), split off on
+11 December 2026: the wheel rings are 24 NeoPixels instead of 3 mm LEDs, and the robot runs on plain wheels
+instead of mecanum wheels. The original repository keeps the 3 mm LED and mecanum version.
 
 A four-wheel-drive robot built around an ESP32-CAM: one 2-layer board (the chassis outline, about
 135 × 158 mm with its corner ears) carries the battery, charger, power switch, four motor drivers, four LED
@@ -38,7 +42,7 @@ soldering.
 
 | Folder | What |
 |---|---|
-| `kicad/` | The KiCad project: `4wd_camera_robot.kicad_pro / .kicad_sch / .kicad_pcb` and library tables. Open the `.kicad_pro`. Details in [kicad/README.md](kicad/README.md) |
+| `kicad/` | The KiCad project: `4wd_camera_robot_neo.kicad_pro / .kicad_sch / .kicad_pcb` and library tables. Open the `.kicad_pro`. Details in [kicad/README.md](kicad/README.md) |
 | `kicad/kicad_parts/` | Project symbol library, footprint library and 3D models (`4wd_camera_robot`) |
 | `kicad/outputs/` | Generated files: BOM, schematic PDF, netlist, ERC/DRC reports, renders |
 | `kicad/scripts/` | Python scripts that generated the first schematic and board, plus helpers such as `md2html.py` |

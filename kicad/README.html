@@ -1,8 +1,8 @@
-<!doctype html><html><head><meta charset="utf-8"><title>4WD camera robot (4wd_camera_robot): KiCad project, v1</title><style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2em auto;padding:0 1em;line-height:1.55;color:#222;background:#fafaf7}
+<!doctype html><html><head><meta charset="utf-8"><title>4WD camera robot, NeoPixel version (4wd_camera_robot_neo): KiCad project, v1</title><style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2em auto;padding:0 1em;line-height:1.55;color:#222;background:#fafaf7}
 h1,h2,h3{line-height:1.25}h2{border-bottom:1px solid #ddd;padding-bottom:.2em;margin-top:1.6em}
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #ccc;padding:.3em .6em;vertical-align:top}th{background:#f1efe8;text-align:left}
 code{background:#f1efe8;padding:0 .25em;border-radius:3px}pre{background:#f1efe8;padding:.7em;overflow:auto;border-radius:6px}pre code{background:none;padding:0}
-a{color:#185fa5}img{max-width:100%}footer{margin-top:3em;font-size:.8em;color:#888}</style></head><body><h1 id="4wd-camera-robot-4wd_camera_robot-kicad-project-v1">4WD camera robot (4wd_camera_robot): KiCad project, v1</h1>
+a{color:#185fa5}img{max-width:100%}footer{margin-top:3em;font-size:.8em;color:#888}</style></head><body><h1 id="4wd-camera-robot-neopixel-version-4wd_camera_robot_neo-kicad-project-v1">4WD camera robot, NeoPixel version (4wd_camera_robot_neo): KiCad project, v1</h1>
 <p>One 2-layer board in the chassis outline (about 135 × 158 mm with the corner ears), routed. Design intent and background are in the spec,
 <a href="../docs/design/4wd_camera_robot_spec.html">../docs/design/4wd_camera_robot_spec.html</a> (draft 0.27). The top-level
 overview is <a href="../README.html">../README.md</a>.</p>
@@ -16,7 +16,7 @@ overview is <a href="../README.html">../README.md</a>.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>4wd_camera_robot.kicad_pro / .kicad_sch / .kicad_pcb</code></td>
+<td><code>4wd_camera_robot_neo.kicad_pro / .kicad_sch / .kicad_pcb</code></td>
 <td>KiCad 9 project. Open the <code>.kicad_pro</code></td>
 </tr>
 <tr>
@@ -28,11 +28,11 @@ overview is <a href="../README.html">../README.md</a>.</p>
 <td>Project symbols, footprints (copies from v5.2/v8 plus hand-solder variants) and 3D models</td>
 </tr>
 <tr>
-<td><code>outputs/4wd_camera_robot_schematic.pdf</code></td>
+<td><code>outputs/4wd_camera_robot_neo_schematic.pdf</code></td>
 <td>Schematic, one A0 sheet: a framed section per function, a dashed box per circuit group</td>
 </tr>
 <tr>
-<td><code>outputs/4wd_camera_robot_bom.csv</code></td>
+<td><code>outputs/4wd_camera_robot_neo_bom.csv</code></td>
 <td>BOM grouped by value, with <code>LCSC</code>, <code>LCSC status</code> (ok = checked, check = proposed) and <code>MPN / note</code>. Last refreshed 8 December 2026: it misses J24 and the bulk capacitors C13–C16 (the LED, 100 nF, PCF8574 and 330 Ω lines were updated for the NeoPixel rings on 11 December 2026)</td>
 </tr>
 <tr>
@@ -52,7 +52,7 @@ overview is <a href="../README.html">../README.md</a>.</p>
 <td>Risers that lift the HC-SR04P or the VL53L0X above the OLED eyes. See their READMEs (<a href="adapters/adapter_sr04_riser/README.html">SR04</a>, <a href="adapters/adapter_vl53l0x_riser/README.html">VL53L0X</a>)</td>
 </tr>
 <tr>
-<td><code>outputs/4wd_camera_robot.net</code></td>
+<td><code>outputs/4wd_camera_robot_neo.net</code></td>
 <td>Netlist</td>
 </tr>
 <tr>
@@ -156,7 +156,7 @@ overview is <a href="../README.html">../README.md</a>.</p>
 </tr>
 <tr>
 <td>Logo and QR code</td>
-<td>WORKSHOP DIY logo on the front (gold: copper with the mask open). QR code G1 on the bottom silkscreen, about (114–126, 99–111) mm, reading from below: it opens https://github.com/abourdim/4wd_camera_robot. A second copy, G2, goes on the top silkscreen (parked to the right of the board until placed). Every add-on board carries the same QR code on its back</td>
+<td>WORKSHOP DIY logo on the front (gold: copper with the mask open). QR code G1 on the bottom silkscreen, about (114–126, 99–111) mm, reading from below: it opens https://github.com/abourdim/4wd_camera_robot_neo (redrawn 11 December 2026 for this repository). A second copy, G2, goes on the top silkscreen (parked to the right of the board until placed). Every add-on board carries a QR code on its back that still opens the original repository, https://github.com/abourdim/4wd_camera_robot</td>
 </tr>
 </tbody>
 </table>
@@ -168,7 +168,7 @@ CH340C. IO16 (PSRAM) is left alone.</p>
 <ul>
 <li><strong>ERC: 0 violations.</strong> One error is excluded on purpose: U1 pin 16 (<code>GND_3</code>) reaches GND only through
   solder jumper <strong>JP1</strong>, which is open by default, so ERC sees an undriven power pin. The exclusion and its
-  comment are stored in <code>4wd_camera_robot.kicad_pro</code>.</li>
+  comment are stored in <code>4wd_camera_robot_neo.kicad_pro</code>.</li>
 <li><strong>DRC: 5 errors, 0 unconnected items, 0 schematic parity issues</strong> (rechecked after the NeoPixel rings). The 5 errors are courtyard overlaps
   between either/or footprints, accepted: J10/J13 and J11/J14 (OLED upright or flat), J23/J24 (VL53L0X or
   HC-SR04P), C13/C16 and C14/C15 (4700 µF or 10000 µF).</li>
@@ -314,7 +314,7 @@ SW7, and C13/C14 (which sit on top of C16/C15). Pin labels on the add-on boards 
 <ul>
 <li><strong>Mounting holes:</strong> only H1 (centre) so far; the chassis holes are in the LightBurn file
   (<code>../chassis/chassis.lbrn2</code>).</li>
-<li><strong>BOM:</strong> <code>outputs/4wd_camera_robot_bom.csv</code> misses J24 and C13–C16; <code>production/bom.csv</code> is current.
+<li><strong>BOM:</strong> <code>outputs/4wd_camera_robot_neo_bom.csv</code> misses J24 and C13–C16; <code>production/bom.csv</code> is current.
   The schematic PDF was regenerated on 10 December 2026.</li>
 <li><strong>Motor pad values:</strong> J7, J9, J16, J18 all read "Motor FR" on the board.</li>
 <li><strong>IMU orientation:</strong> the socket is the v8 footprint (module standing up); the spec had it lying flat.</li>

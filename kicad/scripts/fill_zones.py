@@ -2,7 +2,7 @@
 A GND pad whose thermal relief ends up with fewer than 2 spokes (DRC starved_thermal, pad crowded by its
 neighbours) is joined to the plane solid instead, and the zones are filled again."""
 import sys, json, os, subprocess, tempfile, pcbnew
-f = sys.argv[1] if len(sys.argv) > 1 else r'D:/work/dev/16_workshop/1000_share/01_new_design/kicad/4wd_camera_robot.kicad_pcb'
+f = sys.argv[1] if len(sys.argv) > 1 else r'D:/work/dev/16_workshop/1000_share/01_new_design/kicad/4wd_camera_robot_neo.kicad_pcb'
 CLI = r'C:/Program Files/KiCad/9.0/bin/kicad-cli.exe'
 
 

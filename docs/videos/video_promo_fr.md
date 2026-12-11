@@ -12,7 +12,7 @@ mêmes images avec une autre voix off et d'autres sous-titres.
 | Livrables | 1 vidéo principale de 60 s + 3 versions courtes de 15 s (une par public) |
 | Formats | 9:16 (Reels, TikTok, Shorts) et 16:9 (YouTube), 1080p, 30 i/s |
 | Son | Voix off FR + sous-titres incrustés (beaucoup regardent sans le son), musique libre de droits |
-| Marque | Logo WORKSHOP DIY + QR code vers https://github.com/abourdim/4wd_camera_robot |
+| Marque | Logo WORKSHOP DIY + QR code vers https://github.com/abourdim/4wd_camera_robot_neo |
 
 ### ⚠️ Avant de tourner
 Le dépôt ne contient **pas encore de firmware** ([todo.md](../todo.md)). Les plans « en action » (ligne
@@ -63,7 +63,7 @@ Fichiers à préparer :
 | **5** · 32–40 s | Vue de la caméra sur le téléphone pendant que le robot roule | « Pilotez-le depuis votre téléphone et voyez ce qu'il voit. » | Vidéo en direct · Wi-Fi |
 | **6** · 40–48 s | Montage rapide : yeux OLED, anneaux de LED, pare-chocs, prise USB-C | « Des yeux expressifs, des lumières, des pare-chocs. Il se recharge en USB-C. » | — |
 | **7** · 48–55 s | Accéléré du montage : châssis, carte, capteurs ; gros plan sur le QR imprimé sur la carte | « Vous le montez vous-même. Tout est open source. » | Open source · À souder soi-même |
-| **8** · 55–60 s | Écran de fin : logo, QR code, URL | « Le code et les plans sont sur GitHub. » | WORKSHOP DIY · github.com/abourdim/4wd_camera_robot |
+| **8** · 55–60 s | Écran de fin : logo, QR code, URL | « Le code et les plans sont sur GitHub. » | WORKSHOP DIY · github.com/abourdim/4wd_camera_robot_neo |
 
 Durée de la voix off : environ 110 mots, soit un rythme calme de 2 mots par seconde.
 

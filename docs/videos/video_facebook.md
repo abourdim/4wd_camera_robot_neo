@@ -67,7 +67,7 @@ On-screen titles per scene:
 | 4 | VL53L0X · laser time of flight | VL53L0X · temps de vol laser | VL53L0X · قياس المسافة بالليزر |
 | 5 | Live video · Wi-Fi | Vidéo en direct · Wi-Fi | بث مباشر · Wi-Fi |
 | 7 | Open source · Solder it yourself | Open source · À souder soi-même | مفتوح المصدر · لحام بيدك |
-| 8 | WORKSHOP DIY · github.com/abourdim/4wd_camera_robot | (same) | (same) |
+| 8 | WORKSHOP DIY · github.com/abourdim/4wd_camera_robot_neo | (same) | (same) |
 
 ## 5. Reel, 30 s (9:16)
 
@@ -95,19 +95,19 @@ One version per audience and per language (the [three 15 s versions](video_promo
 **EN**
 > Meet the 4WD camera robot 🤖 One board: ESP32-CAM, gyroscope, laser distance sensor, 4 motors,
 > colour LED rings, USB-C charging. Build it yourself, it's open source.
-> 👉 https://github.com/abourdim/4wd_camera_robot
+> 👉 https://github.com/abourdim/4wd_camera_robot_neo
 > #robotics #ESP32 #maker #STEM #opensource
 
 **FR**
 > Voici le robot 4WD caméra 🤖 Une seule carte : ESP32-CAM, gyroscope, capteur laser, 4 moteurs,
 > anneaux de LED couleur, recharge USB-C. À construire soi-même, tout est open source.
-> 👉 https://github.com/abourdim/4wd_camera_robot
+> 👉 https://github.com/abourdim/4wd_camera_robot_neo
 > #robotique #ESP32 #maker #STEM #opensource
 
 **AR**
 > تعرّف على روبوت 4WD بكاميرا 🤖 لوحة واحدة: ESP32-CAM، جيروسكوب، حساس ليزر للمسافة، 4 محركات،
 > حلقات LED ملوّنة، وشحن عبر USB-C. ركّبه بنفسك، فهو مفتوح المصدر.
-> 👈 https://github.com/abourdim/4wd_camera_robot
+> 👈 https://github.com/abourdim/4wd_camera_robot_neo
 > #روبوتات #ESP32 #صانع #STEM #مفتوح_المصدر
 
 ## 8. Steps

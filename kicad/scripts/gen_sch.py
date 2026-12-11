@@ -1,11 +1,11 @@
-"""Generate 4wd_camera_robot.kicad_sch (+ project files, symbol library) from circuit.py."""
+"""Generate 4wd_camera_robot_neo.kicad_sch (+ project files, symbol library) from circuit.py."""
 import copy, json, os, uuid
 from sexp import parse, dump, find, findall, Sym
 import symlib
 from circuit import parts
 
 PRJ = r'D:/work/dev/16_workshop/1000_share/01_new_design/kicad'
-NAME = '4wd_camera_robot'
+NAME = '4wd_camera_robot_neo'
 U = lambda: str(uuid.uuid4())
 
 # ---------------------------------------------------------------- project symbol library
