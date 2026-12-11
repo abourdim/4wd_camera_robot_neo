@@ -24,7 +24,7 @@
 "J11","Motor RR","Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical","","","pads only: motor wires soldered next to the driver (or MX128 C5188442 terminal, in stock)","1"
 "J12","Servo M1","Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical","C2337","ok","2.54 mm male header, cut from a 1x40 strip; one 40-pin strip covers J4, J12, J13, J15, J16","1"
 "J13","Servo M2","Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical","C2337","ok","2.54 mm male header, cut from a 1x40 strip; one 40-pin strip covers J4, J12, J13, J15, J16","1"
-"J14","VL53L0X","Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Horizontal","C54876735","ok","1x6 2.54 mm right-angle female header; VL53L0X module bought separately","1"
+"J14","VL53L0X","Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical","","check","1x6 2.54 mm straight female header, 8.5 mm (BOOMELE 2.54-1*6P, family of C2718488; LCSC number to check); the VL53L0X riser plugs in from above","1"
 "J15","Servo 3","Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical","C2337","ok","2.54 mm male header, cut from a 1x40 strip; one 40-pin strip covers J4, J12, J13, J15, J16","1"
 "J16","Servo 4","Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical","C2337","ok","2.54 mm male header, cut from a 1x40 strip; one 40-pin strip covers J4, J12, J13, J15, J16","1"
 "J17","OLED L flat (alt J7)","Connector_PinSocket_2.54mm:PinSocket_1x04_P2.54mm_Vertical","C2718488","ok","1x4 vertical female header; fit J7 or J17, not both","1"

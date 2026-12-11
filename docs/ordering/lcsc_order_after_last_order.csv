@@ -32,7 +32,6 @@ C165948,5,TYPE-C-31-M-12,Korean Hroparts Elec,J4,USB-C
 C2337,5,2.54-1*40P,BOOMELE(Boom Precision Elec),"J5, J19, J20, J21, J22, riser J1",Servo M2 / Servo M1 / Servo 3 / Servo 4 / PWM 8-15 / 1x6 pins cut from a 40-pin strip (VL53L0X riser)
 C54876733,10,PM2.54-1x4PWZ-H8.5,SHOU HAN,"J10, J11",OLED L 0x3C (ch 0) / OLED R 0x3C (ch 1)
 C42431840,5,PM2.54-1X8PM-H85,JXTCONN,J12,GY-521 IMU
-C54876735,5,PM2.54-1x6PWZ-H8.5,SHOU HAN,J23,VL53L0X
 C27438,10,2.54-1*8P,BOOMELE(Boom Precision Elec),U1 sockets,ESP32-CAM 1x8 female header
 C40877,5,2.54-1*6P,BOOMELE(Boom Precision Elec),riser J2,"1x6 female header, straight (VL53L0X riser socket)"
 C2843785,20,XL-5050RGBC-2812B,XINGLIGHT,"D8, D9, D10, D11, D12, D13, D14, D15, D16, D17, D18, D19, D2",XL-5050RGBC-2812B

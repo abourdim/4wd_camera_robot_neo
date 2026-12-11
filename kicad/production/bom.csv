@@ -27,7 +27,7 @@ J2,USB_C_Receptacle_HRO_TYPE-C-31-M-17_HandSolder,1,USB-C charge,C283540
 J20,PinHeader_1x03_P2.54mm_Vertical,1,Servo M1,C2337
 J21,PinHeader_1x03_P2.54mm_Vertical,1,Servo 3,C2337
 J22,PinHeader_1x03_P2.54mm_Vertical,1,Servo 4,C2337
-J23,PinSocket_1x06_P2.54mm_Horizontal,1,VL53L0X,C54876735
+J23,PinSocket_1x06_P2.54mm_Vertical,1,VL53L0X,"1x6 2.54 mm straight female header, 8.5 mm (BOOMELE 2.54-1*6P, family of C2718488; LCSC number to check); the VL53L0X riser plugs in from above"
 J24,PinSocket_1x04_P2.54mm_Vertical,1,HC-SR04P 3V3 ultrasonic,1x4 2.54 mm female header; 3.3 V HC-SR04P/RCWL-9610 module bought separately
 J3,"TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal",1,Screw_Terminal_01x02,C5188442
 J4,USB_C_Receptacle_HRO_TYPE-C-31-M-12_HandSolder,1,USB-C,C165948

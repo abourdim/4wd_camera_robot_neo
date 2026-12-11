@@ -17,7 +17,7 @@ soldering.</p>
   open by default).</li>
 <li>Board placed and <strong>fully routed</strong> (re-routed 7 December 2026 after the placement rework; chassis outline
   from <a href="chassis/iterations/chassis10.svg"><code>chassis/iterations/chassis10.svg</code></a>): DRC shows <strong>0 unconnected items and 0 schematic
-  parity issues</strong>. Its 5 errors are intended courtyard overlaps between either/or footprints (fit one of
+  parity issues</strong>. Its 4 errors are intended courtyard overlaps between either/or footprints (fit one of
   each pair); the warnings are silkscreen, four shared holes of the either/or capacitors, and one library note.</li>
 <li>Added 9 December 2026: an <strong>HC-SR04P ultrasonic header J24</strong> (either/or with the VL53L0X J23), <strong>bulk
   capacitors on VSYS</strong> (4700 µF C13/C14 or 10000 µF C15/C16, one per rear corner), board labels renamed to
@@ -28,6 +28,9 @@ soldering.</p>
 <li>Changed 11 December 2026: the <strong>LED rings are NeoPixels only</strong>: 4 × XL-5050RGBC-2812B around each wheel's centre
   pair (24 on one chain), replacing the 32 × 3 mm LEDs, their 32 resistors and the 4 × PCF8574AM. The robot uses
   <strong>plain 43 mm wheels</strong> instead of mecanum wheels.</li>
+<li>Changed 11 December 2026: the <strong>OLED eyes sit 1.1 mm apart</strong>. The VL53L0X socket J23 is now a straight 1x6
+  socket, so both sensor risers stand behind the eyes; the VL53L0X riser was redrawn to match (right-angle J1,
+  both connectors on the face that points forward).</li>
 <li><strong>Add-on boards</strong> in <code>kicad/adapters/</code>: an ESP32-C3 SuperMini adapter for the U1 sockets, and two risers that lift
   the HC-SR04P or the VL53L0X above the OLED eyes (all three are routed).</li>
 <li>v1 changes from the spec draft 0.26: the front sensor bar is gone (no floor IR sensors, one VL53L0X instead

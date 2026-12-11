@@ -16,7 +16,7 @@ overview is [../README.md](../README.md).
 | `production/` | JLCPCB files from the Fabrication Toolkit plugin (11 December 2026): Gerber zip, `bom.csv`, `positions.csv`, `designators.csv`, `netlist.ipc`; `bom_cms.csv` / `bom_tht.csv` split SMD and through-hole. Settings in `fabrication-toolkit-options.json` |
 | `svg/` | SVG exports of board layers (Edge.Cuts, courtyards, F.Cu) and LightBurn parts (caster, N20 bracket) |
 | `adapters/adapter_c3_supermini/` | ESP32-C3 SuperMini plug-in adapter for the U1 sockets. See its [README](adapters/adapter_c3_supermini/README.md) |
-| `adapters/adapter_sr04_riser/`, `adapters/adapter_vl53l0x_riser/` | Risers that lift the HC-SR04P or the VL53L0X above the OLED eyes. See their READMEs ([SR04](adapters/adapter_sr04_riser/README.md), [VL53L0X](adapters/adapter_vl53l0x_riser/README.md)) |
+| `adapters/adapter_sr04_riser/`, `adapters/adapter_vl53l0x_riser/` | Risers that lift the HC-SR04P or the VL53L0X above the OLED eyes. Both stand just behind the eyes (since 11 December 2026). The 3D view shows the VL53L0X riser on J23; the SR04 riser and sensor models are on J24 but hidden. See their READMEs ([SR04](adapters/adapter_sr04_riser/README.md), [VL53L0X](adapters/adapter_vl53l0x_riser/README.md)) |
 | `outputs/4wd_camera_robot_neo.net` | Netlist |
 | `outputs/erc.rpt`, `outputs/drc.rpt` | Check reports |
 | `outputs/renders/` | 3D renders (refreshed 10 December 2026): `routed_top.png`, `routed_bottom.png`, `render_top.png`, `render_bottom.png`, `render_iso.png`; `front_modules.png` and `j18_charge_port.png` are older views |
@@ -40,8 +40,8 @@ overview is [../README.md](../README.md).
 | Light sensor | GL5528 LDR (R78) from 3V3 to CH5 with a 10k pull-down (R79) and 100 nF filter (C47). The ADS7830 uses its internal 2.5 V reference, so readings clip in bright light. R78 sits at (151.5, 56.5), with R79 and C47 just below it; the AIN5 track runs to U7 pin 6 |
 | LED rings | NeoPixels only (since 11 December 2026): at each wheel, 4 × XL-5050RGBC-2812B on top 7.6 mm from the centre (front, right, rear, left; D8–D23) with a 100 nF on each diagonal, around the centre pair below |
 | NeoPixels | 24 × XL-5050RGBC-2812B on one chain from IO12 (33 Ω, 10k pull-down): per ring the centre top, the 4 ring LEDs and the centre bottom (D24–D27, D44–D47) in a row; order in [../docs/design/ring_channels.csv](../docs/design/ring_channels.csv). About 60 mA each at full white (1.4 A for all 24 on VSYS): cap the brightness in firmware |
-| Displays | 2 × 0.96" OLED (J10 left, J11 right, both 0x3C) behind a PCA9546A I²C switch (U16, 0x71). J13 and J14 are vertical 1x4 sockets wired in parallel with J10 and J11, for mounting an OLED flat; fit one socket per side (their courtyards overlap on purpose) |
-| Sensors | Front distance sensor, fit one: VL53L0X time-of-flight on a right-angle socket (J23, 0x29, XSHUT on XL9535 P11) or HC-SR04P 3.3 V ultrasonic on a 1x4 socket (J24: TRIG from XL9535 P05, ECHO to ESP32-CAM IO4). Either can sit higher on a riser (see Files). GY-521 / MPU-6050 IMU (J12, 0x68); 4 × bumper micro switches (SW6–SW9) |
+| Displays | 2 × 0.96" OLED (J10 left, J11 right, both 0x3C) behind a PCA9546A I²C switch (U16, 0x71). J13 and J14 are vertical 1x4 sockets wired in parallel with J10 and J11, for mounting an OLED flat; fit one socket per side (their courtyards overlap on purpose). Since 11 December 2026 the two upright OLEDs sit 1.1 mm apart, centred on the board (pin centres x 118.23 and 146.63); the sensor riser stands behind them |
+| Sensors | Front distance sensor, fit one: VL53L0X time-of-flight on a straight 1x6 socket (J23, 0x29, XSHUT on XL9535 P11; right-angle until 11 December 2026) or HC-SR04P 3.3 V ultrasonic on a 1x4 socket (J24: TRIG from XL9535 P05, ECHO to ESP32-CAM IO4). Each plugs in on its riser, behind the OLED eyes and 2 mm above them (see Files). GY-521 / MPU-6050 IMU (J12, 0x68); 4 × bumper micro switches (SW6–SW9) |
 | User I/O | USER1/USER2 buttons (SW4, SW5), buzzer BZ1 on IO2 |
 | Servos | 2 × SG90 in through-board cut-outs M1, M2; headers J20 (M1, PCA9685 ch 14) and J19 (M2, ch 15), spare headers J21 (ch 12) and J22 (ch 13); all also on J5; servo + is VSYS |
 | Mounting | One M3 hole H1 near the centre; ball caster CST1 on two M3 standoffs at the front |
@@ -58,9 +58,9 @@ CH340C. IO16 (PSRAM) is left alone.
 - **ERC: 0 violations.** One error is excluded on purpose: U1 pin 16 (`GND_3`) reaches GND only through
   solder jumper **JP1**, which is open by default, so ERC sees an undriven power pin. The exclusion and its
   comment are stored in `4wd_camera_robot_neo.kicad_pro`.
-- **DRC: 5 errors, 0 unconnected items, 0 schematic parity issues** (rechecked after the NeoPixel rings). The 5 errors are courtyard overlaps
-  between either/or footprints, accepted: J10/J13 and J11/J14 (OLED upright or flat), J23/J24 (VL53L0X or
-  HC-SR04P), C13/C16 and C14/C15 (4700 µF or 10000 µF).
+- **DRC: 4 errors, 0 unconnected items, 0 schematic parity issues** (rechecked after the eyes moved together). The 4 errors are courtyard overlaps
+  between either/or footprints, accepted: J10/J13 and J11/J14 (OLED upright or flat), C13/C16 and C14/C15 (4700 µF
+  or 10000 µF). J23 and J24 no longer overlap since J23 became a straight socket.
 - **Warnings, all accepted:** silkscreen past the board edge (the 16 mm capacitor outlines and the edge-mounted
   parts) and silkscreen overlaps (KiCad caps each list at 199), 34 silkscreen over copper, 4 co-located holes
   (the either/or capacitors share holes) and one footprint-library note (H1).
@@ -109,6 +109,12 @@ capacitors, VSYS at 0.6 mm to C15/C16) were routed on top. The screw terminal J3
   via to the bottom pour (at 96.66, 48.80 and 177.41, 40.78).
 - **Net-class fix (11 December 2026):** the Power class patterns still named the motor pads by their pre-10 December
   numbers (J5, J7, J14, J16). They now name J6, J8, J15 and J17, so the motor nets are 0.8 mm class again.
+- **Eyes closer (11 December 2026):** the sensor riser now stands behind the OLEDs instead of between them, so
+  J10/J13 moved 13.08 mm right and J11/J14 12.02 mm left: the OLED modules are 1.1 mm apart, symmetric about the
+  board centre (x 132.43), their courtyards just clear of J23. The two 7.2 mm holes at (117, 28) and (146, 28) were
+  deleted to make room. J23 became a straight PinSocket_1x06 on the same pads, so its nets did not move. All copper
+  in x 99–125 and 139.5–166, y 23.5–39 was cut and re-routed with Freerouting 2.6 (same settings as the rings),
+  new power segments were widened where clearance allowed, and the OLED labels moved with their sockets.
 - **USB-C VBUS (Net-(D1-A), J4 A4/B9 and A9/B4):** 0.4 mm, necking to 0.3 mm at the J4 pads, the widest that fits
   between the connector pins. Vias stay outside the pads and clear of J4's plastic pegs. Fine for charging
   current up to about 1.5 A.
@@ -117,7 +123,7 @@ capacitors, VSYS at 0.6 mm to C15/C16) were routed on top. The screw terminal J3
   inside a temporary keep-out.
 - **GND:** pours on F.Cu and B.Cu plus GND tracks. GND pads where the pour could not fit 2 thermal spokes
   are set to a solid connection: J5 pin 10, J15 pin 2, R26 pin 2, SW6 pin 3, SW9 pin 3, U8 pin 14, and in the rings
-  (11 December 2026) C36, C47, C48, C52, C53, C54, C57 pin 2 and D8, D10, D15, D17 pin 3.
+  (11 December 2026) C36, C47, C48, C52, C53, C54, C57 pin 2 and D8, D10, D15, D17 pin 3; J11 pin 4 since the eyes moved.
 - **Antenna:** copper keep-out on both layers under the ESP32-CAM antenna, plus a board cut-out there.
 - **Check by eye:** a few short necks remain where Freerouting narrowed a track to reach a fine-pitch pad
   (six default-class segments at 0.15–0.19 mm, short 3V3/VSYS stubs at 0.24 mm). Look at BAT+ around L1 and at
@@ -189,7 +195,10 @@ SW7, and C13/C14 (which sit on top of C16/C15). Pin labels on the add-on boards 
 - **Motor pad values:** J7, J9, J16, J18 all read "Motor FR" on the board.
 - **IMU orientation:** the socket is the v8 footprint (module standing up); the spec had it lying flat.
 - **Ring NeoPixels near the OLED sockets:** check the OLED modules clear the front ring NeoPixels when fitted.
-- **LCSC numbers** still marked `check` in the BOM.
+- **LCSC numbers** still marked `check` in the BOM, including J23: a straight 1×6 2.54 mm female header, 8.5 mm tall
+  (the right-angle C54876735 no longer fits; it was taken out of the LCSC carts).
+- **Risers near the antenna:** the VL53L0X riser stands about 1 mm behind J23 (y 36.1–37.7), 3.7 mm in front of the
+  ESP32-CAM and just over the antenna keep-out. Check the Wi-Fi range with it fitted.
 
 ## Scripts (`scripts/`)
 

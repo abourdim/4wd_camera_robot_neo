@@ -35,9 +35,11 @@ The SR04 is 20 mm tall, so its top is at about 72 mm. To change the height, move
 
 ## Fit
 
-- The riser is 20 mm wide (x 122.4 … 142.4) and fits in the gap between the two OLED modules (x 118.8 … 145.0).
-  The 45 mm wide SR04 starts above the OLEDs, so it can overhang them.
-- Both connectors sit on the **back** face, so the front shows the logo and the labels. The SR04 plugs in from above
+- The riser is 20 mm wide (x 122.4 … 142.4). J1's pins run 1.27 mm in front of its B face, so it stands just behind
+  J24 (B face at main-board y 31.4), behind the OLED eyes, which sit 1.1 mm apart since 11 December 2026. From 9 mm
+  up it clears the OLED sockets. The 45 mm wide SR04 starts above the OLEDs, so it can overhang them.
+- Both connectors sit on the **B** side. With x = main-board x, the KiCad top view is the board seen from behind the
+  robot, so the B side (connectors, B labels) faces **forward** and the F side (logo) faces backward. The SR04 plugs in from above
   with its transducers facing forward, exactly as it does in J24.
 - **J23 (VL53L0X) and J24 are either/or** on the main board. Don't fit the VL53L0X while this riser is used.
 - A 52 mm tower held by one 1×4 socket acts as a lever. If it wobbles, glue or tie it to the chassis.

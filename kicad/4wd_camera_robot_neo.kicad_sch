@@ -26138,7 +26138,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Horizontal"
+		(property "Footprint" "Connector_PinSocket_2.54mm:PinSocket_1x06_P2.54mm_Vertical"
 			(at 68.58 513.08 0)
 			(effects
 				(font
@@ -26165,7 +26165,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC" "C54876735"
+		(property "LCSC" ""
 			(at 68.58 513.08 0)
 			(effects
 				(font
@@ -26174,7 +26174,7 @@
 				(hide yes)
 			)
 		)
-		(property "LCSC_status" "ok"
+		(property "LCSC_status" "check"
 			(at 68.58 513.08 0)
 			(effects
 				(font
@@ -26183,7 +26183,7 @@
 				(hide yes)
 			)
 		)
-		(property "MPN" "1x6 2.54 mm right-angle female header; VL53L0X module bought separately"
+		(property "MPN" "1x6 2.54 mm straight female header, 8.5 mm (BOOMELE 2.54-1*6P, family of C2718488; LCSC number to check); the VL53L0X riser plugs in from above"
 			(at 68.58 513.08 0)
 			(effects
 				(font
