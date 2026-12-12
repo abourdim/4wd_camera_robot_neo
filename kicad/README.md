@@ -19,7 +19,7 @@ overview is [../README.md](../README.md).
 | `adapters/adapter_sr04_riser/`, `adapters/adapter_vl53l0x_riser/` | Risers that lift the HC-SR04P or the VL53L0X above the OLED eyes. Both stand just behind the eyes (since 11 December 2026). The 3D view shows the VL53L0X riser on J23; the SR04 riser and sensor models are on J24 but hidden. See their READMEs ([SR04](adapters/adapter_sr04_riser/README.md), [VL53L0X](adapters/adapter_vl53l0x_riser/README.md)) |
 | `outputs/4wd_camera_robot_neo.net` | Netlist |
 | `outputs/erc.rpt`, `outputs/drc.rpt` | Check reports |
-| `outputs/renders/` | 3D renders (refreshed 10 December 2026): `routed_top.png`, `routed_bottom.png`, `render_top.png`, `render_bottom.png`, `render_iso.png`; `front_modules.png` and `j18_charge_port.png` are older views |
+| `outputs/renders/` | 3D renders: `render_top.png`, `render_bottom.png`, `render_iso.png` and `front_modules.png` refreshed 12 December 2026 (OLED eyes, shortened VL53L0X riser); `routed_top.png`, `routed_bottom.png` and `j18_charge_port.png` are older views |
 | `scripts/` | Python scripts that generated the first schematic and board, plus helpers (see below) |
 
 ## What is on the board (v1)
