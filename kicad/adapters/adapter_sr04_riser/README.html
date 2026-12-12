@@ -3,8 +3,9 @@ h1,h2,h3{line-height:1.25}h2{border-bottom:1px solid #ddd;padding-bottom:.2em;ma
 table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #ccc;padding:.3em .6em;vertical-align:top}th{background:#f1efe8;text-align:left}
 code{background:#f1efe8;padding:0 .25em;border-radius:3px}pre{background:#f1efe8;padding:.7em;overflow:auto;border-radius:6px}pre code{background:none;padding:0}
 a{color:#185fa5}img{max-width:100%}footer{margin-top:3em;font-size:.8em;color:#888}</style></head><body><h1 id="hc-sr04p-riser">HC-SR04P riser</h1>
-<p>A small vertical board that plugs into the main board's <strong>J24</strong> socket and holds the 3.3 V HC-SR04P <strong>above the
-OLEDs</strong>, assumed to be 50 mm high. <strong>Nothing changes on the main board.</strong></p>
+<p>A small vertical board that plugs into the main board's <strong>J24</strong> socket and holds the 3.3 V HC-SR04P <strong>3 mm above the
+OLEDs</strong>, whose tops are 26.6 mm high. <strong>Nothing changes on the main board.</strong> Shortened on 12 December 2026 from
+43 mm to 20.6 mm, when the OLEDs moved side by side: the old version assumed 50 mm high OLEDs.</p>
 <p><img alt="front" src="render_top.png" /></p>
 <table>
 <thead>
@@ -16,7 +17,7 @@ OLEDs</strong>, assumed to be 50 mm high. <strong>Nothing changes on the main bo
 <tbody>
 <tr>
 <td>Outline</td>
-<td>20 × 43 mm with 2 mm rounded corners, 2 layers, 1.6 mm, stands upright</td>
+<td>20 × 20.6 mm with 2 mm rounded corners, 2 layers, 1.6 mm, stands upright from 9 mm to 29.6 mm</td>
 </tr>
 <tr>
 <td>J1</td>
@@ -48,13 +49,13 @@ OLEDs</strong>, assumed to be 50 mm high. <strong>Nothing changes on the main bo
 </tr>
 <tr>
 <td>State</td>
-<td><strong>Routed</strong> (10 December 2026): ERC 0, DRC 0 errors, 0 unconnected. The 4 pin-to-pin runs are straight tracks on the back (0.5 mm for 3V3/GND, 0.3 mm for TRIG/ECHO), clear of the front copper logo; C1, R1 and D1 join them on the front through 4 vias.</td>
+<td><strong>Routed</strong> (12 December 2026): DRC 0 errors, 0 unconnected, 0 schematic differences. The 4 pin-to-pin runs are straight tracks on the back (0.5 mm for 3V3/GND, 0.3 mm for TRIG/ECHO); C1, R1 and D1 sit in a row under the logo and join them on the front through 2 vias.</td>
 </tr>
 </tbody>
 </table>
 <h2 id="coordinates-and-heights">Coordinates and heights</h2>
 <p>The board is drawn standing up. <strong>x = main-board x</strong>, so each pin sits exactly over its J24 pin (128.63 … 136.25).
-<strong>y = minus the height above the main board</strong>, in mm. The User.Comments layer marks 50 mm (OLED top) and 52 mm.</p>
+<strong>y = minus the height above the main board</strong>, in mm. The User.Comments layer marks 26.6 mm (OLED top) and 29.6 mm (sensor bottom).</p>
 <table>
 <thead>
 <tr>
@@ -76,26 +77,28 @@ OLEDs</strong>, assumed to be 50 mm high. <strong>Nothing changes on the main bo
 <td>J1 pad row</td>
 </tr>
 <tr>
-<td>41.97 mm</td>
+<td>19.55 mm</td>
 <td>J2 pad row</td>
 </tr>
 <tr>
-<td><strong>52 mm</strong></td>
-<td>riser top edge = J2 opening = <strong>bottom of the SR04</strong>, 2 mm above the 50 mm OLEDs</td>
+<td>26.6 mm</td>
+<td>top of the OLED eyes</td>
+</tr>
+<tr>
+<td><strong>29.6 mm</strong></td>
+<td>riser top edge = J2 opening = <strong>bottom of the SR04</strong>, 3 mm above the OLEDs</td>
 </tr>
 </tbody>
 </table>
-<p>The SR04 is 20 mm tall, so its top is at about 72 mm. To change the height, move J2 and the top edge; the gap is
-10.03 mm from J2's pads to its opening.</p>
+<p>The SR04 is 20 mm tall, so its top is at about 50 mm. To change the height, move J2 and the top edge; the gap is
+10.05 mm from J2's pads to its opening.</p>
 <h2 id="fit">Fit</h2>
 <ul>
-<li>The riser is 20 mm wide (x 122.4 … 142.4). J1's pins run 1.27 mm in front of its B face, so it stands just behind
-  J24 (B face at main-board y 31.4), behind the OLED eyes, which sit 1.1 mm apart since 11 December 2026. From 9 mm
-  up it clears the OLED sockets. The 45 mm wide SR04 starts above the OLEDs, so it can overhang them.</li>
-<li>Both connectors sit on the <strong>B</strong> side. With x = main-board x, the KiCad top view is the board seen from behind the
-  robot, so the B side (connectors, B labels) faces <strong>forward</strong> and the F side (logo) faces backward. The SR04 plugs in from above
+<li>The riser is 20 mm wide (x 122.4 … 142.4) and fits in the gap between the two OLED modules (x 118.8 … 145.0).
+  The 45 mm wide SR04 starts above the OLEDs, so it can overhang them.</li>
+<li>Both connectors sit on the <strong>back</strong> face, so the front shows the logo and the labels. The SR04 plugs in from above
   with its transducers facing forward, exactly as it does in J24.</li>
 <li><strong>J23 (VL53L0X) and J24 are either/or</strong> on the main board. Don't fit the VL53L0X while this riser is used.</li>
-<li>A 52 mm tower held by one 1×4 socket acts as a lever. If it wobbles, glue or tie it to the chassis.</li>
+<li>At 30 mm the riser is a short lever on one 1×4 socket. If it still wobbles, glue or tie it to the chassis.</li>
 </ul>
 <p>Silkscreen warnings at the top and bottom edges are expected: both connector bodies sit flush with the edge.</p><footer>Generated from README.md by kicad/scripts/md2html.py. Edit the .md file, then run the script again.</footer></body></html>

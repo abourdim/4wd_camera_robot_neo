@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "VL53L0X riser (lifts the ToF sensor above the OLEDs)")
-		(date "2026-12-10")
-		(rev "v1")
+		(date "2026-12-12")
+		(rev "v2")
 		(company "workshop-diy")
 	)
 	(lib_symbols
@@ -1118,7 +1118,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Board stands vertically: x = main-board x, y = minus height above the main board (mm). Module bottom at 52 mm, above 50 mm OLEDs."
+	(text "Board stands vertically: x = main-board x, y = minus height above the main board (mm). Module bottom at 29.6 mm, 3 mm above the 26.6 mm OLEDs."
 		(exclude_from_sim no)
 		(at 76.2 122 0)
 		(effects
@@ -1426,7 +1426,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "68548766-77c5-45a6-9b11-5a5b8dd83ce3")
-		(property "Reference" "J1"
+		(property "Reference" "J2"
 			(at 101.6 66.04 0)
 			(effects
 				(font
@@ -1508,7 +1508,7 @@
 		(instances
 			(project "adapter_vl53l0x_riser"
 				(path "/61a0577b-d41f-44cc-9e6e-3cd3271ba8f4"
-					(reference "J1")
+					(reference "J2")
 					(unit 1)
 				)
 			)
@@ -1711,7 +1711,7 @@
 		(on_board yes)
 		(dnp no)
 		(uuid "d932663f-d4b3-4fb7-97ef-47f4eef14c30")
-		(property "Reference" "J2"
+		(property "Reference" "J1"
 			(at 152.4 66.04 0)
 			(effects
 				(font
@@ -1793,7 +1793,7 @@
 		(instances
 			(project "adapter_vl53l0x_riser"
 				(path "/61a0577b-d41f-44cc-9e6e-3cd3271ba8f4"
-					(reference "J2")
+					(reference "J1")
 					(unit 1)
 				)
 			)

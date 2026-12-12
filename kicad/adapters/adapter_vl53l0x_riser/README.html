@@ -4,9 +4,10 @@ table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #ccc;padding
 code{background:#f1efe8;padding:0 .25em;border-radius:3px}pre{background:#f1efe8;padding:.7em;overflow:auto;border-radius:6px}pre code{background:none;padding:0}
 a{color:#185fa5}img{max-width:100%}footer{margin-top:3em;font-size:.8em;color:#888}</style></head><body><h1 id="vl53l0x-riser">VL53L0X riser</h1>
 <p>A small vertical board that plugs into the main board's <strong>J23</strong> socket (a straight 1×6 female header) and holds the
-VL53L0X module <strong>above the OLED eyes</strong>, assumed to be 50 mm high. It stands just behind the eyes, so the two OLEDs
+VL53L0X module <strong>3 mm above the OLED eyes</strong>, whose tops are 26.6 mm high. It stands just behind the eyes, so the two OLEDs
 can sit side by side (1.1 mm apart). Redrawn on 11 December 2026, when J23 changed from a right-angle to a straight
-socket; it now matches the HC-SR04P riser.</p>
+socket; it now matches the HC-SR04P riser. Shortened on 12 December 2026 from 46.5 mm to 24.1 mm, when the
+OLEDs moved side by side: the old version assumed 50 mm high OLEDs.</p>
 <p><img alt="front" src="render_top.png" /></p>
 <table>
 <thead>
@@ -18,7 +19,7 @@ socket; it now matches the HC-SR04P riser.</p>
 <tbody>
 <tr>
 <td>Outline</td>
-<td>20 × 46.5 mm with 2 mm rounded corners, 2 layers, 1.6 mm, stands upright from 9 mm to 55.5 mm</td>
+<td>20 × 24.1 mm with 2 mm rounded corners, 2 layers, 1.6 mm, stands upright from 9 mm to 33.1 mm</td>
 </tr>
 <tr>
 <td>J1</td>
@@ -50,7 +51,7 @@ socket; it now matches the HC-SR04P riser.</p>
 </tr>
 <tr>
 <td>State</td>
-<td><strong>Routed</strong> (11 December 2026): ERC 0, DRC 0 errors, 0 unconnected. The 6 pin-to-pin runs are straight tracks on the B side (0.5 mm for VIN/GND, 0.3 mm for the signals), clear of the copper logo; C1, R1 and D1 join them on the F side through 2 vias. The 6 silkscreen warnings at the bottom edge are expected: J1's body sits flush with it</td>
+<td><strong>Routed</strong> (12 December 2026): DRC 0 errors, 0 unconnected, 0 schematic differences. The 6 pin-to-pin runs are straight tracks on the B side (0.5 mm for VIN/GND, 0.3 mm for the signals); C1, R1 and D1 sit in a row above the logo and join them on the F side with 0.2 mm tracks. The 6 silkscreen warnings at the bottom edge are expected: J1's body sits flush with it</td>
 </tr>
 </tbody>
 </table>
@@ -58,7 +59,7 @@ socket; it now matches the HC-SR04P riser.</p>
 <p>The board is drawn standing up with <strong>x = main-board x</strong>, so each pin sits exactly over its J23 pin (138.75 …
 126.05), and <strong>y = minus the height above the main board</strong>, in mm. Drawn that way, the KiCad top view is the board
 seen <strong>from behind the robot</strong>: the <strong>F side (logo, C1, R1, D1, PWR LED) faces backward</strong> and the <strong>B side (J1, J2,
-pin labels) faces forward</strong>. The User.Comments layer marks 50 mm (OLED top) and 52 mm.</p>
+pin labels) faces forward</strong>. The User.Comments layer marks 26.6 mm (OLED top) and 29.6 mm (sensor bottom).</p>
 <p>The version committed before 11 December 2026 had J2 on the F side, so the sensor would have faced backward, and a
 straight J1 whose pins pointed away from J23's opening. Don't build boards from that version.</p>
 <table>
@@ -82,15 +83,19 @@ straight J1 whose pins pointed away from J23's opening. Don't build boards from 
 <td>J1 pad row</td>
 </tr>
 <tr>
-<td>53.27 mm</td>
+<td>26.6 mm</td>
+<td>top of the OLED eyes (0.96" modules in right-angle sockets)</td>
+</tr>
+<tr>
+<td><strong>29.6 mm</strong></td>
+<td><strong>bottom of the module</strong> (its pins sit 1.27 mm above its lower edge), 3 mm above the OLEDs</td>
+</tr>
+<tr>
+<td>30.87 mm</td>
 <td>J2 pad row</td>
 </tr>
 <tr>
-<td><strong>52 mm</strong></td>
-<td><strong>bottom of the module</strong> (its pins sit 1.27 mm above its lower edge), 2 mm above the 50 mm OLEDs</td>
-</tr>
-<tr>
-<td>55.5 mm</td>
+<td>33.1 mm</td>
 <td>riser top edge</td>
 </tr>
 </tbody>
@@ -102,6 +107,6 @@ straight J1 whose pins pointed away from J23's opening. Don't build boards from 
 <li>The riser is 20 mm wide (x 122.4 … 142.4). From 9 mm up it clears the low right-angle OLED sockets J10/J11, and
   by 0.5 mm the 8.5 mm flat-mount sockets J13/J14. With flat-mounted OLEDs, check the modules clear the riser.</li>
 <li><strong>J23 and J24 (SR04) are either/or</strong> on the main board. Don't fit the SR04 while this riser is used.</li>
-<li>A 55 mm tower held only by J23's pins acts as a lever. If it wobbles, glue or tie it to the chassis.</li>
+<li>At 33 mm the riser is a short lever on J23's pins. If it still wobbles, glue or tie it to the chassis.</li>
 <li>It stands over the edge of the ESP32-CAM antenna keep-out: check the Wi-Fi range with it fitted.</li>
 </ul><footer>Generated from README.md by kicad/scripts/md2html.py. Edit the .md file, then run the script again.</footer></body></html>

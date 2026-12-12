@@ -171,7 +171,7 @@
 	(net 85 "/NEO_D6")
 	(net 86 "unconnected-(U7-CH1-Pad2)")
 	(net 87 "unconnected-(U7-CH0-Pad1)")
-	(net 88 "Net-(U16-~{RESET})")
+	(net 88 "unconnected-(D31-DOUT-Pad2)")
 	(net 89 "Net-(U7-REFin{slash}REFout)")
 	(net 90 "Net-(J15-Pin_2)")
 	(net 91 "Net-(J17-Pin_1)")
@@ -212,19 +212,19 @@
 	(net 126 "unconnected-(U5-~{DSR}-Pad10)")
 	(net 127 "unconnected-(U5-~{CTS}-Pad9)")
 	(net 128 "unconnected-(U5-R232-Pad15)")
-	(net 129 "unconnected-(U13-P10-Pad13)")
+	(net 129 "Net-(U12-~{RESET})")
 	(net 130 "Net-(Q4-G)")
 	(net 131 "Net-(Q5-G)")
 	(net 132 "Net-(Q6-G)")
-	(net 133 "unconnected-(U13-P12-Pad15)")
-	(net 134 "unconnected-(U13-P15-Pad18)")
-	(net 135 "unconnected-(U13-P06-Pad10)")
-	(net 136 "unconnected-(U13-P13-Pad16)")
-	(net 137 "unconnected-(D47-DOUT-Pad2)")
-	(net 138 "unconnected-(U16-SC3-Pad12)")
-	(net 139 "unconnected-(U16-SC2-Pad10)")
-	(net 140 "unconnected-(U16-SD3-Pad11)")
-	(net 141 "unconnected-(U16-SD2-Pad9)")
+	(net 133 "unconnected-(U9-P10-Pad13)")
+	(net 134 "unconnected-(U9-P12-Pad15)")
+	(net 135 "unconnected-(U9-P15-Pad18)")
+	(net 136 "unconnected-(U9-P06-Pad10)")
+	(net 137 "unconnected-(U9-P13-Pad16)")
+	(net 138 "unconnected-(U12-SC3-Pad12)")
+	(net 139 "unconnected-(U12-SC2-Pad10)")
+	(net 140 "unconnected-(U12-SD3-Pad11)")
+	(net 141 "unconnected-(U12-SD2-Pad9)")
 	(net 142 "unconnected-(U5-~{DTR}-Pad13)")
 	(net 143 "unconnected-(U5-~{RTS}-Pad14)")
 	(net 144 "Net-(JP1-A)")
@@ -238,7 +238,7 @@
 		(at 173.7 138.069176)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D19"
+		(property "Reference" "D27"
 			(at 0 3.4 0)
 			(layer "F.SilkS")
 			(uuid "45f6103d-6e49-4277-b82b-0b794e76343f")
@@ -323,6 +323,8 @@
 			)
 		)
 		(path "/47897796-60ed-4dd6-94d1-8198ac0e8f0d")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -869,7 +871,7 @@
 		(at 138.07 59.3075 -90)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C29"
+		(property "Reference" "C25"
 			(at 2.986429 0 90)
 			(layer "F.SilkS")
 			(uuid "ad9e89b9-3a6e-4fb3-8430-0ad89ae2a483")
@@ -1048,7 +1050,7 @@
 		(at 168.03 50.175 135)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C55"
+		(property "Reference" "C35"
 			(at 0.000001 -1.899999 0)
 			(layer "F.SilkS")
 			(uuid "c9dc3309-3770-46e1-8e3f-c74b868500b6")
@@ -1132,7 +1134,10 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/d2d81d7a-f182-4611-ab2d-67f037ef6c87")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.261253 -0.735)
@@ -1770,7 +1775,7 @@
 		(at 89.740001 122.914999)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D23"
+		(property "Reference" "D30"
 			(at 0 -3.400001 0)
 			(layer "F.SilkS")
 			(uuid "91280021-454e-444d-9e2e-d333c1a5dd74")
@@ -1855,6 +1860,8 @@
 			)
 		)
 		(path "/bf438238-1aca-463f-8de4-2b8881671f11")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -2043,7 +2050,7 @@
 		(at 166.1 130.469176 90)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D16"
+		(property "Reference" "D21"
 			(at 0 -3.4 90)
 			(layer "F.SilkS")
 			(uuid "656175df-9213-42ce-add8-0b405488cff9")
@@ -2128,6 +2135,8 @@
 			)
 		)
 		(path "/c17c89f3-02e9-4baa-8b70-80eb888dbf6d")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -2664,6 +2673,8 @@
 			)
 		)
 		(path "/33d6272d-cf7a-443c-b130-c38099152d17")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -4061,7 +4072,7 @@
 		(at 133.98 55.02 -90)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor handsolder")
-		(property "Reference" "R53"
+		(property "Reference" "R41"
 			(at -2.95643 0 90)
 			(layer "F.SilkS")
 			(uuid "17f20ced-7998-430f-b2d5-5e64a74b80f0")
@@ -4777,7 +4788,7 @@
 		(at 179.35 50.175 45)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C54"
+		(property "Reference" "C34"
 			(at 0 1.899999 0)
 			(layer "F.SilkS")
 			(uuid "a98785c7-e0c8-45ae-9fda-7e8463ff9ecb")
@@ -4861,7 +4872,10 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/e834c7b2-eb8d-4dd4-af1e-aad174f15078")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.261253 -0.735)
@@ -6333,7 +6347,7 @@
 		(at 82.140001 130.514999 90)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D22"
+		(property "Reference" "D29"
 			(at 0.000001 -3.4 90)
 			(layer "F.SilkS")
 			(uuid "bfacd91b-5e4a-4b1b-b32f-3335ae94fd70")
@@ -6418,6 +6432,8 @@
 			)
 		)
 		(path "/64700e90-698c-4c53-84f9-2576787f8a39")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -8178,7 +8194,7 @@
 		(at 89.670824 44.515)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D24"
+		(property "Reference" "D11"
 			(at -4.556429 0 0)
 			(layer "F.SilkS")
 			(uuid "9ece367f-8a6a-435d-bc34-a8cd70491202")
@@ -8632,7 +8648,7 @@
 		(at 82.070824 44.515 90)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D8"
+		(property "Reference" "D12"
 			(at 0 -3.4 90)
 			(layer "F.SilkS")
 			(uuid "37968052-c1f1-433b-b451-5953577c3cd3")
@@ -8717,6 +8733,8 @@
 			)
 		)
 		(path "/109da2f9-0701-49ce-89a4-67e7cce3b10f")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -9431,7 +9449,7 @@
 		(at 166.1675 57.7)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C30"
+		(property "Reference" "C26"
 			(at -2.5515 0 90)
 			(layer "F.SilkS")
 			(uuid "36924c6b-9695-42fb-ac61-ab56b6cb9b3c")
@@ -9840,7 +9858,7 @@
 		(at 84.080001 136.174999 135)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C59"
+		(property "Reference" "C54"
 			(at 0.000001 -1.9 0)
 			(layer "F.SilkS")
 			(uuid "38a34a6d-b5a2-49de-841c-04ff1baef923")
@@ -9924,7 +9942,10 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/bcaa4b90-4b67-4a97-9efc-6fdc2e7154e7")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.261253 -0.735)
@@ -10018,7 +10039,7 @@
 		(at 179.36 136.129176 45)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C56"
+		(property "Reference" "C49"
 			(at 0 1.899999 0)
 			(layer "F.SilkS")
 			(uuid "eba36a35-db09-43f8-8be7-3340a33dbe20")
@@ -10102,7 +10123,10 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/1198c548-ba81-4d06-86e3-982d2346e034")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.261253 -0.735)
@@ -13156,7 +13180,7 @@
 		(uuid "3a208842-3aa5-4a63-81ff-47727a6d61fd")
 		(at 154.294 120.355 -90)
 		(descr "Hand-soldering variant (pads +0.6 mm outward). SO-8")
-		(property "Reference" "U17"
+		(property "Reference" "U13"
 			(at -0.500001 5.399715 0)
 			(layer "F.SilkS")
 			(uuid "adb77cb8-232e-48fc-94cc-0a5dd443863b")
@@ -13379,7 +13403,7 @@
 		(at 97.270823 44.515 90)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D10"
+		(property "Reference" "D17"
 			(at 0 3.4 90)
 			(layer "F.SilkS")
 			(uuid "357af74e-d7b2-4c6d-970b-3a5765fcfe87")
@@ -13464,6 +13488,8 @@
 			)
 		)
 		(path "/8c98006d-6a5a-4341-a57c-36802a4b0a28")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -14011,7 +14037,7 @@
 		(at 129.88 54.99 -90)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor handsolder")
-		(property "Reference" "R55"
+		(property "Reference" "R43"
 			(at -2.95643 0 90)
 			(layer "F.SilkS")
 			(uuid "a89d2f23-5f0b-4dd4-bfca-2750d0fb2498")
@@ -14190,7 +14216,7 @@
 		(at 161.2775 57.7 180)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C31"
+		(property "Reference" "C27"
 			(at 0.000001 1.6515 0)
 			(layer "F.SilkS")
 			(uuid "319ac1ff-f1e1-44e1-82cd-e9d1258815c1")
@@ -17596,7 +17622,7 @@
 		(at 168.04 136.129176 135)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C57"
+		(property "Reference" "C50"
 			(at 0.000001 -1.899999 0)
 			(layer "F.SilkS")
 			(uuid "e3998cc8-d040-4baa-b731-56534095e09e")
@@ -17680,7 +17706,10 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/5aa81ea6-03f6-4cdf-afae-1bdfeabe10b2")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.261253 -0.735)
@@ -17775,7 +17804,7 @@
 		(at 95.178 61.7925 -90)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C35"
+		(property "Reference" "C31"
 			(at 2.986429 0 90)
 			(layer "F.SilkS")
 			(uuid "2db9abe0-40d6-4603-b88b-4fa412fb5540")
@@ -18485,7 +18514,7 @@
 		(at 98.3055 57.7 180)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C33"
+		(property "Reference" "C29"
 			(at 0 1.6515 0)
 			(layer "F.SilkS")
 			(uuid "18a4dee6-ff4b-4cb1-b93b-8ac8ffc47d38")
@@ -19087,7 +19116,7 @@
 		(at 173.7 122.869176)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D17"
+		(property "Reference" "D22"
 			(at 0 -3.4 0)
 			(layer "F.SilkS")
 			(uuid "73764c74-50a9-4c05-adca-282fb287f2f4")
@@ -19172,6 +19201,8 @@
 			)
 		)
 		(path "/1685e26d-1a84-4b0a-a9e5-c74e1f9607e2")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -20544,7 +20575,7 @@
 		(at 181.29 44.515 90)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D12"
+		(property "Reference" "D9"
 			(at 0 3.4 90)
 			(layer "F.SilkS")
 			(uuid "01239c3a-05df-4452-b5e2-cdf43113903b")
@@ -20629,6 +20660,8 @@
 			)
 		)
 		(path "/12f49387-1f49-4476-8932-f793c5715562")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -21393,7 +21426,7 @@
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/HC-SR04.3dshapes/HC-SR04_on_socket.wrl"
 			(hide yes)
 			(offset
-				(xyz 0 0 43.5)
+				(xyz 0 0 21.05)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -24898,7 +24931,7 @@
 		(at 89.740001 130.515)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D47"
+		(property "Reference" "D31"
 			(at -4.556429 -0.000001 0)
 			(layer "F.SilkS")
 			(uuid "56a518da-e716-402a-a8a5-4a8af7490467")
@@ -25131,7 +25164,7 @@
 			(at -2.7 1.8)
 			(size 2 1.5)
 			(layers "F.Cu" "F.Mask" "F.Paste")
-			(net 137 "unconnected-(D47-DOUT-Pad2)")
+			(net 88 "unconnected-(D31-DOUT-Pad2)")
 			(pinfunction "DOUT")
 			(pintype "output+no_connect")
 			(uuid "08659a8a-a9ad-42fd-afb0-1602593d0e74")
@@ -25172,7 +25205,7 @@
 		(uuid "67a8fa0f-602d-468c-81bf-9eaa8d247a23")
 		(at 163.694 61.765 -90)
 		(descr "Hand-soldering variant (pads +0.6 mm outward). SO-8")
-		(property "Reference" "U14"
+		(property "Reference" "U10"
 			(at 0 5.399715 0)
 			(layer "F.SilkS")
 			(uuid "481c1b6c-fa54-4032-957e-a086b96d93d7")
@@ -25572,7 +25605,7 @@
 		(at 153.13 60.81 180)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor handsolder")
-		(property "Reference" "R79"
+		(property "Reference" "R47"
 			(at 2.956429 0 0)
 			(layer "F.SilkS")
 			(uuid "8feb856f-d554-4ee7-9596-560c3c528a88")
@@ -26256,7 +26289,7 @@
 		(at 95.330824 50.175 45)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C52"
+		(property "Reference" "C39"
 			(at 0 1.899999 0)
 			(layer "F.SilkS")
 			(uuid "50931d83-1e69-4733-9a3f-89347cabc30a")
@@ -26340,7 +26373,10 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/233562fa-3088-4b70-8f75-854be9db4903")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.261253 -0.735)
@@ -26738,7 +26774,7 @@
 		(at 131.95 55.01 -90)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor handsolder")
-		(property "Reference" "R54"
+		(property "Reference" "R42"
 			(at -2.956429 0.000001 90)
 			(layer "F.SilkS")
 			(uuid "40556781-eda5-4f74-84ae-7c70bb7d10b2")
@@ -26917,7 +26953,7 @@
 		(at 151.53 56.47)
 		(descr "Resistor, LDR 5.1x3.4mm, see http://yourduino.com/docs/Photoresistor-5516-datasheet.pdf")
 		(tags "Resistor LDR5.1x3.4mm")
-		(property "Reference" "R78"
+		(property "Reference" "R46"
 			(at 1.7 -3.0215 0)
 			(layer "F.SilkS")
 			(uuid "fca699ad-a9cf-44d7-8f44-f0a4a80a277c")
@@ -28108,7 +28144,7 @@
 		(at 168.04 124.809176 45)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C39"
+		(property "Reference" "C32"
 			(at 0 -1.9 0)
 			(layer "F.SilkS")
 			(uuid "cfbdfb7c-72d9-4405-9ede-78113ee39260")
@@ -28289,7 +28325,7 @@
 		(at 89.670824 52.115)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D11"
+		(property "Reference" "D18"
 			(at 0 3.4 0)
 			(layer "F.SilkS")
 			(uuid "0898b369-a331-4a83-939e-122a463bdf70")
@@ -28374,6 +28410,8 @@
 			)
 		)
 		(path "/d742241a-4898-41ba-b42a-9b66db159b62")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -33277,7 +33315,7 @@
 		(at 173.7 130.469176)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D44"
+		(property "Reference" "D20"
 			(at -4.556429 0 0)
 			(layer "F.SilkS")
 			(uuid "763d447c-4e1c-46da-bedf-3bccbcfba06c")
@@ -33731,7 +33769,7 @@
 		(at 95.400001 124.854999 135)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C40"
+		(property "Reference" "C33"
 			(at 0.000001 1.9 0)
 			(layer "F.SilkS")
 			(uuid "14f80243-fb0d-4421-9b9f-dab752300621")
@@ -34582,7 +34620,7 @@
 		(at 136.02 55.01 -90)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor handsolder")
-		(property "Reference" "R57"
+		(property "Reference" "R45"
 			(at 0 -1.621499 90)
 			(layer "F.SilkS")
 			(uuid "4e267ba1-90e7-4a30-ade1-57d9e4627cd9")
@@ -34738,7 +34776,7 @@
 			(size 1.2 1.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.208333)
-			(net 88 "Net-(U16-~{RESET})")
+			(net 129 "Net-(U12-~{RESET})")
 			(pintype "passive")
 			(uuid "e24a78cc-2c6b-4bdf-a69a-d54f10d333a3")
 		)
@@ -35255,7 +35293,7 @@
 		(at 89.740001 138.114999)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D21"
+		(property "Reference" "D25"
 			(at 0 3.4 0)
 			(layer "F.SilkS")
 			(uuid "f2406b9d-13ae-460e-a2bd-1ffb13bfe4f4")
@@ -35340,6 +35378,8 @@
 			)
 		)
 		(path "/ae888fcb-297c-4764-9820-d88ca0ea8695")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -35971,7 +36011,10 @@
 				)
 			)
 		)
+		(property ki_fp_filters "SOT?23?5*")
 		(path "/86a47e2b-35f3-4d1e-b2fe-12cac5feb0e2")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.9 1.61)
@@ -36122,6 +36165,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net 24 "VSYS")
+			(pinfunction "VIN")
+			(pintype "power_in")
 			(uuid "cdc075d9-0dd9-4ac4-a0ce-796ab73d2c80")
 		)
 		(pad "2" smd roundrect
@@ -36130,6 +36175,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net 6 "GND")
+			(pinfunction "GND")
+			(pintype "power_in")
 			(uuid "7262ad63-1502-4d59-bc0b-e20b1543b020")
 		)
 		(pad "3" smd roundrect
@@ -36138,6 +36185,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net 24 "VSYS")
+			(pinfunction "EN")
+			(pintype "input")
 			(uuid "1a5b009a-fbc3-47ca-a52e-f16c2a98a075")
 		)
 		(pad "4" smd roundrect
@@ -36146,6 +36195,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net 148 "unconnected-(U6-NC-Pad4)")
+			(pinfunction "NC")
+			(pintype "no_connect")
 			(uuid "3c940558-a140-4ef7-9c10-8c53ca0c9280")
 		)
 		(pad "5" smd roundrect
@@ -36154,6 +36205,8 @@
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
 			(net 7 "+3V3")
+			(pinfunction "VOUT")
+			(pintype "power_out")
 			(uuid "879148a9-8eca-4c3a-8694-d0fc8964158b")
 		)
 		(embedded_fonts no)
@@ -39650,7 +39703,7 @@
 		(at 84.010824 50.175 135)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C53"
+		(property "Reference" "C40"
 			(at 0.000001 -1.899999 0)
 			(layer "F.SilkS")
 			(uuid "90f711cb-079a-47b4-a3b8-758574b51e44")
@@ -39734,7 +39787,10 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/43222d0b-48ff-4784-8252-e137e0871884")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.261253 -0.735)
@@ -40312,7 +40368,7 @@
 		(at 179.36 124.809176 135)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C49"
+		(property "Reference" "C51"
 			(at 0.000001 1.899999 0)
 			(layer "F.SilkS")
 			(uuid "63f99b11-3b1e-41d1-a913-8ad9cbe4eb6c")
@@ -40767,7 +40823,7 @@
 		(at 181.299999 130.469176 90)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D18"
+		(property "Reference" "D26"
 			(at 0 3.4 90)
 			(layer "F.SilkS")
 			(uuid "97af13d7-f3de-4cde-b80b-f62e550b0d8d")
@@ -40852,6 +40908,8 @@
 			)
 		)
 		(path "/ea01679a-6ac6-4265-960b-cde7055255c4")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -41769,7 +41827,7 @@
 		(at 103.0255 57.7)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C32"
+		(property "Reference" "C28"
 			(at 2.986429 0 0)
 			(layer "F.SilkS")
 			(uuid "17907563-9c21-4d6b-b9da-cf8f37f38c0b")
@@ -42306,7 +42364,7 @@
 		(at 179.35 38.855 135)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C50"
+		(property "Reference" "C52"
 			(at 0.000001 1.899999 0)
 			(layer "F.SilkS")
 			(uuid "9e1eed1b-c12b-41b6-8b8a-2ecc4249e055")
@@ -42845,7 +42903,7 @@
 		(at 161.71 143.215 180)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C27"
+		(property "Reference" "C23"
 			(at 0.000001 1.6515 0)
 			(layer "F.SilkS")
 			(uuid "9830accb-38d0-435b-b46d-229ab4158a3b")
@@ -43024,7 +43082,7 @@
 		(at 153.1125 63.18 180)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C51"
+		(property "Reference" "C55"
 			(at 0 -1.651499 0)
 			(layer "F.SilkS")
 			(uuid "dc9f84aa-5221-45e0-9a00-2fb46010c0f7")
@@ -43381,7 +43439,7 @@
 		(at 95.400001 136.174999 45)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C58"
+		(property "Reference" "C53"
 			(at 0.000001 1.899999 0)
 			(layer "F.SilkS")
 			(uuid "d987fed9-89ce-400b-8f80-0ddaafe9cf1e")
@@ -43465,7 +43523,10 @@
 				)
 			)
 		)
+		(property ki_fp_filters "C_*")
 		(path "/93bf2aa2-b533-434e-ac48-3644a08db85e")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -0.261253 -0.735)
@@ -44539,7 +44600,7 @@
 		(at 103.7075 76.3775 180)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C28"
+		(property "Reference" "C24"
 			(at 0 -1.6515 0)
 			(layer "F.SilkS")
 			(uuid "be926606-bb5a-45b1-97ca-d42474937174")
@@ -44949,7 +45010,7 @@
 		(at 127.84 55.01 -90)
 		(descr "Resistor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 72, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf), generated with kicad-footprint-generator")
 		(tags "resistor handsolder")
-		(property "Reference" "R56"
+		(property "Reference" "R44"
 			(at 0 1.6215 90)
 			(layer "F.SilkS")
 			(uuid "48972999-2030-4959-97e8-49e4e1b15f4c")
@@ -47213,6 +47274,8 @@
 			)
 		)
 		(path "/6c01e8bb-541d-451e-a2ce-8c3d9e5fc915")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -47770,7 +47833,7 @@
 		(uuid "cb7a33df-8798-45d8-bf81-653fb408cf5d")
 		(at 110.406 120.955 -90)
 		(descr "Hand-soldering variant (pads +0.6 mm outward). SO-8")
-		(property "Reference" "U18"
+		(property "Reference" "U14"
 			(at 3.1845 1.5 0)
 			(layer "F.SilkS")
 			(uuid "b8ff48e8-116c-410c-b9c3-a574288c3235")
@@ -50485,7 +50548,7 @@
 		(uuid "db0500da-939c-48db-8760-4653d1856753")
 		(at 100.694 61.355 -90)
 		(descr "Hand-soldering variant (pads +0.6 mm outward). SO-8")
-		(property "Reference" "U15"
+		(property "Reference" "U11"
 			(at 3.184499 0 0)
 			(layer "F.SilkS")
 			(uuid "e717c261-2810-47d3-8528-096ec81749fe")
@@ -50706,7 +50769,7 @@
 		(at 89.670824 36.915)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D9"
+		(property "Reference" "D13"
 			(at 0 -3.4 0)
 			(layer "F.SilkS")
 			(uuid "f5f4d98d-241c-4f13-97f7-751a0e3a7ab6")
@@ -50791,6 +50854,8 @@
 			)
 		)
 		(path "/829d50a0-d221-44a8-b0df-20194f539423")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -51516,7 +51581,7 @@
 		(at 160.2775 88.72)
 		(descr "TSSOP, 24 Pin (JEDEC MO-153 variation AD, 1.00mm body thickness, https://www.jedec.org/document_search?search_api_views_fulltext=MO-153), generated with kicad-footprint-generator ipc_gullwing_generator.py | hand-solder variant: signal pads 0.9 mm longer outward, vias 0.3 mm drill")
 		(tags "TSSOP SO")
-		(property "Reference" "U13"
+		(property "Reference" "U9"
 			(at -0.000001 -5.7215 0)
 			(layer "F.SilkS")
 			(uuid "9b84c57f-f2e8-4119-a505-cdf581c16abd")
@@ -51877,7 +51942,7 @@
 			(size 2.375 0.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 135 "unconnected-(U13-P06-Pad10)")
+			(net 136 "unconnected-(U9-P06-Pad10)")
 			(pinfunction "P06")
 			(pintype "bidirectional+no_connect")
 			(uuid "ec982c87-86ed-44d7-8f3c-f96dbd086e4d")
@@ -51908,7 +51973,7 @@
 			(size 2.375 0.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 129 "unconnected-(U13-P10-Pad13)")
+			(net 133 "unconnected-(U9-P10-Pad13)")
 			(pinfunction "P10")
 			(pintype "bidirectional+no_connect")
 			(uuid "4dba64d2-e992-4b18-ab62-df263e5257dd")
@@ -51928,7 +51993,7 @@
 			(size 2.375 0.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 133 "unconnected-(U13-P12-Pad15)")
+			(net 134 "unconnected-(U9-P12-Pad15)")
 			(pinfunction "P12")
 			(pintype "bidirectional+no_connect")
 			(uuid "b42b476e-d171-412d-91ca-9a33e9b45f09")
@@ -51938,7 +52003,7 @@
 			(size 2.375 0.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 136 "unconnected-(U13-P13-Pad16)")
+			(net 137 "unconnected-(U9-P13-Pad16)")
 			(pinfunction "P13")
 			(pintype "bidirectional+no_connect")
 			(uuid "f03bbf5b-6154-4646-973b-23c513c8fd32")
@@ -51958,7 +52023,7 @@
 			(size 2.375 0.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 134 "unconnected-(U13-P15-Pad18)")
+			(net 135 "unconnected-(U9-P15-Pad18)")
 			(pinfunction "P15")
 			(pintype "bidirectional+no_connect")
 			(uuid "ca47fbe1-07e6-40d8-88e6-80266cdb88c7")
@@ -52402,7 +52467,7 @@
 		(at 169.44 62.2175 -90)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C34"
+		(property "Reference" "C30"
 			(at -2.98643 0 90)
 			(layer "F.SilkS")
 			(uuid "02329e84-46c8-4178-ad83-4475adc57a3c")
@@ -53074,7 +53139,7 @@
 		(at 173.69 52.115)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D13"
+		(property "Reference" "D10"
 			(at 0 3.4 0)
 			(layer "F.SilkS")
 			(uuid "0a127bdd-7eea-4cfa-a45a-880cf5992c7a")
@@ -53159,6 +53224,8 @@
 			)
 		)
 		(path "/361dd4e8-612b-4357-bbc8-3d322379a087")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -54044,7 +54111,7 @@
 		(at 96.413623 17.873623 135)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C24"
+		(property "Reference" "C20"
 			(at -3.31757 -0.489143 0)
 			(layer "F.SilkS")
 			(uuid "a1959771-ef2d-4b68-90bf-fc92c0b34dec")
@@ -54978,6 +55045,7 @@
 				)
 			)
 		)
+		(property ki_fp_filters "Connector*:*_1x??_*")
 		(path "/373ffe8c-9de9-40b5-8cd6-686fb9623234")
 		(sheetname "/")
 		(sheetfile "4wd_camera_robot_neo.kicad_sch")
@@ -55150,6 +55218,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net 7 "+3V3")
+			(pinfunction "Pin_1")
+			(pintype "passive")
 			(uuid "5a793637-bc7e-48d5-bc6d-415f0d503b68")
 		)
 		(pad "2" thru_hole circle
@@ -55159,6 +55229,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net 6 "GND")
+			(pinfunction "Pin_2")
+			(pintype "passive")
 			(uuid "6e37977d-b330-4f4b-a60a-4482998ee537")
 		)
 		(pad "3" thru_hole circle
@@ -55168,6 +55240,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net 3 "/SCL")
+			(pinfunction "Pin_3")
+			(pintype "passive")
 			(uuid "9252e4f1-a32c-4bda-bb9e-2c64a2af8487")
 		)
 		(pad "4" thru_hole circle
@@ -55177,6 +55251,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net 2 "/SDA")
+			(pinfunction "Pin_4")
+			(pintype "passive")
 			(uuid "0e61c893-60fe-4dee-89b1-d0262713438f")
 		)
 		(pad "5" thru_hole circle
@@ -55186,6 +55262,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net 124 "unconnected-(J23-Pin_5-Pad5)")
+			(pinfunction "Pin_5")
+			(pintype "passive+no_connect")
 			(uuid "76386036-de71-4429-9641-41f4728ad4d7")
 		)
 		(pad "6" thru_hole circle
@@ -55195,6 +55273,8 @@
 			(layers "*.Cu" "*.Mask")
 			(remove_unused_layers no)
 			(net 69 "/XSHUT_C")
+			(pinfunction "Pin_6")
+			(pintype "passive")
 			(uuid "5491d7b5-f2ef-4658-a57c-17b9174ec452")
 		)
 		(embedded_fonts no)
@@ -55222,7 +55302,7 @@
 		)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/VL53L0X.3dshapes/VL53L0X_on_socket_1x06_Horizontal.wrl"
 			(offset
-				(xyz 2.8 0 52)
+				(xyz 2.8 0 29.6)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -55238,7 +55318,7 @@
 		(at 168.286377 17.953623 45)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C25"
+		(property "Reference" "C21"
 			(at -3.317571 0.489143 0)
 			(layer "F.SilkS")
 			(uuid "99859a9b-0aaa-4cfd-9962-075e9052568b")
@@ -55598,7 +55678,7 @@
 		(at 131.8475 60.895)
 		(descr "TSSOP, 16 Pin (https://www.jedec.org/document_search?search_api_views_fulltext=MO-153), generated with kicad-footprint-generator ipc_gullwing_generator.py | hand-solder variant: signal pads 0.9 mm longer outward, vias 0.3 mm drill")
 		(tags "TSSOP SO JEDEC-MO-153-AB Texas_PW0016A Microchip-ST Toshiba-TSSOP16-P-0044-0.65A NXP-SOT403-1 Infineon-P-TSSOP-16-800")
-		(property "Reference" "U16"
+		(property "Reference" "U12"
 			(at 0 4.3215 0)
 			(layer "F.SilkS")
 			(uuid "a54cb213-346f-47dc-a251-e0d7fee216cb")
@@ -55887,7 +55967,7 @@
 			(size 2.375 0.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 88 "Net-(U16-~{RESET})")
+			(net 129 "Net-(U12-~{RESET})")
 			(pinfunction "~{RESET}")
 			(pintype "input")
 			(uuid "04a53ac7-6c95-447a-a84a-df179093125e")
@@ -55947,7 +56027,7 @@
 			(size 2.375 0.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 141 "unconnected-(U16-SD2-Pad9)")
+			(net 141 "unconnected-(U12-SD2-Pad9)")
 			(pinfunction "SD2")
 			(pintype "bidirectional+no_connect")
 			(uuid "c278ec66-466b-4cf8-bbb7-0a65effebe15")
@@ -55957,7 +56037,7 @@
 			(size 2.375 0.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 139 "unconnected-(U16-SC2-Pad10)")
+			(net 139 "unconnected-(U12-SC2-Pad10)")
 			(pinfunction "SC2")
 			(pintype "bidirectional+no_connect")
 			(uuid "800682b2-a790-441f-b329-5939d6091b6c")
@@ -55967,7 +56047,7 @@
 			(size 2.375 0.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 140 "unconnected-(U16-SD3-Pad11)")
+			(net 140 "unconnected-(U12-SD3-Pad11)")
 			(pinfunction "SD3")
 			(pintype "bidirectional+no_connect")
 			(uuid "a90c68c2-10dc-4c5f-94eb-fe30a1cdd466")
@@ -55977,7 +56057,7 @@
 			(size 2.375 0.4)
 			(layers "F.Cu" "F.Mask" "F.Paste")
 			(roundrect_rratio 0.25)
-			(net 138 "unconnected-(U16-SC3-Pad12)")
+			(net 138 "unconnected-(U12-SC3-Pad12)")
 			(pinfunction "SC3")
 			(pintype "bidirectional+no_connect")
 			(uuid "371cdbbe-4650-4ef7-a427-729c08469f52")
@@ -56221,7 +56301,7 @@
 		(at 97.340001 130.514999 90)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D20"
+		(property "Reference" "D24"
 			(at 0.000001 3.399999 90)
 			(layer "F.SilkS")
 			(uuid "a5b48ba0-28f3-47d2-b317-1a4607acebe4")
@@ -56306,6 +56386,8 @@
 			)
 		)
 		(path "/ed3b25ca-ec47-41c1-b1ad-d01c664da537")
+		(sheetname "/")
+		(sheetfile "4wd_camera_robot_neo.kicad_sch")
 		(attr smd)
 		(fp_line
 			(start -1.49 -2.75)
@@ -60224,7 +60306,7 @@
 		(at 173.69 44.515)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D27"
+		(property "Reference" "D16"
 			(at -4.556429 0 0)
 			(layer "F.SilkS")
 			(uuid "17123726-6393-4fd8-8772-8f41695a803e")
@@ -60761,7 +60843,7 @@
 		(at 98.72665 139.965 90)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing), generated with kicad-footprint-generator")
 		(tags "capacitor handsolder")
-		(property "Reference" "C26"
+		(property "Reference" "C22"
 			(at 0.000001 -1.6515 90)
 			(layer "F.SilkS")
 			(uuid "6633b032-0067-4909-af10-64570974d52d")
@@ -60940,7 +61022,7 @@
 		(at 173.59 44.515 180)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D26"
+		(property "Reference" "D8"
 			(at 0 3.4215 0)
 			(layer "B.SilkS")
 			(uuid "936369b1-b6c6-4fb2-835c-b366b1431377")
@@ -61496,7 +61578,7 @@
 		(at 89.570823 44.515 180)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D25"
+		(property "Reference" "D19"
 			(at 0.000001 3.4215 0)
 			(layer "B.SilkS")
 			(uuid "fea0e87c-e716-438b-bb7c-63d4e0392c04")
@@ -61779,7 +61861,7 @@
 		(at 89.64 130.515 180)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D46"
+		(property "Reference" "D23"
 			(at 0 3.4215 0)
 			(layer "B.SilkS")
 			(uuid "2ac79d9f-3b82-4fa2-8806-e960f97b2cbd")
@@ -62062,7 +62144,7 @@
 		(at 173.6 130.469176 180)
 		(descr "https://cdn-shop.adafruit.com/product-files/1138/SK6812+LED+datasheet+.pdf")
 		(tags "LED RGB NeoPixel")
-		(property "Reference" "D45"
+		(property "Reference" "D28"
 			(at 0 3.4215 0)
 			(layer "B.SilkS")
 			(uuid "bf7afe32-8b61-4930-9bc6-883d955ba441")
@@ -94406,70 +94488,6 @@
 		(uuid "f94a7660-1bd0-40c5-94b3-8f89843a5acc")
 	)
 	(segment
-		(start 128.647 60.0317)
-		(end 128.535 59.92)
-		(width 0.25)
-		(layer "F.Cu")
-		(net 88)
-		(uuid "19cb1cdd-1020-42e7-99da-1c9cfa1f036a")
-	)
-	(segment
-		(start 135.025 55.015)
-		(end 136.02 56.01)
-		(width 0.25)
-		(layer "F.Cu")
-		(net 88)
-		(uuid "bd21586c-50c4-4677-adae-ee42bf0636b9")
-	)
-	(segment
-		(start 132.965 55.015)
-		(end 135.025 55.015)
-		(width 0.25)
-		(layer "F.Cu")
-		(net 88)
-		(uuid "cdef396d-c5d6-41b1-98a6-cdf978c1b166")
-	)
-	(segment
-		(start 131.338 60.0317)
-		(end 128.647 60.0317)
-		(width 0.25)
-		(layer "F.Cu")
-		(net 88)
-		(uuid "e7c613e2-e6a6-4fc1-9bf6-20d08be4c0ea")
-	)
-	(via
-		(at 132.965 55.015)
-		(size 0.6)
-		(drill 0.3)
-		(layers "F.Cu" "B.Cu")
-		(net 88)
-		(uuid "5615d487-38ba-4bbb-a274-192993dd7d08")
-	)
-	(via
-		(at 131.338 60.0317)
-		(size 0.6)
-		(drill 0.3)
-		(layers "F.Cu" "B.Cu")
-		(net 88)
-		(uuid "f07a6ca8-f817-42de-88b0-125f4ad58c73")
-	)
-	(segment
-		(start 132.965 55.015)
-		(end 132.965 58.4046)
-		(width 0.25)
-		(layer "B.Cu")
-		(net 88)
-		(uuid "0685870f-4d4f-442a-9fcb-5a335cae5b61")
-	)
-	(segment
-		(start 132.965 58.4046)
-		(end 131.338 60.0317)
-		(width 0.25)
-		(layer "B.Cu")
-		(net 88)
-		(uuid "1ae867fc-0246-4e74-92ed-ffe3c7c76c0f")
-	)
-	(segment
 		(start 104.25 74.85)
 		(end 104.25 75.75)
 		(width 0.25)
@@ -95532,6 +95550,70 @@
 		(layer "F.Cu")
 		(net 118)
 		(uuid "f197e238-e5f8-41ef-9306-b0e36116f9a2")
+	)
+	(segment
+		(start 128.647 60.0317)
+		(end 128.535 59.92)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 129)
+		(uuid "19cb1cdd-1020-42e7-99da-1c9cfa1f036a")
+	)
+	(segment
+		(start 135.025 55.015)
+		(end 136.02 56.01)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 129)
+		(uuid "bd21586c-50c4-4677-adae-ee42bf0636b9")
+	)
+	(segment
+		(start 132.965 55.015)
+		(end 135.025 55.015)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 129)
+		(uuid "cdef396d-c5d6-41b1-98a6-cdf978c1b166")
+	)
+	(segment
+		(start 131.338 60.0317)
+		(end 128.647 60.0317)
+		(width 0.25)
+		(layer "F.Cu")
+		(net 129)
+		(uuid "e7c613e2-e6a6-4fc1-9bf6-20d08be4c0ea")
+	)
+	(via
+		(at 132.965 55.015)
+		(size 0.6)
+		(drill 0.3)
+		(layers "F.Cu" "B.Cu")
+		(net 129)
+		(uuid "5615d487-38ba-4bbb-a274-192993dd7d08")
+	)
+	(via
+		(at 131.338 60.0317)
+		(size 0.6)
+		(drill 0.3)
+		(layers "F.Cu" "B.Cu")
+		(net 129)
+		(uuid "f07a6ca8-f817-42de-88b0-125f4ad58c73")
+	)
+	(segment
+		(start 132.965 55.015)
+		(end 132.965 58.4046)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 129)
+		(uuid "0685870f-4d4f-442a-9fcb-5a335cae5b61")
+	)
+	(segment
+		(start 132.965 58.4046)
+		(end 131.338 60.0317)
+		(width 0.25)
+		(layer "B.Cu")
+		(net 129)
+		(uuid "1ae867fc-0246-4e74-92ed-ffe3c7c76c0f")
 	)
 	(segment
 		(start 132.75 123.525)

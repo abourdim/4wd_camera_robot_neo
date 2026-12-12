@@ -6,8 +6,8 @@
 	(paper "A4")
 	(title_block
 		(title "HC-SR04P riser (lifts the SR04 above the OLEDs)")
-		(date "2026-12-10")
-		(rev "v1")
+		(date "2026-12-12")
+		(rev "v2")
 		(company "workshop-diy")
 	)
 	(lib_symbols
@@ -952,7 +952,7 @@
 			(embedded_fonts no)
 		)
 	)
-	(text "Board stands vertically: x = main-board x, y = minus height above the main board (mm). SR04 bottom at 52 mm, above 50 mm OLEDs."
+	(text "Board stands vertically: x = main-board x, y = minus height above the main board (mm). SR04 bottom at 29.6 mm, 3 mm above the 26.6 mm OLEDs."
 		(exclude_from_sim no)
 		(at 76.2 122 0)
 		(effects
