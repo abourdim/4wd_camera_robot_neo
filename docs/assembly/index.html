@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NEO board assembly</title>
-<meta name="claude:search" content="Animated, step-by-step hand-assembly guide for a 4WD camera robot circuit board. The real board is drawn from its KiCad file and each step zooms in, drops the parts onto their pads and solders them, with hints, pitfalls, polarity marks and checks shown on the board. It works like an interactive BOM or a soldering walkthrough, with ticks for each placed part.">
+<meta name="claude:search" content="Animated, step-by-step hand-assembly guide for a 4WD camera robot circuit board. The real red board is drawn from its KiCad file and each step zooms in, drops the parts onto their pads and solders them, with hints, pitfalls, polarity marks and checks shown on the board. It works like an interactive BOM or a soldering walkthrough, with ticks for each placed part.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
@@ -38,8 +38,8 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:1
 .tag{position:absolute;transform:translate(-50%,calc(-100% - 10px));background:#fff;color:#141312;border:2px solid var(--brick);
   border-radius:6px;padding:3px 8px;font-size:13px;line-height:1.3;max-width:220px;white-space:normal;box-shadow:0 2px 8px #0006}
 .tag::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--brick);border-bottom:0}
-.tag.alt{border-color:#e9b949}.tag.alt::after{border-top-color:#e9b949}
-.tag.hov{border-color:#1f8fff}.tag.hov::after{border-top-color:#1f8fff}
+.tag.alt{border-color:#38c8ff}.tag.alt::after{border-top-color:#38c8ff}
+.tag.hov{border-color:#141312}.tag.hov::after{border-top-color:#141312}
 #tip{position:absolute;left:12px;right:12px;bottom:12px;background:#141312e8;color:#f2eee8;border-radius:8px;padding:10px 14px 10px;
   display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-start;min-height:54px}
 #tip .k{flex:none;font-weight:700;font-size:13px;padding:2px 8px;border-radius:4px;background:#3c6;color:#08140b;margin-top:2px}
@@ -93,8 +93,8 @@ ul.c li::before{background:#e9b949;border-radius:2px}
 .pd{transition:fill .5s}
 .pd.sold{fill:#dfe3e7}
 .hole{transition:opacity .5s}.sold .hole,.hole.sold{opacity:0}
-.now{stroke:var(--brick);stroke-width:.35;animation:pulse 1.2s ease-in-out infinite}
-.hov{stroke:#1f8fff!important;stroke-width:.6!important}
+.now{stroke:#ffd400;stroke-width:.35;animation:pulse 1.2s ease-in-out infinite}
+.hov{stroke:#38c8ff!important;stroke-width:.6!important}
 @keyframes pulse{50%{stroke-opacity:.25}}
 @media (prefers-reduced-motion:reduce){.now{animation:none}#flip{transition:none}.bar i{transition:none}}
 </style>
@@ -387,9 +387,9 @@ function drawBoard() {
   let h = grid + `<rect x="${bx - 400}" y="${by - 400}" width="${bw + 800}" height="${bh + 800}" fill="url(#grid)"/>`;
   for (const sd of ['F', 'B']) {
     const tr = pathsBy(D.tracks[sd], s => s[4].toFixed(2)), sk = pathsBy(D.silk[sd], s => Math.max(.1, s[4]).toFixed(2));
-    let g = `<path d="${edge}" fill="#1f4f9e" fill-rule="evenodd" stroke="#16386f" stroke-width=".3"/>`;
-    g += Object.entries(tr).map(([w, d]) => `<path d="${d.join('')}" stroke="#2c63b8" stroke-width="${w}" stroke-linecap="round" fill="none"/>`).join('');
-    g += D.vias.map(v => circ(v[0], v[1], v[2] / 2, '#2c63b8') + circ(v[0], v[1], v[3] / 2, '#0d1424')).join('');
+    let g = `<path d="${edge}" fill="#a8171f" fill-rule="evenodd" stroke="#5e0a10" stroke-width=".3"/>`;
+    g += Object.entries(tr).map(([w, d]) => `<path d="${d.join('')}" stroke="#c9333b" stroke-width="${w}" stroke-linecap="round" fill="none"/>`).join('');
+    g += D.vias.map(v => circ(v[0], v[1], v[2] / 2, '#c9333b') + circ(v[0], v[1], v[3] / 2, '#240406')).join('');
     g += `<g id="pads${sd}" fill="#d6b45e">` + D.parts.map(p => {
       const ps = p.pads.filter(d => { const s = sideOfPad(p, d); return s === 'both' || s === sd });
       if (!ps.length) return '';
@@ -461,8 +461,8 @@ function markSvg(i) {
     const g = ['ecap', 'rcap', 'bat'].includes(k) ? '+' : ['diode', 'led'].includes(k) ? 'K' : ['ic', 'pix', 'header', 'socket', 'jst'].includes(k) ? '1' : '';
     if (!g) return;
     const mir = s.side === 'B' ? ' scale(-1 1)' : '', fs = k === 'rcap' || k === 'bat' ? 3 : 1.3;
-    h += circ(q[0], q[1], .55, 'none', 'stroke="#ff5a3c" stroke-width=".25"') +
-      `<text transform="translate(${gx.toFixed(2)} ${gy.toFixed(2)})${mir}" font-size="${fs}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#ff5a3c" stroke="#000a" stroke-width="${fs * .12}" paint-order="stroke">${g}</text>`;
+    h += circ(q[0], q[1], .55, 'none', 'stroke="#ffd400" stroke-width=".25"') +
+      `<text transform="translate(${gx.toFixed(2)} ${gy.toFixed(2)})${mir}" font-size="${fs}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#ffd400" stroke="#000a" stroke-width="${fs * .12}" paint-order="stroke">${g}</text>`;
   });
   /* either/or: dashed outline where the alternative goes */
   return h;
@@ -471,7 +471,7 @@ function markSvg(i) {
 function ghostSvg(i) {
   return STEPS[i].refs.map(parse).filter(o => ALT[o.ref] && P[ALT[o.ref]]).map(o => {
     const p = P[ALT[o.ref]];
-    return `<polygon points="${p.body.map(q => q.join(',')).join(' ')}" fill="#e9b94922" stroke="#e9b949" stroke-width=".3" stroke-dasharray="1 .7"/>`;
+    return `<polygon points="${p.body.map(q => q.join(',')).join(' ')}" fill="#38c8ff22" stroke="#38c8ff" stroke-width=".3" stroke-dasharray="1 .7"/>`;
   }).join('');
 }
 
@@ -589,7 +589,7 @@ function panel(i) {
   if (s.hints && s.hints.length) h += `<h3>How</h3><ul class="l">${s.hints.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   if (s.warn && s.warn.length) h += `<h3>Watch out</h3><ul class="l w">${s.warn.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   if (s.check && s.check.length) h += `<h3>Check</h3><ul class="l c">${s.check.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
-  h += `<p class="note">On the board: red marks show pin 1 (1), cathode (K) and + of this step's parts; a dashed yellow outline is an either/or footprint. Values come from the KiCad board.</p>`;
+  h += `<p class="note">On the board: yellow marks show pin 1 (1), cathode (K) and + of this step's parts; a dashed blue outline is an either/or footprint. Values come from the KiCad board.</p>`;
   $('panel').innerHTML = h;
 }
 
