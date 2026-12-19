@@ -121,3 +121,53 @@ def place_refs(board, outlines):
         ref.SetPosition(pcbnew.VECTOR2I(mm(x), mm(y)))
         hard[side].append((fp, (tb[0] - 0.1, tb[1] - 0.1, tb[2] + 0.1, tb[3] + 0.1)))
     return bad
+
+
+
+
+VAL_H, VAL_T = 0.6, 0.1
+VAL_LAYER = pcbnew.Cmts_User          # User.Comments: shown in the 3D viewer, not sent to the fab
+NO_VALUE = ('G', 'H', 'M', 'CST')     # logos, holes, motors / servos, caster: nothing to solder
+
+
+def body_box(fp):
+    """Where the part's 3D model sits, seen from above: its F.Fab outline joined with its courtyard
+    (less the courtyard margin). Parts without a courtyard (ESP32-CAM) still have a fab outline."""
+    side_fab = pcbnew.B_Fab if fp.IsFlipped() else pcbnew.F_Fab
+    side_crt = pcbnew.B_CrtYd if fp.IsFlipped() else pcbnew.F_CrtYd
+    bs = [box(g.GetBoundingBox()) for g in fp.GraphicalItems() if g.GetClass() == 'PCB_SHAPE' and g.GetLayer() == side_fab]
+    c = fp.GetCourtyard(side_crt)
+    if c.OutlineCount():
+        bs.append(box(c.BBox(), -0.25))
+    if not bs:
+        bs.append(box(fp.GetBoundingBox(False, False)))
+    return (min(q[0] for q in bs), min(q[1] for q in bs), max(q[2] for q in bs), max(q[3] for q in bs))
+
+
+
+def place_values(board):
+    """Assembly aid: each top-side part's value at 0.6 mm on User.Comments, centred on the part body
+    (see body_box). Shown in the 3D viewer with the 3D models hidden; value_labels.py puts the same
+    values on top of the models. Uses ${VALUE}, so it follows the schematic. Re-running replaces them."""
+    n = 0
+    for fp in board.GetFootprints():
+        for g in list(fp.GraphicalItems()):
+            if g.GetClass() in ('PCB_TEXT', 'FP_TEXT') and g.GetLayer() == VAL_LAYER:
+                fp.Remove(g)
+        ref = fp.GetReference()
+        if fp.IsFlipped() or ref.rstrip('0123456789') in NO_VALUE:
+            continue
+        l, t, r, b = body_box(fp)
+        txt = pcbnew.PCB_TEXT(fp)
+        txt.SetText('${VALUE}')
+        txt.SetLayer(VAL_LAYER)
+        txt.SetTextSize(pcbnew.VECTOR2I(mm(VAL_H), mm(VAL_H)))
+        txt.SetTextThickness(mm(VAL_T))
+        txt.SetHorizJustify(pcbnew.GR_TEXT_H_ALIGN_CENTER)
+        txt.SetVertJustify(pcbnew.GR_TEXT_V_ALIGN_CENTER)
+        txt.SetKeepUpright(True)
+        fp.Add(txt)
+        txt.SetTextAngleDegrees(90 if (b - t) > (r - l) else 0)   # along the part's long side
+        txt.SetPosition(pcbnew.VECTOR2I(mm((l + r) / 2), mm((t + b) / 2)))
+        n += 1
+    return n

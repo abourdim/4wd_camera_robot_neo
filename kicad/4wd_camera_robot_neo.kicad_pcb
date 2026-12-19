@@ -447,6 +447,17 @@
 			(layer "F.Fab")
 			(uuid "9bc3d271-9592-4f7c-bfd8-196fbe62e06a")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "30ad9c7d-b002-4e62-bab4-90fdb95e54cf")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 180)
 			(layer "F.Fab")
@@ -496,6 +507,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D27.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -644,6 +666,17 @@
 			(layer "F.Fab")
 			(uuid "5ee4a673-b643-473f-aed0-49ca042d3600")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "8ee1df1b-1329-4d12-9ae7-66529c341879")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -675,6 +708,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R17.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -823,6 +867,17 @@
 			(layer "F.Fab")
 			(uuid "81870bf5-87ab-45b8-9968-3718cd6b907f")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "4c2cdada-4546-494d-8e8e-b04ae046fb0f")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -854,6 +909,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C3.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1002,6 +1068,17 @@
 			(layer "F.Fab")
 			(uuid "e461bf13-539d-4770-ba9e-67e367613dda")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "7c73ff8c-3e6e-46f7-a6d4-bac71502edc3")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -1033,6 +1110,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C25.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1183,6 +1271,17 @@
 			(layer "F.Fab")
 			(uuid "979f7033-f4b4-49ca-8b5a-a766623a2d46")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "48b261d5-988a-4097-bc3c-f9498d290ba5")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 135)
 			(layer "F.Fab")
@@ -1214,6 +1313,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C35.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1463,6 +1573,17 @@
 			(layer "F.Fab")
 			(uuid "fa5131b7-c428-495b-97cf-be27b05526cf")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "e3960394-5279-4033-a31a-c64dafd2d555")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -2 90)
 			(layer "F.Fab")
@@ -1496,6 +1617,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1723,6 +1855,17 @@
 			(layer "F.Fab")
 			(uuid "15a2a19c-d6b0-43f9-8022-83241a35c659")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 1.275 90)
+			(layer "Cmts.User")
+			(uuid "9eb2bec2-4f18-40f8-899a-b91a70876e2b")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 1.27 90)
 			(layer "F.Fab")
@@ -1758,6 +1901,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J8.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -1984,6 +2138,17 @@
 			(layer "F.Fab")
 			(uuid "d4e53222-0f5f-4b71-8fe2-a4c4b21e378a")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "10a9967b-4eef-423f-9b5e-4a6beb33e494")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 180)
 			(layer "F.Fab")
@@ -2033,6 +2198,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D30.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -2259,6 +2435,17 @@
 			(layer "F.Fab")
 			(uuid "d81360a0-3e4e-4bce-9f23-91a654508934")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "189b01f7-07d4-4192-ab0c-8b0cd62ff071")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 270)
 			(layer "F.Fab")
@@ -2308,6 +2495,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D21.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -2536,6 +2734,17 @@
 			(layer "F.Fab")
 			(uuid "f7df33aa-6361-4c80-a327-3916364c9f27")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 1.275 90)
+			(layer "Cmts.User")
+			(uuid "bec5bf83-a1f7-4ac7-9437-c142f6057eb1")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 1.27 90)
 			(layer "F.Fab")
@@ -2571,6 +2780,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J9.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -2797,6 +3017,17 @@
 			(layer "F.Fab")
 			(uuid "ca2ac204-1ecf-49eb-8f9a-1ac51e9d5cd5")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "507bfc53-2461-4597-a378-0dc691a098b3")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 180)
 			(layer "F.Fab")
@@ -2847,6 +3078,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D15.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -3543,6 +3785,17 @@
 			(layer "F.Fab")
 			(uuid "f3bca870-c07f-4aad-a85a-5eabac4bc209")
 		)
+		(fp_text user "${VALUE}"
+			(at -4.4 3.85 90)
+			(layer "Cmts.User")
+			(uuid "dc2b1413-b27a-49ea-93ff-cf9df4c6f214")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at -5.775 3.81 0)
 			(layer "F.Fab")
@@ -3611,6 +3864,17 @@
 			)
 		)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/OLED.3dshapes/OLED_0.96in_on_socket_1x04_Horizontal.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J10.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -3881,6 +4145,17 @@
 			(layer "F.Fab")
 			(uuid "8c3ba319-f196-4235-bfc7-b19d46fe7ad8")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "e75adb88-8588-4f94-9a81-635d6ba72cca")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -4065,6 +4340,17 @@
 				(xyz 0 0 0)
 			)
 		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U7.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 		(layer "F.Cu")
@@ -4203,6 +4489,17 @@
 			(layer "F.Fab")
 			(uuid "6fc095e2-10ed-4264-b1d0-b04935f23f9f")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "7250443d-9a8c-4bff-a876-93a02363dae1")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -4234,6 +4531,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R41.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4382,6 +4690,17 @@
 			(layer "F.Fab")
 			(uuid "deb727af-98fc-4441-93cb-3ef9fa694f8a")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "7f9e4c1c-0b21-482f-837c-797f6d23b300")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -4413,6 +4732,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R1.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4561,6 +4891,17 @@
 			(layer "F.Fab")
 			(uuid "d89cd9e0-f288-480e-b1bc-bb49c860e68a")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "807e140c-cfb4-4354-a748-df0f6c361d4a")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -4592,6 +4933,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R6.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4740,6 +5092,17 @@
 			(layer "F.Fab")
 			(uuid "06be8d6d-ae86-4704-bde1-d5f2393838ec")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "2b12a2dc-1b5f-4f47-9c9c-2c6a5a08dd09")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -4771,6 +5134,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R3.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -4921,6 +5295,17 @@
 			(layer "F.Fab")
 			(uuid "cf80354b-33cf-4f80-8b69-de311489af13")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "c492cb52-c18a-4e75-8cc8-88cb3beef451")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 45)
 			(layer "F.Fab")
@@ -4953,6 +5338,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C34.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5281,6 +5677,17 @@
 			(layer "F.Fab")
 			(uuid "d0eb71d5-ae28-4a2f-bf29-0fabf6c5c4fc")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "fff2456e-aec4-4405-943d-a604cead35ab")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -2.2 90)
 			(layer "F.Fab")
@@ -5330,6 +5737,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/Button_Switch_SMD.3dshapes/SW_SPST_Omron_B3FS-100xP.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/SW4.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5543,6 +5961,17 @@
 			(layer "F.SilkS")
 			(uuid "47f7a241-65f6-4f60-b543-b7c02b92f5de")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 1 0)
+			(layer "Cmts.User")
+			(uuid "5b8a7294-7047-4365-abcd-6c00fc658016")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(pad "1" thru_hole circle
 			(at -2 0)
 			(size 1.308 1.308)
@@ -5599,6 +6028,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/SK12D07VG4.3dshapes/SK12D07VG4_standin.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/SW3.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5747,6 +6187,17 @@
 			(layer "F.Fab")
 			(uuid "6d022a4b-e3d3-44d6-8901-681cb8f5d505")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "7bf7e824-48a5-437f-9af8-f5c2f3559717")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -5778,6 +6229,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R19.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -5928,6 +6390,17 @@
 			(layer "F.Fab")
 			(uuid "0bccfb8e-b2b3-4d20-98ae-e6eb2067d1a9")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "238c7343-09c8-4771-a0d5-178627253ffb")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 225)
 			(layer "F.Fab")
@@ -5960,6 +6433,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C47.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -6108,6 +6592,17 @@
 			(layer "F.Fab")
 			(uuid "99224b68-256f-4725-b8e7-601c827042fb")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "63278c34-e335-4321-b085-77d2cc85f2b6")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -6139,6 +6634,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R15.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -6556,6 +7062,17 @@
 			(layer "F.Fab")
 			(uuid "c28e86f5-5af9-4165-b9fe-23c9b5dab97b")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "a428288a-e54a-4b1c-bce6-33f200159d07")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 270)
 			(layer "F.Fab")
@@ -6605,6 +7122,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D29.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -6753,6 +7281,17 @@
 			(layer "F.Fab")
 			(uuid "8d2a12c3-6e49-4936-85e4-424a83a581d7")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "7d962fef-cb3a-424f-9354-67147bea1f42")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -6784,6 +7323,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R29.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -6934,6 +7484,17 @@
 			(layer "F.Fab")
 			(uuid "20dfb725-a41c-471f-9bc4-b181b89b1439")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "e6d0fcd1-40d2-4bfc-b5f4-bc661ffc34be")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 135)
 			(layer "F.Fab")
@@ -6965,6 +7526,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C37.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -7160,6 +7732,17 @@
 			(fill no)
 			(layer "F.Fab")
 			(uuid "49340369-ab91-4d5b-b140-3fe4e720a03c")
+		)
+		(fp_text user "${VALUE}"
+			(at 11.43 -2.36 90)
+			(layer "Cmts.User")
+			(uuid "87cd6f83-4988-49be-ad4d-e625985199f0")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
 		)
 		(fp_text user "CAM"
 			(at 11.43 -9 180)
@@ -7374,6 +7957,17 @@
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x08_P2.54mm_Vertical.step"
 			(offset
 				(xyz 22.86 17.78 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U1.wrl"
+			(offset
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -7632,6 +8226,17 @@
 			(layer "F.Fab")
 			(uuid "97161405-c948-4939-887e-d47c773def94")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "12d18f0b-2807-47c8-a1eb-fd27a78759dc")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -7675,6 +8280,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/Q3.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -7823,6 +8439,17 @@
 			(layer "F.Fab")
 			(uuid "49815d29-7cca-4f49-a66b-2d6ffae4028f")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "994db77e-3323-4cf0-8373-090845ad152c")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -7854,6 +8481,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C38.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -8131,6 +8769,17 @@
 				)
 			)
 		)
+		(fp_text user "${VALUE}"
+			(at 0 5.8 90)
+			(layer "Cmts.User")
+			(uuid "fedc2868-aabe-48ae-90e6-83c79ac64830")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 5.2 180)
 			(layer "F.Fab")
@@ -8177,6 +8826,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/MICROSWITCH.3dshapes/SW_ROCPU_DS037-01C_THT_Horizontal.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/SW7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -8403,6 +9063,17 @@
 			(layer "F.Fab")
 			(uuid "31fb226f-5346-48d4-b082-19111e552084")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "dba7aa50-f14d-49fb-adf5-766033408fd7")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 180)
 			(layer "F.Fab")
@@ -8452,6 +9123,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D11.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -8600,6 +9282,17 @@
 			(layer "F.Fab")
 			(uuid "69822275-f032-4587-85c5-e7c678adad08")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "7e2527b0-3a90-4c5e-8232-376cd8c3015e")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -8631,6 +9324,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R38.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -8857,6 +9561,17 @@
 			(layer "F.Fab")
 			(uuid "d9ec18f5-bcc3-4ba8-9b05-976cb9953b20")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "99d7811f-8a2e-4b5f-8b6f-248f8f766738")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 270)
 			(layer "F.Fab")
@@ -8907,6 +9622,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D12.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9134,6 +9860,17 @@
 			(layer "F.Fab")
 			(uuid "ede240bf-59cf-451d-81c5-48a447fd070e")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 1.275 90)
+			(layer "Cmts.User")
+			(uuid "6e44a98c-ed73-44f2-a8af-58bf0144d667")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 1.27 90)
 			(layer "F.Fab")
@@ -9169,6 +9906,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J6.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9397,6 +10145,17 @@
 			(layer "F.Fab")
 			(uuid "689e3ad4-ab2d-4972-815d-810e4a6b8b3f")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 1.275 90)
+			(layer "Cmts.User")
+			(uuid "2f7648e0-b6a8-45b0-a369-0dfbc0de3f3c")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 1.27 90)
 			(layer "F.Fab")
@@ -9432,6 +10191,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9580,6 +10350,17 @@
 			(layer "F.Fab")
 			(uuid "6126aced-ae1d-4139-824f-7dd97d1b4507")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "05505ef7-6334-47a9-9ca4-48c7e7ea6124")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -9611,6 +10392,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C26.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9808,6 +10600,17 @@
 			(layer "F.Fab")
 			(uuid "be29cd6d-12fb-4c94-b6cb-22810acef884")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "fe430457-282f-4acd-92ce-d703c296f752")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -9841,6 +10644,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D6.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -9991,6 +10805,17 @@
 			(layer "F.Fab")
 			(uuid "5bb7effe-8e63-4951-8852-8edac85819b4")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "5b26bf73-b7e7-4ee1-8b7e-88f08dbee1c4")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 135)
 			(layer "F.Fab")
@@ -10022,6 +10847,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C54.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -10172,6 +11008,17 @@
 			(layer "F.Fab")
 			(uuid "9c14cd72-d80c-429a-b1a0-7d0e209230c9")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "bdf62596-9b3e-423a-b29c-2a9aef6c78d7")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 45)
 			(layer "F.Fab")
@@ -10203,6 +11050,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C49.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -13130,6 +13988,17 @@
 			(layer "F.Fab")
 			(uuid "f0f43a93-9ca3-40ca-a3e7-7e528025ca0a")
 		)
+		(fp_text user "${VALUE}"
+			(at 3.75 0 0)
+			(layer "Cmts.User")
+			(uuid "105deb5a-61cf-4da1-8568-fe1ca1210872")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 3.75 0 0)
 			(layer "F.Fab")
@@ -13169,6 +14038,17 @@
 			)
 			(scale
 				(xyz 1 1 2.1875)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C15.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
 			)
 			(rotate
 				(xyz 0 0 0)
@@ -13310,6 +14190,17 @@
 			(layer "F.CrtYd")
 			(uuid "327a688f-225c-44e4-9bad-443415243d86")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "7c44ec72-075f-4ab1-930f-5e10040b891e")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(pad "1" smd rect
 			(at -1.905 3.094 270)
 			(size 0.715 1.87)
@@ -13394,6 +14285,17 @@
 			)
 			(rotate
 				(xyz 0 0 -90)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U13.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -13612,6 +14514,17 @@
 			(layer "F.Fab")
 			(uuid "b9202d05-696f-4a2c-8e7e-3e3db602e7c5")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "36bcef61-91e2-40f9-9115-2985d699218b")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 270)
 			(layer "F.Fab")
@@ -13662,6 +14575,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D17.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -13863,6 +14787,17 @@
 			(layer "F.Fab")
 			(uuid "31209eff-2ad0-4860-b4d2-68f8d3337bb1")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "ee5a2d23-f0a3-4b65-9b07-30e6ee17f9b0")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -14030,6 +14965,17 @@
 				(xyz 0 0 0)
 			)
 		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U3.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 		(layer "F.Cu")
@@ -14168,6 +15114,17 @@
 			(layer "F.Fab")
 			(uuid "8b5944a7-9061-48e6-a6e1-0617603b3959")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "83f855ed-7889-499a-91e6-9da8c0c32bf7")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -14199,6 +15156,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R43.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -14347,6 +15315,17 @@
 			(layer "F.Fab")
 			(uuid "e23d6dce-d3a9-470a-93dd-78382b18532f")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "a0a3bc17-8817-4651-be9d-b656a4c8ae80")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -14378,6 +15357,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C27.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -17308,6 +18298,17 @@
 			(layer "F.Fab")
 			(uuid "64151620-eda8-4c2b-9561-770540d96ff8")
 		)
+		(fp_text user "${VALUE}"
+			(at 3.75 0 0)
+			(layer "Cmts.User")
+			(uuid "c8e2d60d-2a07-48c8-8fda-ae1de922ebe5")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 3.75 0 0)
 			(layer "F.Fab")
@@ -17347,6 +18348,17 @@
 			)
 			(scale
 				(xyz 1 1 1.25)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C14.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
 			)
 			(rotate
 				(xyz 0 0 0)
@@ -17570,6 +18582,17 @@
 			(layer "F.Fab")
 			(uuid "362b9e10-1be3-46dd-8fe6-b5208860dc2b")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 1.275 90)
+			(layer "Cmts.User")
+			(uuid "1362d669-d145-4da7-97ed-5c35648c02ae")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 1.27 90)
 			(layer "F.Fab")
@@ -17605,6 +18628,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J18.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -17755,6 +18789,17 @@
 			(layer "F.Fab")
 			(uuid "fd04f058-7918-423b-a00f-0cd4a55957d9")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "705b4955-7b64-43d8-b994-c860fe7605a2")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 135)
 			(layer "F.Fab")
@@ -17787,6 +18832,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C50.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -17935,6 +18991,17 @@
 			(layer "F.Fab")
 			(uuid "775ec9e0-47d5-4d00-8368-72c1b7689c2b")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "30158ed1-de6f-48c1-8093-ac9c7870e1ff")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -17966,6 +19033,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C31.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18114,6 +19192,17 @@
 			(layer "F.Fab")
 			(uuid "300e04d7-322e-417f-894b-af72d0f78abc")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "c1027f32-7f8b-4f0c-bdd4-0b0664d07329")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -18146,6 +19235,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C18.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18373,6 +19473,17 @@
 			(layer "F.Fab")
 			(uuid "8beb95f4-c400-4fc8-bc60-08922727358c")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 11.43 90)
+			(layer "Cmts.User")
+			(uuid "aa73382a-6ccc-4eb7-9e20-49b53a6f4b53")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 11.43 90)
 			(layer "F.Fab")
@@ -18497,6 +19608,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x10_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J5.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18645,6 +19767,17 @@
 			(layer "F.Fab")
 			(uuid "3cedea7d-3485-4a73-998d-373088c6043e")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "b812e86b-a0f6-411b-b548-a7399263dd08")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -18676,6 +19809,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C29.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -18826,6 +19970,17 @@
 			(layer "F.Fab")
 			(uuid "639fbc73-4e8b-44f2-a1da-bf056c0d30f4")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "02e83768-811d-450f-98c9-d0831b3b17b2")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 45)
 			(layer "F.Fab")
@@ -18858,6 +20013,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C36.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -19039,6 +20205,17 @@
 				)
 			)
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "0dd15e0c-b1fd-412e-9f2a-8f7e50f102e4")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "18650"
 			(at 0 0 180)
 			(layer "F.Fab")
@@ -19099,6 +20276,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/BAT18650.3dshapes/BatteryHolder_18650_1x_THT.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/BT1.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -19325,6 +20513,17 @@
 			(layer "F.Fab")
 			(uuid "39a06cf2-a8eb-4f8a-a2ce-bc5d47705f04")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "218c7d70-c1e9-495f-9f85-9203bb095f26")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 180)
 			(layer "F.Fab")
@@ -19375,6 +20574,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D22.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -19615,6 +20825,17 @@
 			(layer "F.Fab")
 			(uuid "07a36253-3d27-4536-8dbc-a2b623c1c883")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "12224a26-363b-4085-890b-b476991f2c76")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -19688,6 +20909,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U4.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -20206,6 +21438,17 @@
 			(layer "F.Fab")
 			(uuid "575285ec-c727-4125-bf2c-1063b29edcd6")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "9c655968-d81e-44e7-ac00-1370810d5fe6")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -20389,6 +21632,17 @@
 				(xyz 0 0 0)
 			)
 		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U5.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 		(layer "F.Cu")
@@ -20527,6 +21781,17 @@
 			(layer "F.Fab")
 			(uuid "89504a6a-fc69-4898-b674-d456b8afadd0")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "e72b92e9-b0c5-4d0e-8c2d-df558dae5c4a")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
@@ -20558,6 +21823,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R21.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -20784,6 +22060,17 @@
 			(layer "F.Fab")
 			(uuid "95250b7a-b62c-4360-80a5-f1d49d72bfc0")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "ee7f750c-07ef-480b-a285-84f9dd62ab8a")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 270)
 			(layer "F.Fab")
@@ -20833,6 +22120,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D9.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21082,6 +22380,17 @@
 			(layer "F.Fab")
 			(uuid "d9197271-95af-462a-8b02-5dc2f2e61741")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "cb7cd7a6-d642-44b3-924d-a4c6248b4c93")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -2 90)
 			(layer "F.Fab")
@@ -21115,6 +22424,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D2.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21356,6 +22676,17 @@
 			(layer "F.Fab")
 			(uuid "5eb023fc-2701-484c-9e46-17a2d300e9d6")
 		)
+		(fp_text user "${VALUE}"
+			(at -0.025 3.8 0)
+			(layer "Cmts.User")
+			(uuid "61265cee-01e2-4c29-be38-315a6241309b")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 3.81 0)
 			(layer "F.Fab")
@@ -21445,6 +22776,17 @@
 			)
 			(rotate
 				(xyz -90 0 90)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J24.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -21585,6 +22927,17 @@
 			(layer "F.Fab")
 			(uuid "348bd46b-e2c2-4073-b5cc-1c310ea3ba13")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "3c816120-8b81-43d8-94c6-fbab5dc0fa88")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -21616,6 +22969,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C45.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21766,6 +23130,17 @@
 			(layer "F.Fab")
 			(uuid "05d3345b-8107-44cf-9d13-c1cb620909f1")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "52585c99-e5ec-466f-ba32-5bfbca7af55f")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 225)
 			(layer "F.Fab")
@@ -21798,6 +23173,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C48.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -21946,6 +23332,17 @@
 			(layer "F.Fab")
 			(uuid "0d08b45b-7739-40cb-87f2-de30e27af7b0")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "1d946f22-a103-4f59-a060-f07036c6d787")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -21977,6 +23374,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R5.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -25140,6 +26548,17 @@
 			(layer "F.Fab")
 			(uuid "e0a28df6-0986-4234-b08e-9ae93a038e28")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "7406dae6-ff1b-42e7-ab9d-52858f97f188")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 180)
 			(layer "F.Fab")
@@ -25189,6 +26608,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D31.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -25335,6 +26765,17 @@
 			(layer "F.CrtYd")
 			(uuid "1e4ccc08-4064-4770-aa79-a10185792431")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "f3304921-4e41-4847-8a34-47951cf9c821")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(pad "1" smd rect
 			(at -1.905 3.094 270)
 			(size 0.715 1.87)
@@ -25417,6 +26858,17 @@
 			)
 			(rotate
 				(xyz 0 0 -90)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U10.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -25557,6 +27009,17 @@
 			(layer "F.Fab")
 			(uuid "3eb6f1d2-3993-463a-a1b2-5bde15df53fe")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "23a5ba51-5473-4623-a53b-bc5ac9f01795")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -25588,6 +27051,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R25.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -25735,6 +27209,17 @@
 			(layer "F.Fab")
 			(uuid "edcf2018-1916-4bca-a0e7-83198070fac8")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "b3b3343c-b8ea-4304-a47f-d6d75e65d695")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -25766,6 +27251,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R47.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -26214,6 +27710,17 @@
 			(layer "F.Fab")
 			(uuid "54fc1349-e224-4229-9b15-1bf82a0d90b2")
 		)
+		(fp_text user "${VALUE}"
+			(at -0.025 3.8 0)
+			(layer "Cmts.User")
+			(uuid "648a9e7b-9fd2-471a-93fa-0a150b8939be")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 3.81 0)
 			(layer "F.Fab")
@@ -26272,6 +27779,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x04_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J14.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -26422,6 +27940,17 @@
 			(layer "F.Fab")
 			(uuid "95a08972-a37b-437b-a1fa-c132757c6c02")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "4bbc19e5-adfe-44ab-ac57-752517f1fbf7")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 45)
 			(layer "F.Fab")
@@ -26454,6 +27983,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C39.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -26714,6 +28254,17 @@
 			(layer "F.Fab")
 			(uuid "02b0792f-9349-4589-872e-d3df523f272f")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "130ec10c-0e6f-4310-8765-6ac8a39a0ba9")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -26757,6 +28308,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/Q2.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -26905,6 +28467,17 @@
 			(layer "F.Fab")
 			(uuid "2b1e5fcb-8edc-4bc3-8df0-94bb22601f04")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "6da1a09b-0725-4572-ad1a-feef8ef010f9")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
@@ -26936,6 +28509,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R42.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -27298,6 +28882,17 @@
 			(layer "F.Fab")
 			(uuid "c553744b-d684-4d76-a632-039b9ef3d605")
 		)
+		(fp_text user "${VALUE}"
+			(at 1.7 0 0)
+			(layer "Cmts.User")
+			(uuid "4f9b12c0-5240-47fe-a6a1-df182d37c530")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 1.7 -2.9 0)
 			(layer "F.Fab")
@@ -27331,6 +28926,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/OptoDevice.3dshapes/R_LDR_5.1x4.3mm_P3.4mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R46.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -27832,6 +29438,17 @@
 			(layer "F.Fab")
 			(uuid "018ba095-2cf9-4e68-992a-01ecdc194b04")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "2f8f7d0c-e238-46b9-bf83-578cb1dcd233")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -28137,6 +29754,17 @@
 				(xyz 0 0 0)
 			)
 		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U8.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 		(layer "F.Cu")
@@ -28277,6 +29905,17 @@
 			(layer "F.Fab")
 			(uuid "fe14d341-284c-4d9d-91c9-b6d484a0d6ce")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "9d264b46-683f-4299-a4a3-c98e1d819e18")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 225)
 			(layer "F.Fab")
@@ -28308,6 +29947,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C32.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -28534,6 +30184,17 @@
 			(layer "F.Fab")
 			(uuid "78dfc22a-bf2c-46d2-a301-d2a73edce8cf")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "2462c526-3529-4b21-9ccb-339041122ca7")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 180)
 			(layer "F.Fab")
@@ -28583,6 +30244,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D18.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -31513,6 +33185,17 @@
 			(layer "F.Fab")
 			(uuid "66bdaa08-140f-410c-ba95-a1430ab95fbf")
 		)
+		(fp_text user "${VALUE}"
+			(at 3.75 0 90)
+			(layer "Cmts.User")
+			(uuid "44d35cff-220e-4ceb-a482-66394a185e15")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 3.75 0 0)
 			(layer "F.Fab")
@@ -31552,6 +33235,17 @@
 			)
 			(scale
 				(xyz 1 1 2.1875)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C16.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
 			)
 			(rotate
 				(xyz 0 0 0)
@@ -31695,6 +33389,17 @@
 			(layer "F.Fab")
 			(uuid "41953e0a-d088-4f4b-80f0-36da2b8be871")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "d9476c02-b98d-4005-b1a8-f9072f7359f8")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -31726,6 +33431,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C42.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -31975,6 +33691,17 @@
 			(layer "F.Fab")
 			(uuid "9bd3b932-160f-4f50-92ee-935b41bfe04f")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "7dbf1688-5f76-4a5a-8633-96328a38fe9c")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -2 90)
 			(layer "F.Fab")
@@ -32008,6 +33735,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D1.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -32236,6 +33974,17 @@
 			(layer "F.Fab")
 			(uuid "cc400afe-c0ac-4f28-a0ad-e2dd8bfd7951")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 1.275 90)
+			(layer "Cmts.User")
+			(uuid "21a5d9bc-959b-43f8-97f4-5320b2b026a1")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 1.27 90)
 			(layer "F.Fab")
@@ -32271,6 +34020,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -32548,6 +34308,17 @@
 				)
 			)
 		)
+		(fp_text user "${VALUE}"
+			(at 0 5.8 90)
+			(layer "Cmts.User")
+			(uuid "81a3ed15-2b2f-445e-b2ff-6c7ef7a952f4")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "lever (free)"
 			(at -1 10.6 208)
 			(layer "F.Fab")
@@ -32606,6 +34377,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/MICROSWITCH.3dshapes/SW_ROCPU_DS037-01C_THT_Horizontal.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/SW6.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -32883,6 +34665,17 @@
 				)
 			)
 		)
+		(fp_text user "${VALUE}"
+			(at 0 5.8 90)
+			(layer "Cmts.User")
+			(uuid "e66885d8-2d17-4afc-8276-bb76a1ad38c2")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 5.2 0)
 			(layer "F.Fab")
@@ -32940,6 +34733,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/MICROSWITCH.3dshapes/SW_ROCPU_DS037-01C_THT_Horizontal.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/SW8.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -33088,6 +34892,17 @@
 			(layer "F.Fab")
 			(uuid "2191ef13-8e18-4f37-a054-46360f8f4e11")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "ca331e62-fd30-4ca4-ab0f-c9124ffa2d95")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -33119,6 +34934,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R27.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -33267,6 +35093,17 @@
 			(layer "F.Fab")
 			(uuid "7e6041ba-66a0-442b-a7e9-6336e467dbfd")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "39ff4f56-a89d-488f-beea-dc56676276a6")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -33298,6 +35135,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R33.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -33524,6 +35372,17 @@
 			(layer "F.Fab")
 			(uuid "765882e9-e6c5-40b8-931d-39b4fbe93122")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "8f9fafff-e814-48b7-a71f-c685d6b27409")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 180)
 			(layer "F.Fab")
@@ -33573,6 +35432,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D20.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -33721,6 +35591,17 @@
 			(layer "F.Fab")
 			(uuid "5614a8b6-5c85-4f6b-8da0-29954bb19fc3")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "948a69dc-1eb6-4a6a-8e0e-d3bf2f16f0f7")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -33752,6 +35633,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R28.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -33902,6 +35794,17 @@
 			(layer "F.Fab")
 			(uuid "7538f8c7-e265-446e-88ef-ee34ab0e8ad7")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "3becc198-d612-4577-980d-b2010a6bdd19")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 135)
 			(layer "F.Fab")
@@ -33934,6 +35837,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C33.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -34107,6 +36021,17 @@
 			(layer "F.Fab")
 			(uuid "aedeb81a-da44-4f94-a421-22731350c1dd")
 		)
+		(fp_text user "${VALUE}"
+			(at 2.5 0 0)
+			(layer "Cmts.User")
+			(uuid "4a13d559-9109-4bb0-8017-ad560ebd2114")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 2.5 -2.43 0)
 			(layer "F.Fab")
@@ -34142,6 +36067,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Buzzer_Beeper.3dshapes/Buzzer_TDK_PS1240P02BT_D12.2mm_H6.5mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/BZ1.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -34391,6 +36327,17 @@
 			(layer "F.Fab")
 			(uuid "105f2a90-1fa1-4ac0-9788-e64480ad6f43")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "7447408a-ed01-49cf-bcc8-abd068f842df")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -2 0)
 			(layer "F.Fab")
@@ -34424,6 +36371,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D4.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -34572,6 +36530,17 @@
 			(layer "F.Fab")
 			(uuid "52d1b0dc-c136-4c31-92f5-aadb1b3d78c5")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "73ad8ba1-b34a-4a75-8574-13bf22b6929e")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -34603,6 +36572,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R39.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -34751,6 +36731,17 @@
 			(layer "F.Fab")
 			(uuid "6c4d3198-a4b2-4259-8ce3-ea0dcb28558b")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "d110958d-6590-4aa4-9771-b5c47fd1198e")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
@@ -34782,6 +36773,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R45.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -35039,6 +37041,17 @@
 			(layer "F.Fab")
 			(uuid "b0ce1836-217e-448e-8bd8-4d23f0a2dce2")
 		)
+		(fp_text user "${VALUE}"
+			(at -0.025 3.8 0)
+			(layer "Cmts.User")
+			(uuid "34b65049-34b9-4e87-9e27-09a9da99a448")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 3.81 0)
 			(layer "F.Fab")
@@ -35096,6 +37109,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinSocket_2.54mm.3dshapes/PinSocket_1x04_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J13.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -35244,6 +37268,17 @@
 			(layer "F.Fab")
 			(uuid "df113b49-2090-4615-b160-362249bce08a")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "16672601-3c88-414d-8650-56a67d7c0ca4")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -35276,6 +37311,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C44.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -35502,6 +37548,17 @@
 			(layer "F.Fab")
 			(uuid "8c096c94-a75f-46a4-aab6-f8a5225ffe0e")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "fcf6bb1e-41b0-40a0-9fd6-3b936d1876c9")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 180)
 			(layer "F.Fab")
@@ -35551,6 +37608,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D25.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -35699,6 +37767,17 @@
 			(layer "F.Fab")
 			(uuid "76c02e86-fc06-41fd-ad24-c6773601ee98")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "92818657-9c88-4a3c-8b7a-06d6652283e0")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -35730,6 +37809,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R20.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -35878,6 +37968,17 @@
 			(layer "F.Fab")
 			(uuid "25fe370b-444b-4708-be4c-3ccb8381293d")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "f47b12f2-5d81-4ffa-b9d7-f8120aa1c078")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -35909,6 +38010,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R30.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -36148,6 +38260,17 @@
 			(layer "F.Fab")
 			(uuid "b1ce6203-7d2b-4a5a-88f2-406c911e5c71")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "31049000-8301-473f-9d7e-dc3138125bab")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -36211,6 +38334,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-5.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U6.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -36489,6 +38623,17 @@
 			(layer "F.Fab")
 			(uuid "4ba47890-0517-4edf-86e2-13558b026d3e")
 		)
+		(fp_text user "${VALUE}"
+			(at 6.25 2.5 0)
+			(layer "Cmts.User")
+			(uuid "7bcfe891-e480-47ed-b19e-478261c3f8ea")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 6.35 2.54 0)
 			(layer "F.Fab")
@@ -36546,6 +38691,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Button_Switch_THT.3dshapes/SW_PUSH-12mm_Wuerth-430476085716.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/SW2.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -39473,6 +41629,17 @@
 			(layer "F.Fab")
 			(uuid "c0b0c7b7-863f-42db-99de-a560584afd86")
 		)
+		(fp_text user "${VALUE}"
+			(at 3.75 0 90)
+			(layer "Cmts.User")
+			(uuid "56bcd64b-da28-445a-a9e6-abc41f73a2d6")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 3.75 0 0)
 			(layer "F.Fab")
@@ -39512,6 +41679,17 @@
 			)
 			(scale
 				(xyz 1 1 1.25)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C13.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
 			)
 			(rotate
 				(xyz 0 0 0)
@@ -39655,6 +41833,17 @@
 			(layer "F.Fab")
 			(uuid "9372c824-1baf-4b24-b04e-cdceb47a1e8c")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "d959680f-31ab-47f6-8f0f-603c6f99b9f4")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -39686,6 +41875,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C8.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -39836,6 +42036,17 @@
 			(layer "F.Fab")
 			(uuid "463a1f02-624d-43e5-85b6-df752589b093")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "e4973ebf-0d58-40f0-ba90-5104c91aad45")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 135)
 			(layer "F.Fab")
@@ -39868,6 +42079,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C40.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -40016,6 +42238,17 @@
 			(layer "F.Fab")
 			(uuid "67b11fdb-7c98-4f61-99ed-d6fa6b9b8ec5")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "02941847-c47a-41ec-ad70-e569f74cca3b")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -40048,6 +42281,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C17.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -40308,6 +42552,17 @@
 			(layer "F.Fab")
 			(uuid "e2014dda-a065-4b9b-875b-e1b47b423b96")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "a278a356-be12-4713-a169-8cc9c70320be")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
@@ -40351,6 +42606,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/Q5.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -40501,6 +42767,17 @@
 			(layer "F.Fab")
 			(uuid "7821403f-f3ce-436b-96f3-c9915398dffe")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "db877095-7ba7-41a8-939d-9d42df8c419e")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 135)
 			(layer "F.Fab")
@@ -40532,6 +42809,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C51.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -40760,6 +43048,17 @@
 			(layer "F.Fab")
 			(uuid "919120ff-a81b-491d-9281-d66d3dd9e15a")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 2.54 90)
+			(layer "Cmts.User")
+			(uuid "f01b2e74-06d5-470d-a1d4-f2f4d5005c48")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 2.54 90)
 			(layer "F.Fab")
@@ -40806,6 +43105,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x03_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J21.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -41032,6 +43342,17 @@
 			(layer "F.Fab")
 			(uuid "c6c1c7b1-a58f-4f8d-8a53-15a19a139b03")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "e8d2d982-1cc4-45f9-b170-5bdf31728327")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 270)
 			(layer "F.Fab")
@@ -41081,6 +43402,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D26.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -41500,6 +43832,17 @@
 			(layer "F.Fab")
 			(uuid "72d9ad22-d06b-4ca0-b592-4010b2a569c2")
 		)
+		(fp_text user "${VALUE}"
+			(at 1 2.45 90)
+			(layer "Cmts.User")
+			(uuid "dc6e3d86-6f51-4cd3-9dba-fc6eae148c86")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 1 2.5 0)
 			(layer "F.Fab")
@@ -41536,6 +43879,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_JST.3dshapes/JST_PH_S2B-PH-K_1x02_P2.00mm_Horizontal.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J1.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -41764,6 +44118,17 @@
 			(layer "F.Fab")
 			(uuid "05ab0dea-17f1-4e1a-8339-fac87c80d21a")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 2.54 90)
+			(layer "Cmts.User")
+			(uuid "9fe39c28-009f-4314-889c-dd10c3a7922d")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 2.54 90)
 			(layer "F.Fab")
@@ -41810,6 +44175,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x03_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J22.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -41958,6 +44334,17 @@
 			(layer "F.Fab")
 			(uuid "17ed94c4-5d5f-487d-be53-45eadb3c2819")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "4eee7aed-e01d-44af-89d3-a901d97727ed")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -41989,6 +44376,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C28.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -42137,6 +44535,17 @@
 			(layer "F.Fab")
 			(uuid "f702397a-db03-4796-998d-d1418561a3e6")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "9c1b4e19-a5b3-40a2-9de5-7452b4721b96")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -42168,6 +44577,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R22.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -42316,6 +44736,17 @@
 			(layer "F.Fab")
 			(uuid "e314b7c8-8c07-4a78-a0b1-a74cb8f27ce6")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "1500d31e-7504-4718-9353-08b0a5ca35f9")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -42347,6 +44778,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R14.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -42497,6 +44939,17 @@
 			(layer "F.Fab")
 			(uuid "87d806a3-680c-414e-b11e-8c0a79afafda")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "cbd6321f-995e-4a09-a7a2-547460f7ca86")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 135)
 			(layer "F.Fab")
@@ -42528,6 +44981,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C52.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -42676,6 +45140,17 @@
 			(layer "F.Fab")
 			(uuid "adce0ba3-b36d-4091-b59e-14c4af9cb9ba")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "af6f5fb4-9b92-4ebc-b313-1c7d0eac886a")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -42707,6 +45182,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R37.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -42855,6 +45341,17 @@
 			(layer "F.Fab")
 			(uuid "810dc0f4-dc36-4c91-abe6-2ba44cd94f1c")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "fb0f394d-3cad-42d0-81eb-f6ab2690ec25")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -42886,6 +45383,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C5.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -43034,6 +45542,17 @@
 			(layer "F.Fab")
 			(uuid "3cd85df9-33b6-43c8-b137-415f85c1aa89")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "f6ab1e9b-a5ce-4a0b-a4f1-cd82679e016a")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
@@ -43065,6 +45584,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C23.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -43212,6 +45742,17 @@
 			(layer "F.Fab")
 			(uuid "f1277683-b138-4e84-8054-b58da0b3516b")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "f7d2f305-60a4-4fcc-a112-b2e9d3cd0a95")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -43243,6 +45784,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C55.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -43391,6 +45943,17 @@
 			(layer "F.Fab")
 			(uuid "3a5b6edb-0431-42a4-9101-3c4511012145")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "377a41b2-2ac4-487a-8526-af0247651de8")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -43422,6 +45985,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C2.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -43572,6 +46146,17 @@
 			(layer "F.Fab")
 			(uuid "d6f7f9eb-f630-4cd1-bf32-f5ad67b65252")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "99137a43-2741-4b26-8a18-69e978799fc5")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 45)
 			(layer "F.Fab")
@@ -43603,6 +46188,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C53.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -43830,6 +46426,17 @@
 			(layer "F.Fab")
 			(uuid "fde9f12d-0fa9-46c4-be1d-bce69b7deb34")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 1.275 90)
+			(layer "Cmts.User")
+			(uuid "b26c2db8-302d-4fa9-8e28-c9749a4c1a09")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 1.27 90)
 			(layer "F.Fab")
@@ -43865,6 +46472,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J15.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -44013,6 +46631,17 @@
 			(layer "F.Fab")
 			(uuid "4736f038-f6cf-40c4-bf10-999636402eea")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "d3cb5c28-b0cb-40ea-86e8-33584286d310")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -44044,6 +46673,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R32.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -44192,6 +46832,17 @@
 			(layer "F.Fab")
 			(uuid "52ed5c61-b0e3-4fc3-a107-4a435e291777")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "95435438-0cd9-42f8-afe2-c49b66a18096")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -44224,6 +46875,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C43.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -44372,6 +47034,17 @@
 			(layer "F.Fab")
 			(uuid "81d4aa60-d1b5-49ee-ba54-f007dd86f72b")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "8e8852c0-7160-4dce-8682-267cace1e0b7")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
@@ -44403,6 +47076,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R18.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -44551,6 +47235,17 @@
 			(layer "F.Fab")
 			(uuid "520d339c-9572-45ab-b189-4bfcfd06a6df")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "14c33acd-3bc4-4623-9584-9aad2e02bbe6")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
@@ -44583,6 +47278,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R12.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -44731,6 +47437,17 @@
 			(layer "F.Fab")
 			(uuid "76b1709e-cf4d-4864-973e-f4daf64ee361")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "7b5b0001-1eaa-424b-96f8-7b13f3f0574a")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -44763,6 +47480,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C24.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -44960,6 +47688,17 @@
 			(layer "F.Fab")
 			(uuid "32603aee-e42d-4a0d-b109-acf19386a345")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "189d17a2-edbc-4b06-a8d0-35acb3942505")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -44993,6 +47732,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/LED_SMD.3dshapes/LED_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D5.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -45141,6 +47891,17 @@
 			(layer "F.Fab")
 			(uuid "f6f9037d-5f3c-456e-a4bf-391e27e44849")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "074de4a8-b364-44a6-a1f8-f30348156880")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
@@ -45172,6 +47933,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R44.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -45320,6 +48092,17 @@
 			(layer "F.Fab")
 			(uuid "d2c0ad46-e0b3-4f2a-a39d-e3617017723d")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "96b33518-c91f-4998-9afd-2d94a2fcd2ec")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -45351,6 +48134,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -45681,6 +48475,17 @@
 			(layer "F.Fab")
 			(uuid "b0d847a7-a488-451d-bd51-a98188428216")
 		)
+		(fp_text user "${VALUE}"
+			(at -0.025 8.875 0)
+			(layer "Cmts.User")
+			(uuid "95754169-2e27-4dec-8fca-62828413510b")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 8.89 0)
 			(layer "F.Fab")
@@ -45794,6 +48599,17 @@
 			)
 		)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/GY-521.3dshapes/GY-521_on_socket.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J12.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -45942,6 +48758,17 @@
 			(layer "F.Fab")
 			(uuid "d2cbf8cb-abfa-49f7-ab2e-a9fad03e0e23")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "44e7bef0-70c9-4a86-8946-42bf78e0805d")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -45973,6 +48800,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R34.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -46121,6 +48959,17 @@
 			(layer "F.Fab")
 			(uuid "f1560ec1-e08c-4ee9-9459-6410292c58db")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "e4c5848f-02e4-4f1e-8259-36116163e532")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -46152,6 +49001,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R36.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -46300,6 +49160,17 @@
 			(layer "F.Fab")
 			(uuid "aa54fe7f-17bc-420e-8ffb-3bd63d1a1c1f")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "a228fecd-d618-48c2-8e07-94fb13201396")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
@@ -46331,6 +49202,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -46479,6 +49361,17 @@
 			(layer "F.Fab")
 			(uuid "30dafd77-7214-452c-8a06-103a375a3694")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "30a46c6d-3c63-4243-8160-d8cbac196ae3")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -46511,6 +49404,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C4.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -46771,6 +49675,17 @@
 			(layer "F.Fab")
 			(uuid "b0a7e056-7d51-4baa-9823-b9106a1ab3f8")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "4d0c919d-23c8-4c26-9c81-508080caf4f7")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 180)
 			(layer "F.Fab")
@@ -46814,6 +49729,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/Q6.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -46962,6 +49888,17 @@
 			(layer "F.Fab")
 			(uuid "cad03fab-2e30-4ad9-bb77-6cdaf78b1304")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "5e601c3f-2c02-473a-951c-27c99b72275e")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -46993,6 +49930,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C11.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -47141,6 +50089,17 @@
 			(layer "F.Fab")
 			(uuid "f71394f7-a9a6-4e22-8724-c64e1f00d7a8")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "079a8ff5-1659-44ff-8f7d-3706649e9134")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -47172,6 +50131,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C1.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -47398,6 +50368,17 @@
 			(layer "F.Fab")
 			(uuid "d71bb147-e9d5-405d-acbc-b755dc35e6a7")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "5d668f89-cced-441e-a1ae-49c573695ec9")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 270)
 			(layer "F.Fab")
@@ -47447,6 +50428,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D14.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -47786,6 +50778,17 @@
 			(layer "F.Fab")
 			(uuid "f508b09e-5bd3-4dc7-90ce-a205beebce52")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "aac69c82-84f0-401d-8087-38fe8d6529af")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -47817,6 +50820,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R40.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -47963,6 +50977,17 @@
 			(layer "F.CrtYd")
 			(uuid "3cc413e2-069d-4eea-9697-e8e3c5f5d78e")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "096f5626-a2cd-4a2c-8b09-3ebd0c62377f")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(pad "1" smd rect
 			(at -1.905 3.094 270)
 			(size 0.715 1.87)
@@ -48046,6 +51071,17 @@
 			)
 			(rotate
 				(xyz 0 0 -90)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U14.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -48366,6 +51402,17 @@
 			(layer "F.Fab")
 			(uuid "ce6af7f0-e169-4039-bef5-806e7aac8b0a")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "ba6fbd32-3639-4c76-80b9-b8e3ef0ded9f")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -2.2 90)
 			(layer "F.Fab")
@@ -48415,6 +51462,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/Button_Switch_SMD.3dshapes/SW_SPST_Omron_B3FS-100xP.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/SW1.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -48563,6 +51621,17 @@
 			(layer "F.Fab")
 			(uuid "7f58fcbd-3a90-4bdd-9931-5883f44d9952")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "8be82144-3c53-4f53-9240-eb14ac749319")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -48594,6 +51663,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R13.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -48930,6 +52010,17 @@
 			(layer "F.Fab")
 			(uuid "ff1c881f-aee2-4e8a-a488-bc4f37e2560a")
 		)
+		(fp_text user "${VALUE}"
+			(at 1.27 0 90)
+			(layer "Cmts.User")
+			(uuid "39fc721b-1f99-48ac-a534-cc787f28ca8f")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 1.27 2 0)
 			(layer "F.Fab")
@@ -48980,6 +52071,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/TerminalBlock_Phoenix.3dshapes/TerminalBlock_Phoenix_MPT-0,5-2-2.54_1x02_P2.54mm_Horizontal.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J3.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -49128,6 +52230,17 @@
 			(layer "F.Fab")
 			(uuid "1afbfafb-f2da-41be-aa93-430906999611")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "82b05a98-24a5-47f2-85f7-9f82fd047cdd")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -49160,6 +52273,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R2.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -49308,6 +52432,17 @@
 			(layer "F.Fab")
 			(uuid "dc6ba800-751b-4719-a3d1-20ce2dc831da")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "306d368d-98be-4f6a-873d-c98d845c4755")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -49339,6 +52474,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C19.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -49487,6 +52633,17 @@
 			(layer "F.Fab")
 			(uuid "7d182e5e-1508-4b92-a378-277cd9e6a7f8")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "10c7f67e-ab20-4188-9abe-3e027e960953")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -49518,6 +52675,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R35.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -49666,6 +52834,17 @@
 			(layer "F.Fab")
 			(uuid "88cad056-1d48-4b90-bc92-9c4034fdc0e9")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "bb544ff2-e918-4748-9326-255f50d3dc23")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -49697,6 +52876,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R9.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -49970,6 +53160,17 @@
 				(justify mirror)
 			)
 		)
+		(fp_text user "${VALUE}"
+			(at 0 2.54 90)
+			(layer "Cmts.User")
+			(uuid "df1af2f9-85d7-4874-bb09-d27b1ca140ae")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 2.54 90)
 			(layer "F.Fab")
@@ -50016,6 +53217,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x03_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J19.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -50164,6 +53376,17 @@
 			(layer "F.Fab")
 			(uuid "07ceb34d-dace-4e4c-a148-ceb13015f567")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "ab6dc16a-693a-4420-83ea-5ea4a8b9ba50")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -50195,6 +53418,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C7.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -50678,6 +53912,17 @@
 			(layer "F.CrtYd")
 			(uuid "f33db7ec-73e9-4d54-82eb-59e308b701c2")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "a1e01fe2-189f-45ef-8c43-92c03079f0b2")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(pad "1" smd rect
 			(at -1.905 3.094 270)
 			(size 0.715 1.87)
@@ -50760,6 +54005,17 @@
 			)
 			(rotate
 				(xyz 0 0 -90)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U11.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
 			)
 		)
 	)
@@ -50978,6 +54234,17 @@
 			(layer "F.Fab")
 			(uuid "c2d54c7f-a241-400b-a053-feb534ee59dd")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "5305e3fd-0e9f-4889-a23c-a9503a83e765")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 180)
 			(layer "F.Fab")
@@ -51027,6 +54294,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D13.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -51175,6 +54453,17 @@
 			(layer "F.Fab")
 			(uuid "f4de7b01-d7cd-4aa9-948b-50306dddfb9e")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "d5431a20-2195-4a04-99a6-1c48f152ffc2")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -51206,6 +54495,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R8.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -51354,6 +54654,17 @@
 			(layer "F.Fab")
 			(uuid "69285a5c-ce4a-427d-92ed-0b65b3e8e0d5")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "6d78d12b-5608-4762-b596-a80d8ee4b216")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -51385,6 +54696,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R4.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -51533,6 +54855,17 @@
 			(layer "F.Fab")
 			(uuid "1930b297-c7b3-4fde-935b-7381839a239d")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "a6219a32-5bbf-4b71-bc6b-155db8ebc10e")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -51564,6 +54897,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R31.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -51834,6 +55178,17 @@
 			(layer "F.Fab")
 			(uuid "33338a80-59d6-46bb-aade-2bab1273f7e2")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "dbb368ff-166a-457b-bffe-30d31c583dea")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -52101,6 +55456,17 @@
 				(xyz 0 0 0)
 			)
 		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U9.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 		(layer "F.Cu")
@@ -52239,6 +55605,17 @@
 			(layer "F.Fab")
 			(uuid "3d2dd798-2f88-45f9-98ce-def121a520d4")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "b6fe7505-9332-426f-a996-668c445c03fa")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -52271,6 +55648,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R26.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -52419,6 +55807,17 @@
 			(layer "F.Fab")
 			(uuid "b22ca5e9-c2a3-4818-91ba-a839a6be5430")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "dca732bf-af32-473f-9883-4aa72e5ef0bc")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -52450,6 +55849,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C6.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -52598,6 +56008,17 @@
 			(layer "F.Fab")
 			(uuid "0a9ba054-db6b-4b60-93ca-224befdebcaa")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "03ee5352-9eec-4ac7-b065-d490b2e04c0c")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -52629,6 +56050,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C30.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -52777,6 +56209,17 @@
 			(layer "F.Fab")
 			(uuid "03a7b8ac-dff3-4100-8fe2-4c5de1180800")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "7155fce9-251d-47f4-b7d7-0070ca337510")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -52808,6 +56251,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C9.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -53048,6 +56502,17 @@
 			(layer "F.Fab")
 			(uuid "ca670ba4-f2ac-4514-85b8-8ca3efa82ae0")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "a45df368-0f44-45a4-9830-5f6977461c9c")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -53122,6 +56587,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23-6.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U2.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -53348,6 +56824,17 @@
 			(layer "F.Fab")
 			(uuid "30f147ca-dc48-4f1b-837a-ad116cfdfe9e")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "b7b450e8-bcd7-40fb-9e58-75a3aed2149d")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 180)
 			(layer "F.Fab")
@@ -53397,6 +56884,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D10.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -53705,6 +57203,17 @@
 			(layer "F.Fab")
 			(uuid "a54ba559-1b0b-493f-8815-77ca828ea018")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "9c5321c7-3c6d-4911-93aa-af9998cd7bf7")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -53736,6 +57245,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/Capacitor_SMD.3dshapes/CP_Elec_6.3x7.7.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C12.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -53884,6 +57404,17 @@
 			(layer "F.Fab")
 			(uuid "b406fe97-1e38-4574-b19f-5d5cc5d5643c")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "5245d07b-ff25-4bfd-a11f-259771b4efce")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -53915,6 +57446,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C10.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -54063,6 +57605,17 @@
 			(layer "F.Fab")
 			(uuid "8de35fb6-1a3a-4b3c-b1bf-5e0f22e5a039")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "5845c544-e1b1-4760-91a2-fa9ce64ca51a")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -54094,6 +57647,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R23.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -54244,6 +57808,17 @@
 			(layer "F.Fab")
 			(uuid "f6e67df3-7bd8-44d0-add2-5b2eb4d396b4")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "c33a8af8-a979-43f3-b950-f697f76a7b8c")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 135)
 			(layer "F.Fab")
@@ -54275,6 +57850,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C20.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -54524,6 +58110,17 @@
 			(layer "F.Fab")
 			(uuid "959219b5-3de0-40c1-959a-f80f5117f770")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "94ce6bbe-1258-467a-860b-8a0538f497be")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -2 180)
 			(layer "F.Fab")
@@ -54557,6 +58154,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Diode_SMD.3dshapes/D_SOD-123.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D3.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -54885,6 +58493,17 @@
 			(layer "F.Fab")
 			(uuid "e0f13561-71b3-4dcb-b6c4-362db6f37d72")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "955ee3d0-1b71-4278-b4c2-1a7c56be9ee3")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 -2.2 90)
 			(layer "F.Fab")
@@ -54934,6 +58553,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/Button_Switch_SMD.3dshapes/SW_SPST_Omron_B3FS-100xP.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/SW5.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -55200,6 +58830,17 @@
 			(layer "F.Fab")
 			(uuid "66cddf3b-f247-4b3f-bd1f-79e64e8b52de")
 		)
+		(fp_text user "${VALUE}"
+			(at -0.025 6.325 0)
+			(layer "Cmts.User")
+			(uuid "26a3e76a-cdd6-4768-8816-3218aa50cbcd")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 6.35 0)
 			(layer "F.Fab")
@@ -55303,6 +58944,17 @@
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/VL53L0X.3dshapes/VL53L0X_on_socket_1x06_Horizontal.wrl"
 			(offset
 				(xyz 2.8 0 29.6)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J23.wrl"
+			(offset
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
@@ -55451,6 +59103,17 @@
 			(layer "F.Fab")
 			(uuid "895d0bee-51c4-441f-a216-c0ff2a06737f")
 		)
+		(fp_text user "${VALUE}"
+			(at 0.000001 -0.000001 90)
+			(layer "Cmts.User")
+			(uuid "96e2e94b-8609-48d1-a32d-a8047e6a4f78")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 45)
 			(layer "F.Fab")
@@ -55482,6 +59145,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C21.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -55630,6 +59304,17 @@
 			(layer "F.Fab")
 			(uuid "43bcf429-a0bc-421c-98a3-e1e7650708ec")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "e990d7fa-3697-4d70-bff7-cc4a154ae9cc")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 90)
 			(layer "F.Fab")
@@ -55661,6 +59346,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C46.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -55930,6 +59626,17 @@
 			(layer "F.Fab")
 			(uuid "44ad9490-d238-45b1-b5b0-1ced6f4ecfe7")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "6deddf3f-fc43-4d5c-bf28-5366a8fd20b4")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -56115,6 +59822,17 @@
 				(xyz 0 0 0)
 			)
 		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/U12.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 		(layer "F.Cu")
@@ -56253,6 +59971,17 @@
 			(layer "F.Fab")
 			(uuid "42af4e20-5384-4190-9c3a-9f69ca6a3c24")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "92ea9c0f-afab-46e7-9208-75cf0c263cbc")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -56284,6 +60013,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R11.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -56510,6 +60250,17 @@
 			(layer "F.Fab")
 			(uuid "7f8a7cb6-1d97-4194-8c35-693836e58f76")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "32b16180-21e7-485f-98a2-b23f9425b809")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 270)
 			(layer "F.Fab")
@@ -56559,6 +60310,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D24.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -57255,6 +61017,17 @@
 			(layer "F.Fab")
 			(uuid "79ce5074-ca91-44ae-8b62-cf9f33c581ed")
 		)
+		(fp_text user "${VALUE}"
+			(at -4.4 3.85 90)
+			(layer "Cmts.User")
+			(uuid "b0400217-f0c4-4b47-8909-6f1ffa5ae5b9")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at -5.775 3.81 0)
 			(layer "F.Fab")
@@ -57324,6 +61097,17 @@
 			)
 		)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/OLED.3dshapes/OLED_0.96in_on_socket_1x04_Horizontal.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J11.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -57597,6 +61381,17 @@
 				(justify mirror)
 			)
 		)
+		(fp_text user "${VALUE}"
+			(at 0 2.54 90)
+			(layer "Cmts.User")
+			(uuid "4624afa5-3c6c-4909-96bf-60ba8053563b")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 2.54 90)
 			(layer "F.Fab")
@@ -57643,6 +61438,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x03_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J20.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -57903,6 +61709,17 @@
 			(layer "F.Fab")
 			(uuid "79e8c1d2-8803-4600-96ce-cfad9b87a0b7")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "3decd367-f369-486d-8622-9446babb2b57")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -57946,6 +61763,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/Q1.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -58431,6 +62259,17 @@
 			(layer "F.Fab")
 			(uuid "0a6a2743-18e8-44c8-9874-3723a3f72768")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "0bbbea63-2519-4d20-af2d-e24fcd8e78fd")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -58462,6 +62301,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R10.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -58722,6 +62572,17 @@
 			(layer "F.Fab")
 			(uuid "2d936d37-d603-4ad3-864f-f425e08d6e79")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "ec973cde-7639-49da-a16e-4f15885a9505")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -58765,6 +62626,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Package_TO_SOT_SMD.3dshapes/SOT-23.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/Q4.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -59003,6 +62875,17 @@
 			(layer "F.Fab")
 			(uuid "6711bfc1-507c-4674-ac7e-f8138a994e80")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 -0.56 0)
+			(layer "Cmts.User")
+			(uuid "9ff461a2-7f1a-4a67-8c0c-c58ef58b2a57")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -59240,6 +63123,17 @@
 				(xyz -90 0 0)
 			)
 		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J4.wrl"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
 	)
 	(footprint "4wd_camera_robot:USB_C_Receptacle_HRO_TYPE-C-31-M-17_HandSolder"
 		(layer "F.Cu")
@@ -59468,6 +63362,17 @@
 			(layer "F.Fab")
 			(uuid "46ce2a8b-c004-4182-a2a1-3ea3def3a337")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 -0.59 0)
+			(layer "Cmts.User")
+			(uuid "e41ae81b-39cc-413b-9b45-a5d051718966")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -59595,6 +63500,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/Connector_USB.3dshapes/USB_C_Receptacle_GCT_USB4125-xx-x_6P_TopMnt_Horizontal.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J2.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -59743,6 +63659,17 @@
 			(layer "F.Fab")
 			(uuid "5d00ede5-f287-4eb2-8455-7ef0e07c2c10")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "9657511c-52d9-4b03-a1aa-37b93824f236")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -59774,6 +63701,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Resistor_SMD.3dshapes/R_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/R24.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -59922,6 +63860,17 @@
 			(layer "F.Fab")
 			(uuid "dd75c0ed-5f1e-49dd-ac57-ffd03ccf0a53")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "1bd946fa-8a94-423d-b4a7-1c3e72e24808")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 0)
 			(layer "F.Fab")
@@ -59954,6 +63903,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C41.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -60231,6 +64191,17 @@
 				)
 			)
 		)
+		(fp_text user "${VALUE}"
+			(at 0 5.8 90)
+			(layer "Cmts.User")
+			(uuid "e006d368-05d1-4741-ad09-d7aec02d62ec")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 5.2 0)
 			(layer "F.Fab")
@@ -60289,6 +64260,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/MICROSWITCH.3dshapes/SW_ROCPU_DS037-01C_THT_Horizontal.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/SW9.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -60515,6 +64497,17 @@
 			(layer "F.Fab")
 			(uuid "cce58133-dbf6-41bc-b50d-4c9b77e96c92")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 0)
+			(layer "Cmts.User")
+			(uuid "722829d8-81d6-45be-815c-ec45a9f7e4cc")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0.0635 -3.6195 180)
 			(layer "F.Fab")
@@ -60564,6 +64557,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KIPRJMOD}/kicad_parts/3dmodels/LED_SMD.3dshapes/LED_SK6812_PLCC4_5.0x5.0mm_P3.2mm.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/D16.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -60791,6 +64795,17 @@
 			(layer "F.Fab")
 			(uuid "d93f4d4c-2ab0-4ef0-90e2-8cefd9fb73bc")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 1.275 90)
+			(layer "Cmts.User")
+			(uuid "aa26dae3-7cde-4d86-9fcb-4b96380d6e34")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 1.27 90)
 			(layer "F.Fab")
@@ -60826,6 +64841,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Connector_PinHeader_2.54mm.3dshapes/PinHeader_1x02_P2.54mm_Vertical.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/J17.wrl"
 			(offset
 				(xyz 0 0 0)
 			)
@@ -60974,6 +65000,17 @@
 			(layer "F.Fab")
 			(uuid "9edde0c4-844a-45e7-b473-1f574aff26e1")
 		)
+		(fp_text user "${VALUE}"
+			(at 0 0 90)
+			(layer "Cmts.User")
+			(uuid "fade1f43-d9f5-4931-9eda-6570bceb8f81")
+			(effects
+				(font
+					(size 0.6 0.6)
+					(thickness 0.1)
+				)
+			)
+		)
 		(fp_text user "${REFERENCE}"
 			(at 0 0 270)
 			(layer "F.Fab")
@@ -61005,6 +65042,17 @@
 		)
 		(embedded_fonts no)
 		(model "${KICAD9_3DMODEL_DIR}/Capacitor_SMD.3dshapes/C_0805_2012Metric.step"
+			(offset
+				(xyz 0 0 0)
+			)
+			(scale
+				(xyz 1 1 1)
+			)
+			(rotate
+				(xyz 0 0 0)
+			)
+		)
+		(model "${KIPRJMOD}/kicad_parts/3dmodels/VALUES.3dshapes/C22.wrl"
 			(offset
 				(xyz 0 0 0)
 			)

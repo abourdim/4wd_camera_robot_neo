@@ -429,6 +429,12 @@ keepout(28.5, 22, 55.5, 29)                 # no ground under the module's PCB a
 from silk import place_refs
 bad = place_refs(board, [(100 + 0, 100 + 0, 100 + BW, 100 + BH), (100 + BAR[0], 100 + BAR[1], 100 + BAR[2], 100 + BAR[3])])
 print('references with no clean spot:', bad)
+# assembly aid: values centred on each top-side part, 0.6 mm, on User.Comments (not fabricated)
+from silk import place_values
+print('values on User.Comments:', place_values(board))
+# ... and the same values as small 3D labels lying on top of each part's 3D model
+from value_labels import add_value_labels
+print('value labels (3D), parts with no model:', add_value_labels(board, PRJ))
 ds = board.GetDesignSettings()
 ds.m_MinSilkTextHeight = mm(0.6)   # 0.6 mm references, as on v5.1
 board.SetCopperLayerCount(2)
