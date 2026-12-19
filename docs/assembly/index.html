@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEO board assembly</title>
+<meta name="claude:search" content="Animated, step-by-step hand-assembly guide for a 4WD camera robot circuit board. The real board is drawn from its KiCad file and each step zooms in, drops the parts onto their pads and solders them, with hints, pitfalls, polarity marks and checks shown on the board. It works like an interactive BOM or a soldering walkthrough, with ticks for each placed part.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141312,#ece8e2);
+  --mut:light-dark(#5d5852,#a49d94);--line:light-dark(#d3cec6,#35312c);--brick:#c8371e;--brick2:light-dark(#c8371e,#ff6a4d);
+  --mat:#2d3034;--ok:light-dark(#2d7a3e,#6cc77f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+header{display:flex;flex-wrap:wrap;align-items:end;gap:8px 24px;padding:16px max(16px,3vw) 12px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:700}
+.sub{color:var(--mut);margin:4px 0 0}
+.prog{margin-left:auto;min-width:220px;flex:0 1 320px}
+.prog b{font-size:22px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--brick);width:0;transition:width .4s}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:16px;padding:0 max(16px,3vw) 24px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stagecol{position:relative}
+@media(min-width:901px){.stagecol{position:sticky;top:12px;align-self:start}}
+#stage{position:relative;height:min(76vh,860px);background:var(--mat);border-radius:10px;overflow:hidden;perspective:1600px}
+@media(max-width:900px){#stage{height:62vh}}
+#flip{position:absolute;inset:0;transition:transform .28s ease-in;transform-style:preserve-3d}
+#board{width:100%;height:100%;display:block;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#cfd2d6;font-size:18px}
+#tags{position:absolute;inset:0;pointer-events:none}
+.tag{position:absolute;transform:translate(-50%,calc(-100% - 10px));background:#fff;color:#141312;border:2px solid var(--brick);
+  border-radius:6px;padding:3px 8px;font-size:13px;line-height:1.3;max-width:220px;white-space:normal;box-shadow:0 2px 8px #0006}
+.tag::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--brick);border-bottom:0}
+.tag.alt{border-color:#e9b949}.tag.alt::after{border-top-color:#e9b949}
+.tag.hov{border-color:#1f8fff}.tag.hov::after{border-top-color:#1f8fff}
+#tip{position:absolute;left:12px;right:12px;bottom:12px;background:#141312e8;color:#f2eee8;border-radius:8px;padding:10px 14px 10px;
+  display:flex;flex-wrap:wrap;gap:6px 12px;align-items:flex-start;min-height:54px}
+#tip .k{flex:none;font-weight:700;font-size:13px;padding:2px 8px;border-radius:4px;background:#3c6;color:#08140b;margin-top:2px}
+#tip .k.warn{background:var(--brick);color:#fff}#tip .k.chk{background:#e9b949;color:#1a1305}
+#tip p{margin:0;font-size:15px;flex:1 1 200px}
+#tip .dots{display:flex;flex-wrap:wrap;gap:6px;flex:1 0 100%}
+#tip .dots button{width:10px;height:10px;border-radius:50%;border:0;background:#fff4;padding:0;cursor:pointer}
+#tip .dots button.on{background:#fff}
+#side{position:absolute;top:12px;left:12px;background:#141312d0;color:#fff;border-radius:6px;padding:4px 10px;font-size:14px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.ctl button,.seg button{min-height:44px;min-width:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
+.ctl button:hover{border-color:var(--ink)}
+.ctl #play{background:var(--brick);border-color:var(--brick);color:#fff;font-weight:700;min-width:96px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-width:0}
+.seg button.on{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid #1f8fff;outline-offset:2px}
+.sp{flex:1}
+#steps{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scroll-snap-type:x proximity}
+#steps button{flex:none;scroll-snap-align:start;text-align:left;min-height:44px;width:120px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel);cursor:pointer;font-size:13px;line-height:1.2}
+#steps button.on{border-color:var(--brick);box-shadow:inset 0 0 0 1px var(--brick)}
+#steps button small{display:block;color:var(--mut)}
+#steps button i{display:block;height:3px;background:var(--line);margin-top:5px;border-radius:2px;overflow:hidden}
+#steps button i b{display:block;height:100%;background:var(--ok)}
+aside{background:var(--panel);border-radius:10px;padding:20px clamp(16px,2vw,26px) 26px}
+aside h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;margin:0}
+.meta{color:var(--mut);margin:6px 0 0}
+.why{margin:12px 0 0}
+aside h3{font-size:15px;margin:22px 0 8px}
+.grp{border-top:1px solid var(--line);padding:10px 0}
+.grp .v{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.grp .v b{font-size:18px}
+.grp .v span{color:var(--mut);font-size:14px}
+.grp .v a{font-size:14px;color:var(--brick2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{min-height:36px;padding:0 10px;border-radius:18px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip::before{content:"";width:14px;height:14px;border-radius:3px;border:2px solid var(--mut)}
+.chip.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.chip.on::before{border-color:#fff;background:#fff;box-shadow:inset 0 0 0 2px var(--ok)}
+.chip.alt{border-style:dashed}
+ul.l{margin:0;padding:0;list-style:none}
+ul.l li{position:relative;padding:6px 0 6px 22px;border-top:1px solid var(--line)}
+ul.l li::before{content:"";position:absolute;left:2px;top:14px;width:9px;height:9px;border-radius:50%;background:#3c6}
+ul.w li::before{background:var(--brick);border-radius:2px;transform:rotate(45deg)}
+ul.c li::before{background:#e9b949;border-radius:2px}
+.alln{margin-top:16px}
+.alln button{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:transparent;cursor:pointer}
+.note{color:var(--mut);font-size:13px;margin-top:20px}
+#plist{display:none}
+.pd{transition:fill .5s}
+.pd.sold{fill:#dfe3e7}
+.hole{transition:opacity .5s}.sold .hole,.hole.sold{opacity:0}
+.now{stroke:var(--brick);stroke-width:.35;animation:pulse 1.2s ease-in-out infinite}
+.hov{stroke:#1f8fff!important;stroke-width:.6!important}
+@keyframes pulse{50%{stroke-opacity:.25}}
+@media (prefers-reduced-motion:reduce){.now{animation:none}#flip{transition:none}.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>NEO board assembly</h1>
+    <p class="sub">4WD camera robot, board v1 · hand soldering, top side first · drawn from the KiCad board</p>
+  </div>
+  <div class="prog"><b id="pdone">0</b> <span id="ptot">of 0 parts placed</span><div class="bar"><i id="pbar"></i></div></div>
+</header>
+<main>
+  <div class="stagecol">
+    <div id="stage">
+      <div id="flip"><svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="Board view"></svg></div>
+      <div id="tags"></div>
+      <div id="side">Top side</div>
+      <div id="load">Loading the board…</div>
+      <div id="tip" aria-live="polite"><span class="k">Hint</span><p>Loading…</p><div class="dots"></div></div>
+    </div>
+    <div class="ctl">
+      <button id="prev" aria-label="Previous step">◀</button>
+      <button id="play">Play</button>
+      <button id="next" aria-label="Next step">▶</button>
+      <div class="seg" id="speed" aria-label="Speed"><button data-v="1" class="on">1×</button><button data-v="2">2×</button><button data-v="4">4×</button></div>
+      <span class="sp"></span>
+      <div class="seg" id="lab" aria-label="Labels"><button data-v="val" class="on">Values</button><button data-v="ref">Refs</button><button data-v="">None</button></div>
+      <div class="seg" id="cam" aria-label="Camera"><button data-v="follow" class="on">Follow</button><button data-v="all">Whole</button></div>
+    </div>
+    <div id="steps" role="tablist" aria-label="Steps"></div>
+  </div>
+  <aside id="panel"><h2>Loading…</h2></aside>
+</main>
+<table id="plist"><thead><tr><th>Step</th><th>Ref</th><th>Value</th><th>Footprint</th><th>LCSC</th><th>Placed</th></tr></thead><tbody></tbody></table>
+
+<script>
+{
+/* ---------- assembly steps: refs, hints, pitfalls, checks, marks on the board ---------- */
+const ALT = {J10:'J13',J11:'J14',J23:'J24',SW2:'SW3',C13:'C16',C14:'C15'};
+const STEPS = [
+ {t:'Before you start', s:'Prep', side:'F', refs:[],
+  why:'Set up, then work top side first, smallest and flattest parts first, so the board always lies flat on the bench.',
+  tools:['Temperature-controlled iron, 1–2 mm chisel tip','0.5 mm solder wire, flux pen or paste','Fine tweezers, desoldering wick','Magnifier or loupe, multimeter','Isopropyl alcohol and a brush'],
+  hints:['Iron at about 330–350 °C for leaded solder, 350–380 °C for lead-free.','Tick each part as you place it: the ticks stay in this browser.','Use Play to watch the whole assembly, or step through with the arrows.'],
+  warn:['Ground yourself before you handle the chips: the CH340C and the I²C chips are sensitive to static.'],
+  check:['Measure VBUS, VSYS and +3V3 to GND on the bare board and note the readings to compare later.']},
+ {t:'PCA9685 PWM driver', s:'TSSOP-28', side:'F', refs:['U8'],
+  why:'The finest pitch on the board (0.65 mm) goes first, while nothing around it is in the way.',
+  hints:['Tin one corner pad only, slide the chip in with tweezers and reflow that pad.','Check that all 28 leads sit centred on their pads, then tack the opposite corner.','Flux both rows and drag a loaded tip along each row; wick away any bridge.'],
+  warn:['Pin 1 (dot or bevel on the chip) goes to the marked corner.','Bridges between 0.65 mm leads hide underneath: look at each row from the side.'],
+  marks:[['U8','Pin 1 here','pin1']]},
+ {t:'Other fine-pitch chips', s:'TSSOP-24 / 16', side:'F', refs:['U9','U7','U12'],
+  why:'Same method as the PCA9685: tack a corner, align, tack the opposite corner, drag-solder.',
+  hints:['XL9535 I/O expander at U9, ADS7830 ADC at U7, PCA9546 I²C switch at U12.','Re-flux before each drag: dry solder bridges.'],
+  warn:['U7 and U12 use the same TSSOP-16 footprint: read the chip marking before placing.','Check pin 1 on each chip: they don’t all face the same way.'],
+  marks:[['U7','ADS7830, not PCA9546','c'],['U12','PCA9546, not ADS7830','c']]},
+ {t:'SOIC chips', s:'1.27 mm pitch', side:'F', refs:['U5','U3','U10','U11','U13','U14'],
+  why:'Wider pitch, easier joints: the USB-serial chip, the charger and the four motor drivers.',
+  hints:['Solder lead by lead, or drag-solder each row.','TP4056 (U3): solder the leads, then turn the board over and feed solder into the hole under U3 until it wets the thermal pad.'],
+  warn:['The four L9110S face different ways: match each pin-1 mark, don’t copy the neighbour.','Without its thermal pad soldered the TP4056 runs hot and throttles the charge current.'],
+  marks:[['U3','Thermal pad: solder from the back','c'],['U5','Pin 1','pin1'],['U10','Pin 1','pin1']]},
+ {t:'SOT-23-5 / 6 chips', s:'Small 5–6 lead', side:'F', refs:['U2','U4','U6'],
+  why:'USB protection, battery protection and the 3.3 V regulator.',
+  hints:['Tin one pad, place, reflow, then solder the others.','AP2112K-3.3 at U6 makes the 3.3 V rail.'],
+  warn:['U2 (USBLC6-2SC6) and U4 (DW01A) are both SOT-23-6 and look alike: check the marking.','Turned 180° the chip still fits the pads: pin 1 (dot) to the marked pad.'],
+  marks:[['U2','USBLC6','c'],['U4','DW01A','c']]},
+ {t:'MOSFETs', s:'SOT-23', side:'F', refs:['Q1','Q2','Q6','Q3','Q4','Q5'],
+  why:'P-channel FETs switch and protect the power path; N-channel FETs work with the DW01A.',
+  hints:['Three pads, one way round: the single-lead side matches the lone pad.','Do one type at a time: AO3401A (Q1, Q2, Q6), then AO3400A (Q3, Q4, Q5).'],
+  warn:['AO3401A (P) and AO3400A (N) share the package: open one tape at a time.','A swapped FET leaves the power path dead or the cell unprotected.']},
+ {t:'Diodes', s:'SOD-123', side:'F', refs:['D1','D2','D7','D3','D4'],
+  why:'Schottky B5819W on the USB and power paths, 1N4148W small-signal diodes.',
+  hints:['Tin one pad, place, reflow, then the other pad.'],
+  warn:['Cathode band to the bar on the silkscreen (pad 1, marked K here).','B5819W and 1N4148W are both SOD-123: keep the tapes apart.'],
+  marks:[['D1','Band = cathode','pin1']]},
+ {t:'10k resistors', s:'0805 · ×23', side:'F', refs:'R5 R6 R11 R13 R16 R25 R26 R27 R28 R29 R30 R31 R32 R33 R34 R35 R36 R37 R38 R39 R40 R45 R47'.split(' '),
+  why:'The biggest group of one value: pull-ups, pull-downs and dividers.',
+  hints:['Tin one pad of all 23 first, then place each resistor and reflow; do the second pads last.','No polarity: either way round.'],
+  warn:['1% 0805 resistors often carry EIA-96 codes (10k = 01C), not 103: trust the tape label.']},
+ {t:'Other resistors', s:'0805 · ×23', side:'F', refs:'R3 R4 R41 R42 R43 R44 R1 R2 R12 R15 R8 R9 R20 R22 R10 R19 R23 R7 R17 R18 R21 R14 R24'.split(' '),
+  why:'One value at a time, following the groups below.',
+  hints:['4.7k ×6, 5.1k ×4, 1k ×4, 100k ×3, 470k ×2, then the singles.','Put the tape back in its bag before opening the next value.'],
+  warn:['R24 is 0 Ω, a link: don’t skip it, it feeds the CH340C’s V3 pin.','5.1k R1, R2, R12, R15 set the USB-C CC lines: a wrong value and chargers give no power.'],
+  marks:[['R24','0 Ω link','c'],['R14','33 Ω NeoPixel data','c']]},
+ {t:'100 nF capacitors', s:'0805 · ×38', side:'F', refs:'C4 C5 C6 C7 C9 C17 C18 C19 C20 C21 C22 C23 C25 C26 C28 C30 C31 C32 C33 C34 C35 C36 C37 C39 C40 C41 C43 C45 C46 C47 C48 C49 C50 C51 C52 C53 C54 C55'.split(' '),
+  why:'Decoupling next to every chip and at the NeoPixel rings.',
+  hints:['Ceramic capacitors carry no marking: take them from the tape one at a time.','Start with the ones next to the chips.'],
+  warn:['A dropped capacitor can’t be identified: take a new one rather than guess.']},
+ {t:'Other ceramic capacitors', s:'0805 · ×12', side:'F', refs:'C1 C2 C3 C8 C27 C29 C38 C42 C44 C10 C11 C24'.split(' '),
+  why:'Bulk ceramics on the rails: 10 µF ×9, 22 µF ×2 and one 1 µF.',
+  hints:['Larger ceramics soak up more heat: hold the iron a moment longer.'],
+  warn:['They look exactly like the 100 nF parts: only the tape tells them apart.']},
+ {t:'Charge LEDs', s:'0805 LEDs', side:'F', refs:['D5','D6'],
+  why:'Red CHG and green FULL, driven by the TP4056.',
+  hints:['Diode test on the multimeter: the LED glows faintly when the red probe is on the anode.'],
+  warn:['Polarised: the cathode mark (green line or T underneath) goes to pad 1, marked K here.'],
+  marks:[['D5','Red, CHG','c'],['D6','Green, FULL','c']]},
+ {t:'NeoPixels, top side', s:'5050 · ×20', side:'F', refs:'D9 D10 D11 D12 D13 D14 D15 D16 D17 D18 D20 D21 D22 D24 D25 D26 D27 D29 D30 D31'.split(' '),
+  why:'The four LED rings around the wheels, on one data chain.',
+  hints:['Corner mark of each LED to the pin-1 mark on the silkscreen.','Tin one pad, place, reflow, then the other three; short contacts.','One bad joint darkens every LED after it on the chain.'],
+  warn:['Plastic and heat-sensitive: a few seconds per pad, no long hot-air blasts.','Rotations differ from LED to LED: check each against its own mark.'],
+  marks:[['D10','Pin-1 corner','pin1']]},
+ {t:'USB-C ports', s:'J2, J4', side:'F', refs:['J2','J4'],
+  why:'J2 is the charge-only port, J4 the data port to the CH340C.',
+  hints:['Solder the shell tabs first: they hold the connector square to the board edge.','Plenty of flux, then drag the fine pins and inspect for bridges.'],
+  warn:['Beep VBUS to GND before you ever plug a cable in.','Don’t swap them: J2 (6 pins) only charges, J4 (16 pins) carries data.'],
+  marks:[['J2','Charge only','c'],['J4','Data, CH340C','c']]},
+ {t:'Buttons and 470 µF', s:'Last SMD', side:'F', refs:['SW1','SW4','SW5','C12'],
+  why:'Tact switches BOOT, USER1, USER2, and the SMD electrolytic on VSYS.',
+  hints:['Solder the switches with little flux.'],
+  warn:['Flux creeps inside tact switches and makes them stick.','C12 is polarised: the black-marked side of the can is −, + goes to the marked pad.'],
+  marks:[['C12','+ to the marked pad','pin1'],['SW1','BOOT','c']]},
+ {t:'Checkpoint: SMD done', s:'Inspect', side:'F', refs:[], check:true,
+  why:'Catch bridges and shorts now, before the through-hole parts hide the area.',
+  hints:['Clean the flux off with isopropyl alcohol, then inspect.'],
+  check:['Every IC row under magnification: no bridges, every lead wetted.','VBUS, VSYS and +3V3 to GND: none near 0 Ω (capacitors make the reading climb slowly).','Nothing left loose: tap the board gently over a white sheet.']},
+ {t:'Headers and connectors', s:'Through-hole', side:'F', refs:['J5','J19','J20','J21','J22','J1','J3'],
+  why:'Low through-hole parts first: servo and PWM headers, LiPo socket, screw terminal.',
+  hints:['Solder one pin, check that the part sits flat and straight, reheat to fix, then do the rest.','Hold the parts with tape or blu-tack while the board is upside down.'],
+  warn:['J1 (JST-PH): battery pigtails don’t follow one standard. Check red goes to pin 1 (BAT+) before plugging.','J1, J3 and BT1 are wired in parallel: connect one battery at a time.'],
+  marks:[['J1','Check battery polarity','pin1'],['J3','Wire-in battery','c']]},
+ {t:'Module sockets', s:'Female headers', side:'F', refs:['U1@socket','J12','J10','J11','J23'],
+  why:'Sockets for the ESP32-CAM, the IMU, the OLED eyes and the front distance sensor.',
+  hints:['Plug the module, or a spare header strip, into the sockets before soldering: it keeps them straight and spaced.','ESP32-CAM: two 1×8 sockets at U1.'],
+  warn:['Fit one OLED socket per side: J10 or J13, J11 or J14 (upright or flat).','Fit the sensor socket you need: J23 for the VL53L0X or J24 for the HC-SR04P.'],
+  marks:[['U1','ESP32-CAM: 2 × 1×8','c']]},
+ {t:'Tall parts', s:'Switches, buzzer, LDR', side:'F', refs:['BZ1','R46','SW2','SW6','SW7','SW8','SW9'],
+  why:'Taller parts now that the low ones are in.',
+  hints:['Bumper switches overhang the board edge: lever outwards, body flat.','LDR R46: leave the leads a few mm long so its head stands above its neighbours.','BZ1 is a piezo: either way round works.'],
+  warn:['Fit one power switch: SW2 (soft power button) or SW3 (slide switch).'],
+  marks:[['SW6','Lever out','c'],['R46','Light sensor','c']]},
+ {t:'Bulk capacitors and battery holder', s:'Biggest parts', side:'F', refs:['C13','C14','BT1'],
+  why:'The heaviest parts last, so the board still lies flat for everything else.',
+  hints:['BT1’s pads are big copper areas: use the widest tip and give each joint time.'],
+  warn:['Stripe on the can is −; the square pad is +. Reversed, they can burst.','4700 µF (C13, C14) or 10000 µF (C15, C16) in the same holes, not both.'],
+  marks:[['C13','+ square pad','pin1'],['C14','+ square pad','pin1'],['BT1','+ end','pin1']]},
+ {t:'Bottom side', s:'Flip the board', side:'B', refs:['D8','D19','D23','D28'],
+  why:'One NeoPixel under each ring, on the bottom.',
+  hints:['Rest the board on foam or in a PCB holder so the top parts aren’t pressed.','Same method as the top NeoPixels.'],
+  warn:['The bottom is mirrored: go by the silkscreen marks, not by the top view.','JP1 stays open: it only ties ESP32-CAM pin 16 to GND if you need it.'],
+  marks:[['JP1','Leave open','c'],['D8','Pin-1 corner','pin1']]},
+ {t:'Clean and inspect', s:'Both sides', side:'F', refs:[], check:true,
+  why:'A clean board shows its faults.',
+  hints:['Scrub off the flux with isopropyl alcohol and a brush, both sides; let it dry.'],
+  check:['Re-check VBUS, VSYS and +3V3 to GND.','Look at every through-hole joint from both sides: a cone, not a ball.']},
+ {t:'Modules and mechanics', s:'Plug and mount', side:'F', refs:['U1@module','M1','M2','M3','M4','M5','M6','J6@wire','J8@wire','J15@wire','J17@wire','CST1','BT1@cell'],
+  why:'Plug the modules, fit the servos, the motors and the caster.',
+  hints:['Motor wires: each N20 to the pad pair near it (J7, J9, J16, J18) or near its driver (J6, J8, J15, J17): the pairs are wired together.','If a wheel turns the wrong way, swap its two wires or flip it in firmware.','SG90s drop into the cut-outs M1 and M2, cables to J20 (M1) and J19 (M2).','Ball caster on its two M3 standoffs at the front.'],
+  warn:['Use the 3.3 V HC-SR04P (or RCWL-9610), not the 5 V HC-SR04.','The far motor pads all read "Motor FR" on the board: go by the reference.','Insert the 18650 last, + to the + mark.'],
+  marks:[['U1','Camera to the front','c'],['J6','Motor wires','c']]},
+ {t:'First power-up and flashing', s:'Bring-up', side:'F', refs:[], check:true,
+  why:'Power it gently, then load the firmware.',
+  hints:['First power-up from a bench supply on J3 if you have one: about 4 V with a 300 mA limit.','Power on with SW2 (or SW3); +3V3 should read about 3.3 V.','Flashing: no auto-reset. Hold BOOT (SW1), power-cycle the board, release, then upload through J4.'],
+  warn:['24 NeoPixels draw about 1.4 A at full white: cap the brightness in firmware.'],
+  check:['CHG / FULL LEDs react when a cable goes into J2 with a cell in place.','The computer sees a CH340 serial port on J4.']}
+];
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NS = 'http://www.w3.org/2000/svg';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let D, P = {}, cx = 0, side = 'F', cur = 0, playing = false, speed = 1, labels = 'val', camMode = 'follow';
+let vb = [0, 0, 100, 100], vbTarget = null, tipIdx = 0, tipTimer = 0, playTimer = 0, hoverRef = null, tagList = [];
+let ticks = {};
+try { ticks = JSON.parse(localStorage.getItem('neo-assembly-ticks') || '{}'); delete ticks.undefined } catch (e) {}
+const saveTicks = () => { try { localStorage.setItem('neo-assembly-ticks', JSON.stringify(ticks)) } catch (e) {} };
+
+const kind = f =>
+  /^R_0805/.test(f) ? 'res' : /^C_0805/.test(f) ? 'cap' : /^LED_0805/.test(f) ? 'led' : /^D_SOD/.test(f) ? 'diode' :
+  /5050/.test(f) ? 'pix' : /TSSOP|SOIC|ESOP|so-8|SOT-23/i.test(f) ? 'ic' : /^CP_Elec/.test(f) ? 'ecap' :
+  /^CP_Radial/.test(f) ? 'rcap' : /^USB_C/.test(f) ? 'usb' : /B3FS/.test(f) ? 'tact' : /SW_PUSH-12/.test(f) ? 'push' :
+  /SK12D07/.test(f) ? 'slide' : /ROCPU/.test(f) ? 'micro' : /PinHeader/.test(f) ? 'header' : /PinSocket/.test(f) ? 'socket' :
+  /JST/.test(f) ? 'jst' : /TerminalBlock/.test(f) ? 'term' : /Buzzer/.test(f) ? 'buzz' : /LDR/.test(f) ? 'ldr' :
+  /BatteryHolder/.test(f) ? 'bat' : /ESP32-CAM/.test(f) ? 'esp' : /SG90/.test(f) ? 'servo' : /N20/.test(f) ? 'motor' :
+  /BallCaster/.test(f) ? 'caster' : 'other';
+
+/* point inside a part's body: a along local x (0..1), b along local y */
+const pt = (c, a, b) => [c[0][0] + a * (c[1][0] - c[0][0]) + b * (c[3][0] - c[0][0]), c[0][1] + a * (c[1][1] - c[0][1]) + b * (c[3][1] - c[0][1])];
+const poly = (c, a0, a1, b0, b1, fill, extra = '') =>
+  `<polygon points="${[pt(c, a0, b0), pt(c, a1, b0), pt(c, a1, b1), pt(c, a0, b1)].map(p => p.map(n => n.toFixed(2)).join(',')).join(' ')}" fill="${fill}" ${extra}/>`;
+/* sub-rectangle along the long side: a0..a1 along it, b0..b1 across */
+const lpoly = (p, a0, a1, b0, b1, fill, extra) => p.bw >= p.bh ? poly(p.body, a0, a1, b0, b1, fill, extra) : poly(p.body, b0, b1, a0, a1, fill, extra);
+const centre = p => [(p.body[0][0] + p.body[2][0]) / 2, (p.body[0][1] + p.body[2][1]) / 2];
+const along = (p, q) => { /* position of point q along the long side, 0..1 */
+  const c = p.body, L = p.bw >= p.bh ? [c[1][0] - c[0][0], c[1][1] - c[0][1]] : [c[3][0] - c[0][0], c[3][1] - c[0][1]];
+  const l2 = L[0] ** 2 + L[1] ** 2 || 1; return ((q[0] - c[0][0]) * L[0] + (q[1] - c[0][1]) * L[1]) / l2 };
+const across = (p, q) => {
+  const c = p.body, L = p.bw >= p.bh ? [c[3][0] - c[0][0], c[3][1] - c[0][1]] : [c[1][0] - c[0][0], c[1][1] - c[0][1]];
+  const l2 = L[0] ** 2 + L[1] ** 2 || 1; return ((q[0] - c[0][0]) * L[0] + (q[1] - c[0][1]) * L[1]) / l2 };
+const circ = (x, y, r, fill, extra = '') => `<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="${r.toFixed(2)}" fill="${fill}" ${extra}/>`;
+const longAngle = p => { const c = p.body, v = p.bw >= p.bh ? [c[1][0] - c[0][0], c[1][1] - c[0][1]] : [c[3][0] - c[0][0], c[3][1] - c[0][1]];
+  let a = Math.atan2(v[1], v[0]) * 180 / Math.PI; if (a > 90) a -= 180; if (a <= -90) a += 180; return a };
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* pad outline as SVG */
+function padSvg(d, cls) {
+  if (d.poly) return d.poly.map(o => `<polygon class="${cls}" points="${o.map(p => p.join(',')).join(' ')}"/>`).join('');
+  const r = d.s === 'c' ? d.w / 2 : d.s === 'o' ? Math.min(d.w, d.h) / 2 : d.s === 'rr' ? Math.min(d.w, d.h) * .25 : 0;
+  if (d.s === 'c') return `<circle class="${cls}" cx="${d.x}" cy="${d.y}" r="${d.w / 2}"/>`;
+  return `<rect class="${cls}" x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}" rx="${r}" transform="translate(${d.x} ${d.y}) rotate(${-d.a})"/>`;
+}
+
+/* ---------- part bodies ---------- */
+function bodySvg(p, mode) {
+  const k = mode === 'module' ? 'esp-mod' : mode === 'cell' ? 'cell' : mode === 'wire' ? 'wire' : mode === 'socket' ? 'esp-sock' : kind(p.fp);
+  const c = p.body, [x, y] = centre(p), m = Math.min(p.bw, p.bh), pin = p.pin1 || pt(c, 0, 0);
+  const a1 = along(p, pin), silver = '#cfd3d8', dark = '#1d1d1f';
+  let s = '';
+  const leads = () => p.pads.filter(d => !d.d).map(d => `<rect x="${-d.w * .28}" y="${-d.h * .28}" width="${d.w * .56}" height="${d.h * .56}" fill="${silver}" transform="translate(${d.x} ${d.y}) rotate(${-d.a})"/>`).join('');
+  const pins = (fill, holeFill) => p.pads.filter(d => d.d && !d.np).map(d => `<rect x="${d.x - .45}" y="${d.y - .45}" width=".9" height=".9" fill="${fill}"/>` + (holeFill ? circ(d.x, d.y, .3, holeFill) : '')).join('');
+  switch (k) {
+    case 'res': s = poly(c, 0, 1, 0, 1, dark) + lpoly(p, 0, .2, 0, 1, silver) + lpoly(p, .8, 1, 0, 1, silver); break;
+    case 'cap': s = poly(c, 0, 1, 0, 1, '#b98a57') + lpoly(p, 0, .2, 0, 1, silver) + lpoly(p, .8, 1, 0, 1, silver); break;
+    case 'led': s = poly(c, 0, 1, 0, 1, '#efece3') + lpoly(p, 0, .2, 0, 1, silver) + lpoly(p, .8, 1, 0, 1, silver) +
+      lpoly(p, .38, .62, .25, .75, /red/i.test(p.val) ? '#e0402a' : '#3fbf5a'); break;
+    case 'diode': s = poly(c, 0, 1, 0, 1, dark) + (a1 < .5 ? lpoly(p, .1, .24, 0, 1, '#c9ccd1') : lpoly(p, .76, .9, 0, 1, '#c9ccd1')); break;
+    case 'ic': { const b = clamp(across(p, pin), .14, .86), a = clamp(a1, .1, .9);
+      const q = p.bw >= p.bh ? pt(c, a, b) : pt(c, b, a);
+      s = leads() + poly(c, 0, 1, 0, 1, '#232325', 'stroke="#3b3b3f" stroke-width=".12"') + circ(q[0], q[1], Math.max(.18, m * .07), '#4a4a50'); break }
+    case 'pix': { const cn = c.reduce((b, q) => Math.hypot(q[0] - pin[0], q[1] - pin[1]) < Math.hypot(b[0] - pin[0], b[1] - pin[1]) ? q : b);
+      s = poly(c, 0, 1, 0, 1, '#f2f0e8', 'stroke="#cfc9b6" stroke-width=".15"') + circ(x, y, m * .36, '#fff9d6', 'stroke="#d8cfa8" stroke-width=".15"') +
+        `<polygon points="${cn[0]},${cn[1]} ${(cn[0] * .78 + x * .22).toFixed(2)},${cn[1]} ${cn[0]},${(cn[1] * .78 + y * .22).toFixed(2)}" fill="#8f8a78"/>`; break }
+    case 'ecap': { const r = m * .46, sgn = a1 < .5 ? 1 : -1, L = p.bw >= p.bh ? [(c[1][0] - c[0][0]) / p.bw, (c[1][1] - c[0][1]) / p.bw] : [(c[3][0] - c[0][0]) / p.bh, (c[3][1] - c[0][1]) / p.bh];
+      s = poly(c, 0, 1, 0, 1, dark) + circ(x, y, r, '#2a2d33') + circ(x - L[0] * r * .3 * sgn, y - L[1] * r * .3 * sgn, r * .82, '#c9ced5'); break }
+    case 'rcap': { const r = m / 2 * .98, L = [pin[0] - x, pin[1] - y], n = Math.hypot(...L) || 1;
+      s = circ(x, y, r, '#25304a', 'stroke="#121826" stroke-width=".3"') + circ(x - L[0] / n * r * .35, y - L[1] / n * r * .35, r * .72, 'none', `stroke="#c7d0e2" stroke-width="${(r * .22).toFixed(2)}" stroke-dasharray="${(r * 1.1).toFixed(2)} 100" transform="rotate(${(Math.atan2(-L[1], -L[0]) * 180 / Math.PI - 35).toFixed(1)} ${(x - L[0] / n * r * .35).toFixed(2)} ${(y - L[1] / n * r * .35).toFixed(2)})"`) +
+        circ(x, y, r * .3, '#3a4766'); break }
+    case 'usb': s = poly(c, 0, 1, 0, 1, '#b8bdc4', 'stroke="#8c9198" stroke-width=".15"') + lpoly(p, .08, .92, .12, .3, '#e3e6ea'); break;
+    case 'tact': s = poly(c, 0, 1, 0, 1, '#222226') + circ(x, y, m * .28, '#5d626a') ; break;
+    case 'push': s = poly(c, 0, 1, 0, 1, '#222226') + circ(x, y, m * .36, '#3a3d43', 'stroke="#55595f" stroke-width=".4"'); break;
+    case 'slide': s = poly(c, 0, 1, 0, 1, '#b8bdc4') + lpoly(p, .38, .62, .3, .7, '#222'); break;
+    case 'micro': s = poly(c, 0, 1, 0, 1, '#222226') + lpoly(p, .05, .95, 0, .12, '#c9ccd1'); break;
+    case 'header': s = poly(c, 0, 1, 0, 1, '#1b1b1d') + pins('#e0bd55'); break;
+    case 'socket': s = poly(c, 0, 1, 0, 1, '#1b1b1d') + pins('#3a3a3e', '#050505'); break;
+    case 'jst': s = poly(c, 0, 1, 0, 1, '#ece4cf', 'stroke="#bfb49a" stroke-width=".15"'); break;
+    case 'term': s = poly(c, 0, 1, 0, 1, '#2f8a57') + p.pads.filter(d => d.n).map(d => circ(d.x, d.y, .9, silver) + `<line x1="${d.x - .7}" y1="${d.y}" x2="${d.x + .7}" y2="${d.y}" stroke="#555" stroke-width=".2"/>`).join(''); break;
+    case 'buzz': s = circ(x, y, m / 2, '#1d1d1f', 'stroke="#333" stroke-width=".3"') + circ(x, y, 1, '#000'); break;
+    case 'ldr': { const r = m / 2 * .9; s = circ(x, y, r, '#e8c26a') + `<path d="M${x - r * .6} ${y - r * .45} h${r * 1.2} v${r * .3} h${-r * 1.2} v${r * .3} h${r * 1.2} v${r * .3} h${-r * 1.2}" fill="none" stroke="#b5452c" stroke-width=".25"/>`; break }
+    case 'bat': s = poly(c, 0, 1, 0, 1, '#1d1d1f') + poly(c, .04, .96, .14, .86, '#2a2a2e'); break;
+    case 'cell': { const pl = a1 < .5; s = lpoly(p, .05, .95, .14, .86, '#2c6fbf') + lpoly(p, .05, .95, .2, .3, '#6aa0dc') +
+      (pl ? lpoly(p, .03, .07, .35, .65, silver) : lpoly(p, .93, .97, .35, .65, silver)); break }
+    case 'esp-sock': { const ps = p.pads.filter(d => d.d), xs = [...new Set(ps.map(d => Math.round(d.x)))], ys = [...new Set(ps.map(d => Math.round(d.y)))];
+      const byX = xs.length <= ys.length, groups = {};
+      ps.forEach(d => { const key = byX ? Math.round(d.x) : Math.round(d.y); (groups[key] = groups[key] || []).push(d) });
+      s = Object.values(groups).map(g => { const x0 = Math.min(...g.map(d => d.x)) - 1.27, x1 = Math.max(...g.map(d => d.x)) + 1.27, y0 = Math.min(...g.map(d => d.y)) - 1.27, y1 = Math.max(...g.map(d => d.y)) + 1.27;
+        return `<rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="#1b1b1d"/>` + g.map(d => `<rect x="${d.x - .45}" y="${d.y - .45}" width=".9" height=".9" fill="#3a3a3e"/>` + circ(d.x, d.y, .3, '#050505')).join('') }).join(''); break }
+    case 'esp-mod': { const front = c.slice().sort((u, v) => u[1] - v[1]), fy = (front[0][1] + front[1][1]) / 2;
+      s = poly(c, 0, 1, 0, 1, '#202325', 'stroke="#3a3f44" stroke-width=".3"') + poly(c, .12, .88, .3, .78, '#c3c8cf') +
+        circ(x, fy + 6, 4.2, '#111') + circ(x, fy + 6, 2.6, '#1d2c4a') + circ(x - .8, fy + 5.2, .7, '#7fa8ff'); break }
+    case 'servo': s = poly(c, 0, 1, 0, 1, '#2b5fb4', 'stroke="#1d4486" stroke-width=".3"') + circ(...pt(c, .5, .28), m * .22, '#f2f2f2'); break;
+    case 'motor': { s = poly(c, 0, 1, 0, 1, '#1b1b1d') + Array.from({length: 13}, (_, i) => lpoly(p, .04 + i * .072, .07 + i * .072, 0, 1, '#2e2e32')).join(''); break }
+    case 'caster': s = circ(x, y, m / 2 * .9, '#c9ced5', 'stroke="#8c9198" stroke-width=".3"') + circ(x - m * .12, y - m * .12, m * .12, '#eef1f4'); break;
+    case 'wire': { const two = p.pads.slice(0, 2), mx = (two[0].x + two[1].x) / 2, my = (two[0].y + two[1].y) / 2;
+      const ux = mx - (D.box[0] + D.box[2] / 2), uy = my - (D.box[1] + D.box[3] / 2), n = Math.hypot(ux, uy) || 1;
+      s = two.map((d, i) => `<path d="M${d.x} ${d.y} q${(ux / n * 4).toFixed(2)} ${(uy / n * 4 + (i ? 1 : -1)).toFixed(2)} ${(ux / n * 9).toFixed(2)} ${(uy / n * 9).toFixed(2)}" fill="none" stroke="${i ? '#151515' : '#d23a2a'}" stroke-width=".9" stroke-linecap="round"/>`).join(''); break }
+    default: s = poly(c, 0, 1, 0, 1, '#333');
+  }
+  return s;
+}
+
+/* value or reference label on the part */
+function labelSvg(p, mode) {
+  if (!labels || mode === 'wire' || mode === 'cell' || mode === 'socket') return '';
+  const k = kind(p.fp), t = labels === 'ref' ? p.ref : (mode === 'module' ? 'ESP32-CAM' : p.val);
+  if (['motor', 'caster'].includes(k) && labels === 'val') return '';
+  const light = ['cap', 'led', 'pix', 'usb', 'slide', 'jst', 'ldr', 'caster', 'servo'].includes(k) && mode !== 'module';
+  const [x, y] = centre(p), L = Math.max(p.bw, p.bh), m = Math.min(p.bw, p.bh);
+  const fs = clamp(Math.min(m * .42, L * .92 / (t.length * .58)), .35, 3);
+  const mir = side === 'B' ? ' scale(-1 1)' : '', ang = longAngle(p) * (side === 'B' ? -1 : 1);
+  return `<text x="0" y="0" transform="translate(${x.toFixed(2)} ${y.toFixed(2)})${mir} rotate(${ang.toFixed(1)})" font-size="${fs.toFixed(2)}" text-anchor="middle" dominant-baseline="central" fill="${light ? '#141312' : '#fff'}" stroke="${light ? '#fff8' : '#0008'}" stroke-width="${(fs * .08).toFixed(2)}" paint-order="stroke" font-weight="500" style="pointer-events:none">${esc(t)}</text>`;
+}
+
+/* ---------- board drawing ---------- */
+const sideOfPad = (p, d) => d.d ? 'both' : p.side;
+let padEls = {}, partsF, partsB, marksF, marksB, worldF, worldB;
+
+function pathsBy(segs, keyFn) {
+  const g = {};
+  segs.forEach(s => { const k = keyFn(s); (g[k] = g[k] || []).push(`M${s[0]} ${s[1]}L${s[2]} ${s[3]}`) });
+  return g;
+}
+
+function drawBoard() {
+  const svg = $('board'), [bx, by, bw, bh] = D.box;
+  cx = bx + bw / 2;
+  const edge = D.outline.map(o => 'M' + o.map(p => p.join(' ')).join('L') + 'Z').join('') + D.holes.map(o => 'M' + o.map(p => p.join(' ')).join('L') + 'Z').join('');
+  const grid = `<defs><pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#ffffff14" stroke-width=".15"/></pattern></defs>`;
+  let h = grid + `<rect x="${bx - 400}" y="${by - 400}" width="${bw + 800}" height="${bh + 800}" fill="url(#grid)"/>`;
+  for (const sd of ['F', 'B']) {
+    const tr = pathsBy(D.tracks[sd], s => s[4].toFixed(2)), sk = pathsBy(D.silk[sd], s => Math.max(.1, s[4]).toFixed(2));
+    let g = `<path d="${edge}" fill="#1f4f9e" fill-rule="evenodd" stroke="#16386f" stroke-width=".3"/>`;
+    g += Object.entries(tr).map(([w, d]) => `<path d="${d.join('')}" stroke="#2c63b8" stroke-width="${w}" stroke-linecap="round" fill="none"/>`).join('');
+    g += D.vias.map(v => circ(v[0], v[1], v[2] / 2, '#2c63b8') + circ(v[0], v[1], v[3] / 2, '#0d1424')).join('');
+    g += `<g id="pads${sd}" fill="#d6b45e">` + D.parts.map(p => {
+      const ps = p.pads.filter(d => { const s = sideOfPad(p, d); return s === 'both' || s === sd });
+      if (!ps.length) return '';
+      return `<g class="pd" data-r="${esc(p.ref)}">` + ps.map(d => padSvg(d, '') + (d.d ? circ(d.x, d.y, d.d / 2, d.np ? '#2d3034' : '#0b0b0c', `class="hole${d.np ? ' np' : ''}"`) : '')).join('') + '</g>';
+    }).join('') + '</g>';
+    g += `<g fill="none" stroke="#f3f1ea" stroke-linecap="round" opacity=".9">` + Object.entries(sk).map(([w, d]) => `<path d="${d.join('')}" stroke-width="${w}"/>`).join('') + '</g>';
+    g += D.silkpoly[sd].map(o => `<polygon points="${o.map(p => p.join(',')).join(' ')}" fill="#f3f1ea"/>`).join('');
+    g += `<g id="ghost${sd}"></g><g id="parts${sd}"></g><g id="marks${sd}"></g>`;
+    h += `<g id="world${sd}" ${sd === 'B' ? `transform="translate(${2 * cx} 0) scale(-1 1)"` : ''} style="display:${sd === 'F' ? 'inline' : 'none'}">${g}</g>`;
+  }
+  svg.innerHTML = h;
+  worldF = $('worldF'); worldB = $('worldB'); partsF = $('partsF'); partsB = $('partsB'); marksF = $('marksF'); marksB = $('marksB');
+  padEls = {};
+  svg.querySelectorAll('.pd').forEach(g => (padEls[g.dataset.r] = padEls[g.dataset.r] || []).push(g));
+}
+
+/* ---------- steps and parts ---------- */
+const parse = r => { const [ref, mode] = r.split('@'); return {ref, mode: mode || ''} };
+const stepOf = {};   /* 'U1@socket' -> step index */
+STEPS.forEach((s, i) => s.refs.forEach(r => stepOf[r] = i));
+const tickKey = r => r;
+const allItems = () => STEPS.flatMap((s, i) => s.refs.map(r => ({i, r, ...parse(r)})));
+
+function frameFor(i) {
+  const s = STEPS[i], items = s.refs.map(parse).filter(o => P[o.ref]);
+  let pts = [];
+  if (camMode === 'all' || !items.length) {
+    const [bx, by, bw, bh] = D.box; pts = [[bx - 4, by - 4], [bx + bw + 4, by + bh + 4]];
+  } else items.forEach(o => P[o.ref].body.forEach(q => pts.push(q)));
+  if (s.side === 'B') pts = pts.map(q => [2 * cx - q[0], q[1]]);
+  let x0 = Math.min(...pts.map(q => q[0])), x1 = Math.max(...pts.map(q => q[0])), y0 = Math.min(...pts.map(q => q[1])), y1 = Math.max(...pts.map(q => q[1]));
+  const pad = camMode === 'all' || !items.length ? 0 : 6, mn = 26;
+  x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+  if (x1 - x0 < mn) { const m = (x0 + x1) / 2; x0 = m - mn / 2; x1 = m + mn / 2 }
+  if (y1 - y0 < mn) { const m = (y0 + y1) / 2; y0 = m - mn / 2; y1 = m + mn / 2 }
+  const st = $('stage'), ar = st.clientWidth / Math.max(1, st.clientHeight - 70);
+  let w = x1 - x0, h = y1 - y0;
+  if (w / h > ar) { const nh = w / ar; y0 -= (nh - h) / 2; h = nh } else { const nw = h * ar; x0 -= (nw - w) / 2; w = nw }
+  const extra = h * 70 / Math.max(1, st.clientHeight - 70);   /* room for the tip box */
+  return [x0, y0, w, h + extra];
+}
+
+function setVB(v) { vb = v; $('board').setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')); placeTags() }
+function animateCam(target, ms) {
+  if (reduce || !ms) { setVB(target); return }
+  const from = vb.slice(), t0 = performance.now();
+  const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+  vbTarget = target;
+  const tick = now => { if (vbTarget !== target) return;
+    const t = Math.min(1, (now - t0) / ms), e = ease(t);
+    setVB(from.map((f, k) => f + (target[k] - f) * e));
+    if (t < 1) requestAnimationFrame(tick) };
+  requestAnimationFrame(tick);
+}
+
+function partGroup(o, i, nowStep) {
+  const p = P[o.ref]; if (!p) return '';
+  const cls = i === nowStep ? ' class="now"' : '';
+  const sh = o.mode === 'wire' || o.mode === 'socket' ? '' : `<polygon points="${p.body.map(q => (q[0] + .35).toFixed(2) + ',' + (q[1] + .55).toFixed(2)).join(' ')}" fill="#000" opacity=".35"/>`;
+  return `<g class="part" data-r="${esc(o.ref)}" data-k="${esc(o.ref + (o.mode ? '@' + o.mode : ''))}">${sh}${bodySvg(p, o.mode)}<polygon points="${p.body.map(q => q.join(',')).join(' ')}" fill="none"${cls}/>${labelSvg(p, o.mode)}</g>`;
+}
+
+function markSvg(i) {
+  const s = STEPS[i]; let h = '';
+  s.refs.map(parse).forEach(o => {
+    const p = P[o.ref]; if (!p || !p.pin1 || o.mode) return;
+    const k = kind(p.fp), [x, y] = centre(p), q = p.pin1, n = Math.hypot(q[0] - x, q[1] - y) || 1;
+    const gx = q[0] + (q[0] - x) / n * 1.3, gy = q[1] + (q[1] - y) / n * 1.3;
+    const g = ['ecap', 'rcap', 'bat'].includes(k) ? '+' : ['diode', 'led'].includes(k) ? 'K' : ['ic', 'pix', 'header', 'socket', 'jst'].includes(k) ? '1' : '';
+    if (!g) return;
+    const mir = s.side === 'B' ? ' scale(-1 1)' : '', fs = k === 'rcap' || k === 'bat' ? 3 : 1.3;
+    h += circ(q[0], q[1], .55, 'none', 'stroke="#ff5a3c" stroke-width=".25"') +
+      `<text transform="translate(${gx.toFixed(2)} ${gy.toFixed(2)})${mir}" font-size="${fs}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#ff5a3c" stroke="#000a" stroke-width="${fs * .12}" paint-order="stroke">${g}</text>`;
+  });
+  /* either/or: dashed outline where the alternative goes */
+  return h;
+}
+
+function ghostSvg(i) {
+  return STEPS[i].refs.map(parse).filter(o => ALT[o.ref] && P[ALT[o.ref]]).map(o => {
+    const p = P[ALT[o.ref]];
+    return `<polygon points="${p.body.map(q => q.join(',')).join(' ')}" fill="#e9b94922" stroke="#e9b949" stroke-width=".3" stroke-dasharray="1 .7"/>`;
+  }).join('');
+}
+
+function render(i, animate) {
+  const s = STEPS[i];
+  ['F', 'B'].forEach(sd => { $('parts' + sd).innerHTML = ''; $('marks' + sd).innerHTML = ''; $('ghost' + sd).innerHTML = '' });
+  const done = allItems().filter(o => o.i < i), now = allItems().filter(o => o.i === i);
+  const put = (o, sIdx) => { const p = P[o.ref]; if (!p) return; $('parts' + p.side).insertAdjacentHTML('beforeend', partGroup(o, sIdx, i)) };
+  /* modules sit on top of their sockets; wires on top of everything */
+  done.forEach(o => put(o, o.i));
+  Object.values(padEls).flat().forEach(g => g.classList.remove('sold'));
+  done.forEach(o => (padEls[o.ref] || []).forEach(g => g.classList.add('sold')));
+  now.forEach(o => put(o, i));
+  $('marks' + s.side).innerHTML = markSvg(i);
+  $('ghost' + s.side).innerHTML = ghostSvg(i);
+  const els = now.map(o => $('parts' + (P[o.ref] ? P[o.ref].side : 'F')).querySelector(`[data-k="${CSS.escape(o.r)}"]`)).filter(Boolean);
+  const total = Math.min(1400, 120 * els.length + 300) / speed;
+  els.forEach((el, k) => {
+    const delay = (els.length > 1 ? k * (total - 450 / speed) / (els.length - 1) : 0) + 350 / speed;
+    const ref = el.dataset.r, mode = el.dataset.k.split('@')[1] || '';
+    const solder = () => { if (mode !== 'module' && mode !== 'cell') (padEls[ref] || []).forEach(g => g.classList.add('sold')) };
+    if (animate && !reduce) {
+      el.style.transformBox = 'fill-box'; el.style.transformOrigin = 'center';
+      el.animate([{transform: 'scale(1.9)', opacity: 0}, {transform: 'scale(1.06)', opacity: 1, offset: .75}, {transform: 'scale(1)', opacity: 1}],
+        {duration: 420 / speed, delay, easing: 'ease-out', fill: 'backwards'});
+      setTimeout(solder, delay + 520 / speed);
+    } else solder();
+  });
+  return total;
+}
+
+/* ---------- side flip, tags, tips ---------- */
+function setSide(sd, animate) {
+  if (sd === side) return Promise.resolve();
+  const swap = () => { side = sd; worldF.style.display = sd === 'F' ? 'inline' : 'none'; worldB.style.display = sd === 'B' ? 'inline' : 'none';
+    $('side').textContent = sd === 'F' ? 'Top side' : 'Bottom side (mirrored, as you see it)' };
+  if (!animate || reduce) { swap(); return Promise.resolve() }
+  const f = $('flip');
+  return new Promise(res => {
+    f.style.transform = 'rotateY(90deg)';
+    setTimeout(() => { swap(); f.style.transition = 'transform .28s ease-out'; f.style.transform = 'rotateY(0deg)';
+      setTimeout(() => { f.style.transition = ''; res() }, 300) }, 290);
+  });
+}
+
+function placeTags() {
+  const st = $('stage').getBoundingClientRect(), g = side === 'F' ? worldF : worldB;
+  if (!g) return;
+  const m = g.getScreenCTM(); if (!m) return;
+  const svg = $('board');
+  tagList.forEach(t => {
+    const q = svg.createSVGPoint(); q.x = t.x; q.y = t.y;
+    const r = q.matrixTransform(m);
+    const x = r.x - st.left, y = r.y - st.top, vis = x > 10 && x < st.width - 10 && y > 30 && y < st.height - 70;
+    t.el.style.left = x + 'px'; t.el.style.top = y + 'px'; t.el.style.display = vis ? '' : 'none';
+  });
+}
+
+function setTags(i) {
+  const box = $('tags'); box.innerHTML = ''; tagList = [];
+  const add = (ref, text, where, cls) => {
+    const p = P[ref]; if (!p || (p.side !== STEPS[i].side && cls !== 'hov')) return;
+    const [x, y] = where === 'pin1' && p.pin1 ? p.pin1 : centre(p);
+    const el = document.createElement('div'); el.className = 'tag ' + (cls || ''); el.textContent = text; box.appendChild(el);
+    tagList.push({x, y, el});
+  };
+  (STEPS[i].marks || []).forEach(([r, t, w]) => add(r, t, w));
+  STEPS[i].refs.map(parse).filter(o => ALT[o.ref]).forEach(o => add(ALT[o.ref], 'Or ' + ALT[o.ref] + ', not both', 'c', 'alt'));
+  if (hoverRef && P[hoverRef]) add(hoverRef, hoverRef + ' · ' + P[hoverRef].val, 'c', 'hov');
+  placeTags();
+}
+
+function tipsOf(i) {
+  const s = STEPS[i];
+  return [...(s.hints || []).map(t => ['Hint', t, '']), ...(s.warn || []).map(t => ['Watch out', t, 'warn']), ...(s.check || []).map(t => ['Check', t, 'chk'])];
+}
+function showTip(k) {
+  const tips = tipsOf(cur); if (!tips.length) return;
+  tipIdx = (k + tips.length) % tips.length;
+  const [lab, text, cls] = tips[tipIdx], tip = $('tip');
+  tip.querySelector('.k').textContent = lab; tip.querySelector('.k').className = 'k ' + cls;
+  tip.querySelector('p').textContent = text;
+  tip.querySelector('.dots').innerHTML = tips.map((_, j) => `<button aria-label="Tip ${j + 1}" class="${j === tipIdx ? 'on' : ''}" data-j="${j}"></button>`).join('');
+  clearTimeout(tipTimer);
+  tipTimer = setTimeout(() => showTip(tipIdx + 1), 4200 / speed);
+}
+
+/* ---------- panel ---------- */
+function progress() {
+  const items = allItems().filter(o => P[o.ref]), n = items.filter(o => ticks[o.r]).length;
+  $('pdone').textContent = n; $('ptot').textContent = `of ${items.length} parts placed`;
+  $('pbar').style.width = (100 * n / (items.length || 1)) + '%';
+  $('steps').querySelectorAll('button').forEach((b, i) => {
+    const its = STEPS[i].refs, d = its.filter(r => ticks[r]).length;
+    b.querySelector('b').style.width = its.length ? (100 * d / its.length) + '%' : (i < cur ? '100%' : '0');
+  });
+}
+
+function panel(i) {
+  const s = STEPS[i], items = s.refs.map(r => ({r, ...parse(r)})).filter(o => P[o.ref]);
+  const groups = [];
+  items.forEach(o => { const p = P[o.ref], label = o.mode === 'module' ? 'ESP32-CAM module' : o.mode === 'socket' ? 'ESP32-CAM sockets (2 × 1×8 female)' : o.mode === 'cell' ? '18650 cell' : o.mode === 'wire' ? 'Motor wires' : p.val;
+    let g = groups.find(x => x.label === label); if (!g) groups.push(g = {label, fp: o.mode === 'wire' ? 'solder the N20 leads' : p.fp, lcsc: o.mode ? '' : p.lcsc, items: []}); g.items.push(o) });
+  const side = s.side === 'B' ? 'bottom side' : 'top side';
+  const n = items.length;
+  let h = `<h2>${esc(s.t)}</h2><p class="meta">Step ${i + 1} of ${STEPS.length} · ${side}${n ? ` · ${n} part${n > 1 ? 's' : ''}` : ''}</p><p class="why">${esc(s.why)}</p>`;
+  if (s.tools) h += `<h3>Tools</h3><ul class="l">${s.tools.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  if (groups.length) {
+    h += `<h3>Parts</h3>` + groups.map(g => {
+      const lc = /^C\d+$/.test(g.lcsc) ? `<a href="https://www.lcsc.com/product-detail/${esc(g.lcsc)}.html" target="_blank" rel="noopener">${esc(g.lcsc)}</a>` : g.lcsc ? `<span>${esc(g.lcsc)}</span>` : '';
+      const alts = g.items.filter(o => ALT[o.ref]).map(o => `<button class="chip alt" data-h="${esc(ALT[o.ref])}" title="Alternative footprint">or ${esc(ALT[o.ref])}</button>`).join('');
+      return `<div class="grp"><div class="v"><b>${esc(g.label)}</b><span>×${g.items.length} · ${esc(g.fp)}</span>${lc}</div><div class="chips">${g.items.map(o => `<button class="chip${ticks[o.r] ? ' on' : ''}" data-t="${esc(o.r)}" data-h="${esc(o.ref)}" aria-pressed="${!!ticks[o.r]}">${esc(o.ref)}</button>`).join('')}${alts}</div></div>`;
+    }).join('') + `<div class="alln"><button id="all">Mark all of this step placed</button></div>`;
+  }
+  if (s.hints && s.hints.length) h += `<h3>How</h3><ul class="l">${s.hints.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  if (s.warn && s.warn.length) h += `<h3>Watch out</h3><ul class="l w">${s.warn.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  if (s.check && s.check.length) h += `<h3>Check</h3><ul class="l c">${s.check.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  h += `<p class="note">On the board: red marks show pin 1 (1), cathode (K) and + of this step's parts; a dashed yellow outline is an either/or footprint. Values come from the KiCad board.</p>`;
+  $('panel').innerHTML = h;
+}
+
+/* ---------- navigation ---------- */
+let goSeq = 0;
+async function go(i, animate = true) {
+  i = clamp(i, 0, STEPS.length - 1); const seq = ++goSeq;
+  cur = i; hoverRef = null;
+  if (location.hash !== '#step-' + (i + 1)) history.replaceState(null, '', '#step-' + (i + 1));
+  $('steps').querySelectorAll('button').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', k === i) });
+  const sb = $('steps').children[i], sc = $('steps'); if (sb) sc.scrollTo({left: sb.offsetLeft - sc.offsetLeft - (sc.clientWidth - sb.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth'});
+  panel(i); progress();
+  await setSide(STEPS[i].side, animate);
+  if (seq !== goSeq) return;
+  animateCam(frameFor(i), animate ? 650 / Math.sqrt(speed) : 0);
+  const t = render(i, animate);
+  setTags(i); showTip(0);
+  if (playing) { clearTimeout(playTimer); playTimer = setTimeout(() => cur < STEPS.length - 1 ? go(cur + 1) : stop(), (900 + t + Math.max(2, tipsOf(i).length) * 2600) / speed) }
+}
+function stop() { playing = false; clearTimeout(playTimer); $('play').textContent = 'Play' }
+
+/* ---------- events ---------- */
+$('prev').onclick = () => { stop(); go(cur - 1) };
+$('next').onclick = () => { stop(); go(cur + 1) };
+$('play').onclick = () => { if (playing) return stop(); playing = true; $('play').textContent = 'Pause'; go(cur >= STEPS.length - 1 ? 0 : cur + 1) };
+const segs = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v) });
+segs('speed', v => { speed = +v; showTip(tipIdx) });
+segs('lab', v => { labels = v; if (D) render(cur, false) });
+segs('cam', v => { camMode = v; if (D) animateCam(frameFor(cur), 500) });
+$('tip').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTip(+b.dataset.j) });
+addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight') { stop(); go(cur + 1) } else if (e.key === 'ArrowLeft') { stop(); go(cur - 1) }
+  else if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('play').click() }
+});
+$('panel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'all') { STEPS[cur].refs.forEach(r => ticks[r] = 1); saveTicks(); panel(cur); progress(); return }
+  if (b.dataset.t) { const r = b.dataset.t; ticks[r] ? delete ticks[r] : ticks[r] = 1; saveTicks();
+    b.classList.toggle('on', !!ticks[r]); b.setAttribute('aria-pressed', !!ticks[r]); progress() }
+});
+const hover = r => {
+  document.querySelectorAll('#board .hov').forEach(x => x.classList.remove('hov'));
+  hoverRef = r;
+  if (r) document.querySelectorAll(`#board .part[data-r="${CSS.escape(r)}"] polygon[fill="none"]`).forEach(x => x.classList.add('hov'));
+  setTags(cur);
+};
+$('panel').addEventListener('pointerover', e => { const b = e.target.closest('[data-h]'); hover(b ? b.dataset.h : null) });
+$('panel').addEventListener('focusin', e => { const b = e.target.closest('[data-h]'); hover(b ? b.dataset.h : null) });
+$('panel').addEventListener('pointerleave', () => hover(null));
+$('board').addEventListener('click', e => { const g = e.target.closest('.part'); hover(g ? g.dataset.r : null) });
+$('steps').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { stop(); go(+b.dataset.i) } });
+addEventListener('hashchange', () => { const m = /^#step-(\d+)$/.exec(location.hash); if (m && +m[1] - 1 !== cur) go(+m[1] - 1) });
+const ro = new ResizeObserver(() => { if (D) { setVB(frameFor(cur)) } }); ro.observe($('stage'));
+addEventListener('claude:export', e => e.detail.setRows('#plist', allItems().filter(o => P[o.ref]).map(o => ({
+  Step: (o.i + 1) + '. ' + STEPS[o.i].t, Ref: o.r, Value: P[o.ref].val, Footprint: P[o.ref].fp, LCSC: P[o.ref].lcsc, Placed: ticks[o.r] ? 'yes' : 'no'}))));
+
+/* ---------- load ---------- */
+$('steps').innerHTML = STEPS.map((s, i) => `<button role="tab" data-i="${i}"><span>${esc(s.t)}</span><small>${esc(s.s)}</small><i><b></b></i></button>`).join('');
+(async () => {
+  try {
+    const r = await fetch('board.json'); const rd = r.body.getReader(); const chunks = []; let got = 0;
+    for (;;) { const {done, value} = await rd.read(); if (done) break; chunks.push(value); got += value.length; $('load').textContent = `Loading the board… ${Math.round(got / 1024)} KB` }
+    D = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
+  } catch (err) { $('load').textContent = 'Could not load board.json: ' + err.message; return }
+  D.parts.forEach(p => P[p.ref] = p);
+  $('load').remove();
+  drawBoard();
+  const missing = D.parts.filter(p => !p.dnp && !/^(G|H)\d/.test(p.ref) && p.ref !== 'JP1' && !STEPS.some(s => s.refs.some(r => parse(r).ref === p.ref)) && !Object.values(ALT).includes(p.ref) && !/^J(7|9|16|18)$/.test(p.ref));
+  if (missing.length) console.warn('Parts not in any step:', missing.map(p => p.ref).join(' '));
+  $('plist').querySelector('tbody').innerHTML = allItems().filter(o => P[o.ref]).map(o => `<tr><td>${o.i + 1}</td><td>${esc(o.r)}</td><td>${esc(P[o.ref].val)}</td><td>${esc(P[o.ref].fp)}</td><td>${esc(P[o.ref].lcsc)}</td><td></td></tr>`).join('');
+  const m = /^#step-(\d+)$/.exec(location.hash);
+  setVB(frameFor(0));
+  go(m ? +m[1] - 1 : 0, false);
+})();
+}
+</script>
+</body>
+</html>
