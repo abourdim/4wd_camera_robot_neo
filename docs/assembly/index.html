@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Animated, step-by-step hand-assembly guide for a 4WD camera robot circuit board. The real red board is drawn from its KiCad file and each step zooms in, drops the parts onto their pads and solders them, with hints, pitfalls, polarity marks and checks shown on the board. It works like an interactive BOM or a soldering walkthrough, with ticks for each placed part.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141312,#ece8e2);
@@ -16,12 +16,19 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk","Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+html[lang=ar] body{font-family:"Noto Sans Arabic","Schibsted Grotesk",system-ui,sans-serif}
+#stage,.ctl,#steps{direction:ltr}
+#steps span,#steps small{unicode-bidi:plaintext}
+#tipbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+[dir=rtl] #steps button{text-align:right}
+#tip[hidden]{display:none}
+.top{display:flex;gap:16px;align-items:end;margin-inline-start:auto;flex-wrap:wrap}
 button{font:inherit;color:inherit}
 header{display:flex;flex-wrap:wrap;align-items:end;gap:8px 24px;padding:16px max(16px,3vw) 12px}
 h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0;font-weight:700}
 .sub{color:var(--mut);margin:4px 0 0}
-.prog{margin-left:auto;min-width:220px;flex:0 1 320px}
+.prog{min-width:220px;flex:0 1 320px}
 .prog b{font-size:22px}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}
 .bar i{display:block;height:100%;background:var(--brick);width:0;transition:width .4s}
@@ -59,7 +66,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);gap:1
 button:focus-visible{outline:3px solid #1f8fff;outline-offset:2px}
 .sp{flex:1}
 #steps{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scroll-snap-type:x proximity}
-#steps button{flex:none;scroll-snap-align:start;text-align:left;min-height:44px;width:120px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);
+#steps button{flex:none;scroll-snap-align:start;text-align:start;min-height:44px;width:120px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);
   background:var(--panel);cursor:pointer;font-size:13px;line-height:1.2}
 #steps button.on{border-color:var(--brick);box-shadow:inset 0 0 0 1px var(--brick)}
 #steps button small{display:block;color:var(--mut)}
@@ -82,8 +89,8 @@ aside h3{font-size:15px;margin:22px 0 8px}
 .chip.on::before{border-color:#fff;background:#fff;box-shadow:inset 0 0 0 2px var(--ok)}
 .chip.alt{border-style:dashed}
 ul.l{margin:0;padding:0;list-style:none}
-ul.l li{position:relative;padding:6px 0 6px 22px;border-top:1px solid var(--line)}
-ul.l li::before{content:"";position:absolute;left:2px;top:14px;width:9px;height:9px;border-radius:50%;background:#3c6}
+ul.l li{position:relative;padding-block:6px;padding-inline:22px 0;border-top:1px solid var(--line)}
+ul.l li::before{content:"";position:absolute;inset-inline-start:2px;top:14px;width:9px;height:9px;border-radius:50%;background:#3c6}
 ul.w li::before{background:var(--brick);border-radius:2px;transform:rotate(45deg)}
 ul.c li::before{background:#e9b949;border-radius:2px}
 .alln{margin-top:16px}
@@ -102,10 +109,13 @@ ul.c li::before{background:#e9b949;border-radius:2px}
 <body>
 <header>
   <div>
-    <h1>NEO board assembly</h1>
-    <p class="sub">4WD camera robot, board v1 · hand soldering, top side first · drawn from the KiCad board</p>
+    <h1 id="h1">NEO board assembly</h1>
+    <p class="sub" id="hsub">4WD camera robot, board v1 · hand soldering, top side first · drawn from the KiCad board</p>
   </div>
-  <div class="prog"><b id="pdone">0</b> <span id="ptot">of 0 parts placed</span><div class="bar"><i id="pbar"></i></div></div>
+  <div class="top">
+    <div class="seg" id="lang" aria-label="Language"><button data-v="en">EN</button><button data-v="fr">FR</button><button data-v="ar" lang="ar">عربي</button></div>
+    <div class="prog"><b id="pdone">0</b> <span id="ptot">of 0 parts placed</span><div class="bar"><i id="pbar"></i></div></div>
+  </div>
 </header>
 <main>
   <div class="stagecol">
@@ -121,6 +131,7 @@ ul.c li::before{background:#e9b949;border-radius:2px}
       <button id="play">Play</button>
       <button id="next" aria-label="Next step">▶</button>
       <div class="seg" id="speed" aria-label="Speed"><button data-v="1" class="on">1×</button><button data-v="2">2×</button><button data-v="4">4×</button></div>
+      <button id="tipbtn" aria-pressed="true">Hints</button>
       <span class="sp"></span>
       <div class="seg" id="lab" aria-label="Labels"><button data-v="val" class="on">Values</button><button data-v="ref">Refs</button><button data-v="">None</button></div>
       <div class="seg" id="cam" aria-label="Camera"><button data-v="follow" class="on">Follow</button><button data-v="all">Whole</button></div>
@@ -131,6 +142,9 @@ ul.c li::before{background:#e9b949;border-radius:2px}
 </main>
 <table id="plist"><thead><tr><th>Step</th><th>Ref</th><th>Value</th><th>Footprint</th><th>LCSC</th><th>Placed</th></tr></thead><tbody></tbody></table>
 
+<script>
+window.I18N = {"ui": {"en": {"title": "NEO board assembly", "sub": "4WD camera robot, board v1 · hand soldering, top side first · drawn from the KiCad board", "placed": "of {n} parts placed", "play": "Play", "pause": "Pause", "values": "Values", "refs": "Refs", "none": "None", "follow": "Follow", "whole": "Whole", "tips": "Hints", "top": "Top side", "bottom": "Bottom side (mirrored, as you see it)", "hint": "Hint", "warn": "Watch out", "check": "Check", "tools": "Tools", "parts": "Parts", "how": "How", "step": "Step {i} of {n}", "topS": "top side", "botS": "bottom side", "partsN": "{n} parts", "one": "1 part", "markAll": "Mark all of this step placed", "note": "On the board: yellow marks show pin 1 (1), cathode (K) and + of this step's parts; a dashed blue outline is an either/or footprint. Values come from the KiCad board.", "loading": "Loading the board (800 KB)…", "orNot": "Or {r}, not both", "orChip": "or {r}", "module": "ESP32-CAM module", "sockets": "ESP32-CAM sockets (2 × 1×8 female)", "cell": "18650 cell", "wires": "Motor wires", "leads": "solder the N20 leads", "loadErr": "Could not load the board: ", "alt": "Alternative footprint"}, "fr": {"title": "Assemblage de la carte NEO", "sub": "Robot caméra 4WD, carte v1 · soudure à la main, face du dessus d’abord · dessinée depuis la carte KiCad", "placed": "sur {n} composants posés", "play": "Lecture", "pause": "Pause", "values": "Valeurs", "refs": "Repères", "none": "Aucun", "follow": "Suivre", "whole": "Entière", "tips": "Astuces", "top": "Face du dessus", "bottom": "Face du dessous (en miroir, comme vous la voyez)", "hint": "Astuce", "warn": "Attention", "check": "Contrôle", "tools": "Outils", "parts": "Composants", "how": "Comment", "step": "Étape {i} sur {n}", "topS": "face du dessus", "botS": "face du dessous", "partsN": "{n} composants", "one": "1 composant", "markAll": "Marquer toute l’étape comme posée", "note": "Sur la carte : les repères jaunes indiquent la broche 1 (1), la cathode (K) et le + des composants de l’étape ; un contour bleu en pointillés est une empreinte au choix (l’une ou l’autre). Les valeurs viennent de la carte KiCad.", "loading": "Chargement de la carte (800 Ko)…", "orNot": "Ou {r}, pas les deux", "orChip": "ou {r}", "module": "Module ESP32-CAM", "sockets": "Supports ESP32-CAM (2 × 1×8 femelles)", "cell": "Cellule 18650", "wires": "Fils des moteurs", "leads": "souder les fils des N20", "loadErr": "Impossible de charger la carte : ", "alt": "Empreinte au choix"}, "ar": {"title": "تركيب لوحة NEO", "sub": "روبوت الكاميرا رباعي الدفع، اللوحة v1 · لحام يدوي، الوجه العلوي أولًا · مرسومة من ملف KiCad", "placed": "من {n} قطعة مركّبة", "play": "تشغيل", "pause": "إيقاف مؤقت", "values": "القيم", "refs": "الرموز", "none": "بدون", "follow": "تتبّع", "whole": "كاملة", "tips": "النصائح", "top": "الوجه العلوي", "bottom": "الوجه السفلي (معكوس، كما تراه)", "hint": "نصيحة", "warn": "انتبه", "check": "تحقّق", "tools": "الأدوات", "parts": "القطع", "how": "الطريقة", "step": "الخطوة {i} من {n}", "topS": "الوجه العلوي", "botS": "الوجه السفلي", "partsN": "{n} قطعة", "one": "قطعة واحدة", "markAll": "علّم كل قطع هذه الخطوة كمركّبة", "note": "على اللوحة: العلامات الصفراء تبيّن الرجل 1 (1) والكاثود (K) والموجب (+) لقطع هذه الخطوة؛ والإطار الأزرق المتقطع بصمة بديلة (إحداهما فقط). القيم مأخوذة من لوحة KiCad.", "loading": "جارٍ تحميل اللوحة (800 كيلوبايت)…", "orNot": "أو {r}، لا الاثنان", "orChip": "أو {r}", "module": "وحدة ESP32-CAM", "sockets": "مقابس ESP32-CAM ‏(2 × 1×8 أنثى)", "cell": "خلية 18650", "wires": "أسلاك المحركات", "leads": "الحِم أسلاك N20", "loadErr": "تعذّر تحميل اللوحة: ", "alt": "بصمة بديلة"}}, "fr": [{"t": "Avant de commencer", "s": "Préparation", "why": "Préparez le poste, puis travaillez d’abord la face du dessus, des composants les plus petits et les plus plats aux plus hauts : la carte reste ainsi à plat sur l’établi.", "tools": ["Fer à souder thermostaté, panne biseautée 1–2 mm", "Fil de soudure 0,5 mm, flux en stylo ou en pâte", "Brucelles fines, tresse à dessouder", "Loupe, multimètre", "Alcool isopropylique et une brosse"], "hints": ["Fer à environ 330–350 °C pour la soudure au plomb, 350–380 °C sans plomb.", "Cochez chaque composant posé : les coches restent dans ce navigateur.", "Lecture déroule tout l’assemblage ; les flèches avancent étape par étape."], "warn": ["Reliez-vous à la terre avant de manipuler les puces : le CH340C et les puces I²C craignent l’électricité statique."], "check": ["Mesurez VBUS, VSYS et +3V3 par rapport à GND sur la carte nue et notez les valeurs pour comparer plus tard."]}, {"t": "Pilote PWM PCA9685", "s": "TSSOP-28", "why": "Le pas le plus fin de la carte (0,65 mm) passe en premier, tant que rien autour ne gêne.", "hints": ["Étamez une seule pastille d’angle, glissez la puce avec les brucelles et refondez cette pastille.", "Vérifiez que les 28 pattes sont centrées sur leurs pastilles, puis pointez l’angle opposé.", "Fluxez les deux rangées et tirez une panne chargée le long de chaque rangée ; retirez les ponts à la tresse."], "warn": ["La broche 1 (point ou chanfrein sur la puce) va vers l’angle marqué.", "Les ponts entre pattes de 0,65 mm se cachent dessous : regardez chaque rangée de côté."], "marks": ["Broche 1 ici"]}, {"t": "Autres puces à pas fin", "s": "TSSOP-24 / 16", "why": "Même méthode que pour le PCA9685 : pointer un angle, aligner, pointer l’angle opposé, souder en tirant.", "hints": ["Extension d’E/S XL9535 en U9, CAN ADS7830 en U7, commutateur I²C PCA9546 en U12.", "Remettez du flux avant chaque passage : une soudure sèche fait des ponts."], "warn": ["U7 et U12 ont la même empreinte TSSOP-16 : lisez le marquage de la puce avant de la poser.", "Vérifiez la broche 1 de chaque puce : elles ne sont pas toutes orientées pareil."], "marks": ["ADS7830, pas PCA9546", "PCA9546, pas ADS7830"]}, {"t": "Puces SOIC", "s": "Pas de 1,27 mm", "why": "Pas plus large, soudures plus faciles : la puce USB-série, le chargeur et les quatre pilotes de moteurs.", "hints": ["Soudez patte par patte, ou en tirant le long de chaque rangée.", "TP4056 (U3) : soudez les pattes, puis retournez la carte et apportez de la soudure dans le trou sous U3 jusqu’à mouiller la pastille thermique."], "warn": ["Les quatre L9110S ne sont pas orientés pareil : suivez le repère de broche 1 de chacun, ne copiez pas le voisin.", "Sans sa pastille thermique soudée, le TP4056 chauffe et réduit le courant de charge."], "marks": ["Pastille thermique : souder par-dessous", "Broche 1", "Broche 1"]}, {"t": "Puces SOT-23-5 / 6", "s": "Petites, 5–6 pattes", "why": "Protection USB, protection de la batterie et régulateur 3,3 V.", "hints": ["Étamez une pastille, posez, refondez, puis soudez les autres.", "L’AP2112K-3.3 en U6 fournit le rail 3,3 V."], "warn": ["U2 (USBLC6-2SC6) et U4 (DW01A) sont tous deux en SOT-23-6 et se ressemblent : vérifiez le marquage.", "Tournée de 180°, la puce tient encore sur les pastilles : broche 1 (point) vers la pastille marquée."], "marks": ["USBLC6", "DW01A"]}, {"t": "MOSFET", "s": "SOT-23", "why": "Les MOSFET canal P commutent et protègent l’alimentation ; les canal N travaillent avec le DW01A.", "hints": ["Trois pastilles, un seul sens : le côté à une patte va vers la pastille isolée.", "Un type à la fois : AO3401A (Q1, Q2, Q6), puis AO3400A (Q3, Q4, Q5)."], "warn": ["AO3401A (P) et AO3400A (N) ont le même boîtier : n’ouvrez qu’une bande à la fois.", "Un MOSFET interverti laisse l’alimentation morte ou la cellule sans protection."]}, {"t": "Diodes", "s": "SOD-123", "why": "Schottky B5819W sur les chemins USB et d’alimentation, diodes petit signal 1N4148W.", "hints": ["Étamez une pastille, posez, refondez, puis l’autre pastille."], "warn": ["La bague de cathode vers la barre de la sérigraphie (pastille 1, marquée K ici).", "B5819W et 1N4148W sont tous deux en SOD-123 : gardez les bandes séparées."], "marks": ["Bague = cathode"]}, {"t": "Résistances 10k", "s": "0805 · ×23", "why": "Le plus grand groupe d’une même valeur : rappels au plus, au moins et diviseurs.", "hints": ["Étamez d’abord une pastille des 23, puis posez chaque résistance et refondez ; les secondes pastilles à la fin.", "Pas de polarité : dans un sens ou dans l’autre."], "warn": ["Les résistances 0805 à 1 % portent souvent un code EIA-96 (10k = 01C) et non 103 : fiez-vous à l’étiquette de la bande."]}, {"t": "Autres résistances", "s": "0805 · ×23", "why": "Une valeur à la fois, en suivant les groupes ci-dessous.", "hints": ["4,7k ×6, 5,1k ×4, 1k ×4, 100k ×3, 470k ×2, puis les valeurs uniques.", "Rangez la bande dans son sachet avant d’ouvrir la valeur suivante."], "warn": ["R24 vaut 0 Ω, c’est un strap : ne l’oubliez pas, il alimente la broche V3 du CH340C.", "Les 5,1k R1, R2, R12, R15 règlent les lignes CC de l’USB-C : avec une mauvaise valeur, les chargeurs ne fournissent rien."], "marks": ["Strap 0 Ω", "33 Ω, données NeoPixel"]}, {"t": "Condensateurs 100 nF", "s": "0805 · ×38", "why": "Découplage à côté de chaque puce et sur les anneaux NeoPixel.", "hints": ["Les condensateurs céramiques ne portent aucun marquage : sortez-les de la bande un par un.", "Commencez par ceux qui sont à côté des puces."], "warn": ["Un condensateur tombé ne peut plus être identifié : prenez-en un neuf plutôt que de deviner."]}, {"t": "Autres condensateurs céramiques", "s": "0805 · ×12", "why": "Céramiques de réservoir sur les rails : 10 µF ×9, 22 µF ×2 et un 1 µF.", "hints": ["Les grosses céramiques absorbent plus de chaleur : gardez le fer un instant de plus."], "warn": ["Ils ressemblent exactement aux 100 nF : seule la bande permet de les distinguer."]}, {"t": "LED de charge", "s": "LED 0805", "why": "Rouge CHG et verte FULL, commandées par le TP4056.", "hints": ["Test diode au multimètre : la LED s’allume faiblement quand la pointe rouge est sur l’anode."], "warn": ["Polarisée : le repère de cathode (trait vert ou T dessous) va à la pastille 1, marquée K ici."], "marks": ["Rouge, CHG", "Verte, FULL"]}, {"t": "NeoPixels, face du dessus", "s": "5050 · ×20", "why": "Les quatre anneaux de LED autour des roues, sur une seule chaîne de données.", "hints": ["Le coin repéré de chaque LED vers le repère de broche 1 de la sérigraphie.", "Étamez une pastille, posez, refondez, puis les trois autres ; contacts brefs.", "Une seule soudure ratée éteint toutes les LED qui suivent sur la chaîne."], "warn": ["Plastique et sensibles à la chaleur : quelques secondes par pastille, pas de long souffle d’air chaud.", "L’orientation change d’une LED à l’autre : vérifiez chacune par rapport à son propre repère."], "marks": ["Coin broche 1"]}, {"t": "Ports USB-C", "s": "J2, J4", "why": "J2 est le port de charge seule, J4 le port de données vers le CH340C.", "hints": ["Soudez d’abord les pattes du boîtier métallique : elles tiennent le connecteur d’équerre au bord de la carte.", "Beaucoup de flux, puis soudez en tirant les broches fines et cherchez les ponts."], "warn": ["Testez VBUS–GND au bip avant de brancher le moindre câble.", "Ne les inversez pas : J2 (6 broches) ne fait que charger, J4 (16 broches) transporte les données."], "marks": ["Charge seule", "Données, CH340C"]}, {"t": "Boutons et 470 µF", "s": "Derniers CMS", "why": "Boutons poussoirs BOOT, USER1, USER2, et le condensateur électrolytique CMS sur VSYS.", "hints": ["Soudez les boutons avec peu de flux."], "warn": ["Le flux s’infiltre dans les boutons poussoirs et les fait coller.", "C12 est polarisé : le côté noir du boîtier est le −, le + va à la pastille marquée."], "marks": ["+ vers la pastille marquée", "BOOT"]}, {"t": "Contrôle : CMS terminés", "s": "Inspection", "why": "Repérez les ponts et les courts-circuits maintenant, avant que les composants traversants ne cachent la zone.", "hints": ["Nettoyez le flux à l’alcool isopropylique, puis inspectez."], "check": ["Chaque rangée de pattes à la loupe : aucun pont, chaque patte bien mouillée.", "VBUS, VSYS et +3V3 par rapport à GND : aucun proche de 0 Ω (les condensateurs font monter la mesure lentement).", "Rien de libre : tapotez doucement la carte au-dessus d’une feuille blanche."]}, {"t": "Barrettes et connecteurs", "s": "Traversants", "why": "D’abord les composants traversants bas : barrettes servo et PWM, prise LiPo, bornier à vis.", "hints": ["Soudez une broche, vérifiez que la pièce est à plat et droite, réchauffez pour corriger, puis soudez le reste.", "Tenez les pièces avec du ruban ou de la pâte adhésive quand la carte est retournée."], "warn": ["J1 (JST-PH) : les câbles de batterie ne suivent pas tous le même standard. Vérifiez que le rouge va à la broche 1 (BAT+) avant de brancher.", "J1, J3 et BT1 sont câblés en parallèle : une seule batterie à la fois."], "marks": ["Vérifier la polarité de la batterie", "Batterie à câbler"]}, {"t": "Supports de modules", "s": "Barrettes femelles", "why": "Supports pour l’ESP32-CAM, l’IMU, les yeux OLED et le capteur de distance avant.", "hints": ["Enfichez le module, ou une barrette de rechange, dans les supports avant de souder : ils restent droits et bien espacés.", "ESP32-CAM : deux supports 1×8 en U1."], "warn": ["Un seul support OLED par côté : J10 ou J13, J11 ou J14 (OLED debout ou à plat).", "Montez le support du capteur choisi : J23 pour le VL53L0X ou J24 pour le HC-SR04P."], "marks": ["ESP32-CAM : 2 × 1×8"]}, {"t": "Composants hauts", "s": "Interrupteurs, buzzer, LDR", "why": "Les composants plus hauts, maintenant que les bas sont en place.", "hints": ["Les interrupteurs de pare-chocs dépassent du bord : levier vers l’extérieur, corps à plat.", "LDR R46 : laissez les pattes longues de quelques mm pour que sa tête dépasse de ses voisins.", "BZ1 est un piézo : il se monte dans les deux sens."], "warn": ["Un seul interrupteur d’alimentation : SW2 (bouton marche douce) ou SW3 (interrupteur à glissière)."], "marks": ["Levier vers l’extérieur", "Capteur de lumière"]}, {"t": "Gros condensateurs et support de batterie", "s": "Les plus gros", "why": "Les pièces les plus lourdes à la fin, pour que la carte reste à plat pour tout le reste.", "hints": ["Les pastilles de BT1 sont de grandes surfaces de cuivre : prenez la panne la plus large et laissez chauffer chaque soudure."], "warn": ["La bande sur le boîtier marque le − ; la pastille carrée est le +. À l’envers, ils peuvent éclater.", "4700 µF (C13, C14) ou 10000 µF (C15, C16) dans les mêmes trous, pas les deux."], "marks": ["+ pastille carrée", "+ pastille carrée", "Côté +"]}, {"t": "Face du dessous", "s": "Retourner la carte", "why": "Une NeoPixel sous chaque anneau, côté dessous.", "hints": ["Posez la carte sur de la mousse ou dans un support de PCB pour ne pas écraser les composants du dessus.", "Même méthode que pour les NeoPixels du dessus."], "warn": ["Le dessous est vu en miroir : fiez-vous aux repères de la sérigraphie, pas à la vue de dessus.", "JP1 reste ouvert : il ne relie la broche 16 de l’ESP32-CAM à GND que si vous en avez besoin."], "marks": ["Laisser ouvert", "Coin broche 1"]}, {"t": "Nettoyer et inspecter", "s": "Deux faces", "why": "Une carte propre montre ses défauts.", "hints": ["Frottez le flux à l’alcool isopropylique avec une brosse, des deux côtés ; laissez sécher."], "check": ["Revérifiez VBUS, VSYS et +3V3 par rapport à GND.", "Regardez chaque soudure traversante des deux côtés : un cône, pas une boule."]}, {"t": "Modules et mécanique", "s": "Enficher et monter", "why": "Enfichez les modules, montez les servos, les moteurs et la roue folle.", "hints": ["Fils des moteurs : chaque N20 à la paire de pastilles proche de lui (J7, J9, J16, J18) ou proche de son pilote (J6, J8, J15, J17) : les deux paires sont reliées.", "Si une roue tourne à l’envers, inversez ses deux fils ou corrigez-le dans le firmware.", "Les SG90 se logent dans les découpes M1 et M2, câbles vers J20 (M1) et J19 (M2).", "La roue folle sur ses deux entretoises M3, à l’avant."], "warn": ["Utilisez le HC-SR04P 3,3 V (ou RCWL-9610), pas le HC-SR04 5 V.", "Les pastilles moteur éloignées indiquent toutes « Motor FR » sur la carte : fiez-vous au repère.", "Mettez la 18650 en dernier, + vers le repère +."], "marks": ["Caméra vers l’avant", "Fils des moteurs"]}, {"t": "Première mise sous tension et programmation", "s": "Démarrage", "why": "Alimentez-la en douceur, puis chargez le firmware.", "hints": ["Première mise sous tension avec une alimentation de labo sur J3 si vous en avez une : environ 4 V, limite à 300 mA.", "Allumez avec SW2 (ou SW3) ; +3V3 doit indiquer environ 3,3 V.", "Programmation : pas de reset automatique. Maintenez BOOT (SW1), coupez puis remettez l’alimentation, relâchez, puis téléversez par J4."], "warn": ["24 NeoPixels tirent environ 1,4 A en blanc à fond : limitez la luminosité dans le firmware."], "check": ["Les LED CHG / FULL réagissent quand un câble entre dans J2 avec une cellule en place.", "L’ordinateur voit un port série CH340 sur J4."]}], "ar": [{"t": "قبل البدء", "s": "التحضير", "why": "جهّز مكان العمل، ثم ابدأ بالوجه العلوي، من أصغر القطع وأكثرها انبساطًا إلى الأعلى، كي تبقى اللوحة مستوية على الطاولة.", "tools": ["كاوية لحام بتحكم في الحرارة، رأس مسطح 1–2 مم", "سلك لحام 0.5 مم، فلكس (قلم أو معجون)", "ملقط دقيق، شريط شفط اللحام", "عدسة مكبرة، مقياس متعدد (ملتيميتر)", "كحول إيزوبروبيلي وفرشاة"], "hints": ["حرارة الكاوية نحو 330–350 °م للحام بالرصاص، و350–380 °م للحام بدون رصاص.", "علّم كل قطعة عند تركيبها: تبقى العلامات محفوظة في هذا المتصفح.", "زر «تشغيل» يعرض التركيب كاملًا، والأسهم تنقلك خطوة خطوة."], "warn": ["فرّغ الكهرباء الساكنة من جسمك قبل لمس الشرائح: CH340C وشرائح I²C حساسة لها."], "check": ["قِس VBUS وVSYS و+3V3 بالنسبة إلى GND على اللوحة الفارغة، وسجّل القيم للمقارنة لاحقًا."]}, {"t": "مشغّل PWM ‏PCA9685", "s": "TSSOP-28", "why": "أدقّ خطوة أرجل في اللوحة (0.65 مم) تأتي أولًا، ما دام لا شيء حولها يعيق العمل.", "hints": ["ضع القصدير على وسادة زاوية واحدة فقط، ثم أدخل الشريحة بالملقط وأعد صهر تلك الوسادة.", "تأكد أن الأرجل الـ28 كلها في وسط وساداتها، ثم ثبّت الزاوية المقابلة.", "ضع الفلكس على الصفين واسحب رأس الكاوية المحمّل بالقصدير على كل صف؛ وأزل أي جسر بشريط الشفط."], "warn": ["الرجل 1 (النقطة أو الحافة المشطوفة على الشريحة) تتجه إلى الزاوية المعلَّمة.", "الجسور بين الأرجل المتقاربة 0.65 مم تختبئ تحتها: انظر إلى كل صف من الجانب."], "marks": ["الرجل 1 هنا"]}, {"t": "شرائح أخرى دقيقة الخطوة", "s": "TSSOP-24 / 16", "why": "الطريقة نفسها كما في PCA9685: ثبّت زاوية، اضبط المحاذاة، ثبّت الزاوية المقابلة، ثم لحام بالسحب.", "hints": ["موسّع المداخل والمخارج XL9535 في U9، والمحوّل التماثلي-الرقمي ADS7830 في U7، ومبدّل I²C ‏PCA9546 في U12.", "أضف الفلكس قبل كل سحب: اللحام الجاف يصنع جسورًا."], "warn": ["U7 وU12 لهما البصمة نفسها TSSOP-16: اقرأ الكتابة على الشريحة قبل وضعها.", "تحقق من الرجل 1 في كل شريحة: ليست كلها في الاتجاه نفسه."], "marks": ["ADS7830 وليس PCA9546", "PCA9546 وليس ADS7830"]}, {"t": "شرائح SOIC", "s": "خطوة 1.27 مم", "why": "خطوة أوسع ولحام أسهل: شريحة USB-تسلسلي، والشاحن، ومشغّلات المحركات الأربعة.", "hints": ["الحِم رِجلًا رِجلًا، أو بالسحب على كل صف.", "TP4056 ‏(U3): الحِم الأرجل، ثم اقلب اللوحة وأدخل القصدير في الثقب تحت U3 حتى يبلّل الوسادة الحرارية."], "warn": ["شرائح L9110S الأربع ليست في الاتجاه نفسه: طابق علامة الرجل 1 لكل واحدة، ولا تنقل اتجاه جارتها.", "إن لم تُلحم وسادتها الحرارية، تسخن TP4056 وتخفض تيار الشحن."], "marks": ["الوسادة الحرارية: تُلحم من الخلف", "الرجل 1", "الرجل 1"]}, {"t": "شرائح SOT-23-5 / 6", "s": "صغيرة، 5–6 أرجل", "why": "حماية USB، وحماية البطارية، ومنظّم الجهد 3.3 فولت.", "hints": ["ضع القصدير على وسادة، ضع الشريحة، أعد الصهر، ثم الحِم البقية.", "المنظّم AP2112K-3.3 في U6 يولّد خط 3.3 فولت."], "warn": ["U2 ‏(USBLC6-2SC6) وU4 ‏(DW01A) كلاهما SOT-23-6 ومتشابهان: تحقق من الكتابة.", "لو أُديرت الشريحة 180° لبقيت تناسب الوسادات: الرجل 1 (النقطة) إلى الوسادة المعلَّمة."], "marks": ["USBLC6", "DW01A"]}, {"t": "ترانزستورات MOSFET", "s": "SOT-23", "why": "ترانزستورات القناة P تقطع مسار التغذية وتحميه؛ وترانزستورات القناة N تعمل مع DW01A.", "hints": ["ثلاث وسادات واتجاه واحد: الجهة ذات الرجل الواحدة تقابل الوسادة المنفردة.", "نوع واحد في كل مرة: AO3401A ‏(Q1, Q2, Q6)، ثم AO3400A ‏(Q3, Q4, Q5)."], "warn": ["AO3401A ‏(P) وAO3400A ‏(N) لهما الغلاف نفسه: افتح شريطًا واحدًا في كل مرة.", "ترانزستور في غير مكانه يترك التغذية معطلة أو الخلية بلا حماية."]}, {"t": "الثنائيات (الديودات)", "s": "SOD-123", "why": "ديودات شوتكي B5819W على مسارات USB والتغذية، وديودات إشارة صغيرة 1N4148W.", "hints": ["ضع القصدير على وسادة، ضع الديود، أعد الصهر، ثم الوسادة الأخرى."], "warn": ["حلقة الكاثود نحو الخط المرسوم على الطباعة (الوسادة 1، المعلَّمة K هنا).", "B5819W و1N4148W كلاهما SOD-123: أبقِ الشريطين منفصلين."], "marks": ["الحلقة = الكاثود"]}, {"t": "مقاومات 10k", "s": "0805 · ×23", "why": "أكبر مجموعة بقيمة واحدة: مقاومات الرفع والخفض ومقسّمات الجهد.", "hints": ["ضع القصدير أولًا على وسادة واحدة من الـ23 كلها، ثم ضع كل مقاومة وأعد الصهر؛ والوسادات الثانية في الأخير.", "لا قطبية لها: أي اتجاه يصلح."], "warn": ["مقاومات 0805 بدقة 1% تحمل غالبًا رموز EIA-96 ‏(10k = 01C) لا 103: اعتمد على ملصق الشريط."]}, {"t": "مقاومات أخرى", "s": "0805 · ×23", "why": "قيمة واحدة في كل مرة، حسب المجموعات أدناه.", "hints": ["4.7k ×6، و5.1k ×4، و1k ×4، و100k ×3، و470k ×2، ثم القيم المفردة.", "أعد الشريط إلى كيسه قبل فتح القيمة التالية."], "warn": ["R24 قيمتها 0 أوم، أي وصلة: لا تتجاوزها، فهي تغذي الرجل V3 في CH340C.", "مقاومات 5.1k ‏(R1, R2, R12, R15) تضبط خطوط CC في USB-C: بقيمة خاطئة لا تعطي الشواحن أي طاقة."], "marks": ["وصلة 0 أوم", "33 أوم، بيانات NeoPixel"]}, {"t": "مكثفات 100 nF", "s": "0805 · ×38", "why": "مكثفات فك الاقتران بجانب كل شريحة وعند حلقات NeoPixel.", "hints": ["المكثفات الخزفية بلا أي كتابة: أخرجها من الشريط واحدًا تلو الآخر.", "ابدأ بالمكثفات المجاورة للشرائح."], "warn": ["المكثف الذي يسقط لا يمكن التعرف عليه: خذ واحدًا جديدًا بدل التخمين."]}, {"t": "مكثفات خزفية أخرى", "s": "0805 · ×12", "why": "مكثفات خزفية كبيرة على خطوط التغذية: 10 µF ×9، و22 µF ×2، وواحد 1 µF.", "hints": ["المكثفات الخزفية الكبيرة تمتص حرارة أكثر: أبقِ الكاوية لحظة أطول."], "warn": ["تشبه مكثفات 100 nF تمامًا: الشريط وحده يميّزها."]}, {"t": "مصابيح الشحن", "s": "LED ‏0805", "why": "الأحمر CHG والأخضر FULL، يتحكم فيهما TP4056.", "hints": ["اختبار الديود في الملتيميتر: يضيء المصباح خافتًا عندما يكون المجس الأحمر على الأنود."], "warn": ["له قطبية: علامة الكاثود (خط أخضر أو حرف T في الأسفل) تذهب إلى الوسادة 1، المعلَّمة K هنا."], "marks": ["أحمر، CHG", "أخضر، FULL"]}, {"t": "مصابيح NeoPixel، الوجه العلوي", "s": "5050 · ×20", "why": "حلقات المصابيح الأربع حول العجلات، على سلسلة بيانات واحدة.", "hints": ["الزاوية المعلَّمة في كل مصباح نحو علامة الرجل 1 على الطباعة.", "ضع القصدير على وسادة، ضع المصباح، أعد الصهر، ثم الوسادات الثلاث الأخرى؛ لمسات قصيرة.", "لحام واحد سيئ يطفئ كل المصابيح التي بعده في السلسلة."], "warn": ["بلاستيكية وحساسة للحرارة: ثوانٍ قليلة لكل وسادة، ولا هواء ساخن لمدة طويلة.", "الاتجاه يختلف من مصباح لآخر: تحقق من كل واحد مقابل علامته."], "marks": ["زاوية الرجل 1"]}, {"t": "منافذ USB-C", "s": "J2، J4", "why": "J2 منفذ للشحن فقط، وJ4 منفذ البيانات إلى CH340C.", "hints": ["الحِم ألسنة الغلاف المعدني أولًا: فهي تثبّت الموصل مستقيمًا عند حافة اللوحة.", "فلكس بكثرة، ثم الحِم الأرجل الدقيقة بالسحب وابحث عن الجسور."], "warn": ["اختبر VBUS مع GND بالصفّارة قبل توصيل أي كابل.", "لا تبدّل بينهما: J2 ‏(6 أرجل) للشحن فقط، وJ4 ‏(16 رجلًا) ينقل البيانات."], "marks": ["شحن فقط", "بيانات، CH340C"]}, {"t": "الأزرار والمكثف 470 µF", "s": "آخر قطع SMD", "why": "أزرار الضغط BOOT وUSER1 وUSER2، والمكثف الإلكتروليتي السطحي على VSYS.", "hints": ["الحِم الأزرار بقليل من الفلكس."], "warn": ["يتسرب الفلكس داخل الأزرار ويجعلها تلتصق.", "C12 له قطبية: الجهة المعلَّمة بالأسود في العلبة هي السالب، والموجب يذهب إلى الوسادة المعلَّمة."], "marks": ["+ إلى الوسادة المعلَّمة", "BOOT"]}, {"t": "نقطة فحص: انتهت قطع SMD", "s": "فحص", "why": "اكتشف الجسور والقِصَر الآن، قبل أن تخفي القطع ذات الثقوب المنطقة.", "hints": ["نظّف الفلكس بالكحول الإيزوبروبيلي، ثم افحص."], "check": ["كل صف أرجل تحت العدسة: لا جسور، وكل رجل مبلّلة باللحام.", "VBUS وVSYS و+3V3 بالنسبة إلى GND: لا شيء قريب من 0 أوم (المكثفات تجعل القراءة ترتفع ببطء).", "لا شيء سائب: انقر اللوحة برفق فوق ورقة بيضاء."]}, {"t": "الدبابيس والموصلات", "s": "قطع بثقوب", "why": "القطع ذات الثقوب المنخفضة أولًا: دبابيس السيرفو وPWM، ومقبس LiPo، والطرف اللولبي.", "hints": ["الحِم رِجلًا واحدة، وتأكد أن القطعة مستوية ومستقيمة، وأعد التسخين للتصحيح، ثم الحِم البقية.", "ثبّت القطع بشريط لاصق أو معجون لاصق عندما تكون اللوحة مقلوبة."], "warn": ["J1 ‏(JST-PH): أسلاك البطاريات لا تتبع معيارًا واحدًا. تحقق أن الأحمر يذهب إلى الرجل 1 ‏(BAT+) قبل التوصيل.", "J1 وJ3 وBT1 موصولة على التوازي: بطارية واحدة فقط في كل مرة."], "marks": ["تحقق من قطبية البطارية", "بطارية بأسلاك"]}, {"t": "مقابس الوحدات", "s": "دبابيس أنثى", "why": "مقابس لوحدة ESP32-CAM، ووحدة IMU، وعيون OLED، وحسّاس المسافة الأمامي.", "hints": ["أدخل الوحدة، أو شريط دبابيس احتياطيًا، في المقابس قبل اللحام: تبقى مستقيمة وبالمسافة الصحيحة.", "ESP32-CAM: مقبسان 1×8 في U1."], "warn": ["مقبس OLED واحد لكل جهة: J10 أو J13، وJ11 أو J14 (الشاشة قائمة أو مسطحة).", "ركّب مقبس الحسّاس الذي تحتاجه: J23 لـ VL53L0X أو J24 لـ HC-SR04P."], "marks": ["ESP32-CAM: ‏2 × 1×8"]}, {"t": "القطع الطويلة", "s": "مفاتيح، طنّان، LDR", "why": "القطع الأطول الآن بعد تركيب القطع المنخفضة.", "hints": ["مفاتيح المصدّات تبرز خارج حافة اللوحة: الذراع إلى الخارج والجسم مستوٍ.", "المقاومة الضوئية R46: اترك الأرجل أطول ببضعة مليمترات كي يعلو رأسها فوق جيرانها.", "BZ1 طنّان بيزو: يُركّب في أي اتجاه."], "warn": ["مفتاح تشغيل واحد فقط: SW2 (زر تشغيل ناعم) أو SW3 (مفتاح منزلق)."], "marks": ["الذراع إلى الخارج", "حسّاس الضوء"]}, {"t": "المكثفات الكبيرة وحامل البطارية", "s": "أكبر القطع", "why": "القطع الأثقل في الأخير، كي تبقى اللوحة مستوية لكل ما سبق.", "hints": ["وسادات BT1 مساحات نحاسية كبيرة: استعمل أعرض رأس وامنح كل لحام وقته."], "warn": ["الشريط على العلبة يدل على السالب؛ والوسادة المربعة هي الموجب. بالعكس قد تنفجر.", "4700 µF ‏(C13, C14) أو 10000 µF ‏(C15, C16) في الثقوب نفسها، لا الاثنان معًا."], "marks": ["+ الوسادة المربعة", "+ الوسادة المربعة", "طرف +"]}, {"t": "الوجه السفلي", "s": "اقلب اللوحة", "why": "مصباح NeoPixel واحد تحت كل حلقة، في الوجه السفلي.", "hints": ["ضع اللوحة على إسفنج أو في حامل لوحات كي لا تُضغط القطع العلوية.", "الطريقة نفسها كما في مصابيح الوجه العلوي."], "warn": ["الوجه السفلي معكوس: اعتمد على علامات الطباعة لا على منظر الوجه العلوي.", "JP1 يبقى مفتوحًا: لا يصل الرجل 16 في ESP32-CAM بـ GND إلا إن احتجت ذلك."], "marks": ["اتركه مفتوحًا", "زاوية الرجل 1"]}, {"t": "التنظيف والفحص", "s": "الوجهان", "why": "اللوحة النظيفة تُظهر عيوبها.", "hints": ["أزل الفلكس بالكحول الإيزوبروبيلي وفرشاة، على الوجهين؛ ثم اتركها تجف."], "check": ["أعد قياس VBUS وVSYS و+3V3 بالنسبة إلى GND.", "انظر إلى كل لحام في الثقوب من الجهتين: مخروط لا كرة."]}, {"t": "الوحدات والأجزاء الميكانيكية", "s": "التوصيل والتركيب", "why": "أدخل الوحدات، وركّب السيرفوهات والمحركات والعجلة الكروية.", "hints": ["أسلاك المحركات: كل محرك N20 إلى زوج الوسادات القريب منه (J7, J9, J16, J18) أو القريب من مشغّله (J6, J8, J15, J17): الزوجان موصولان معًا.", "إن دارت عجلة في الاتجاه المعاكس، فبدّل سلكيها أو اعكسها في البرنامج.", "محركا SG90 يدخلان في الفتحتين M1 وM2، والكابلات إلى J20 ‏(M1) وJ19 ‏(M2).", "العجلة الكروية على دعامتَي M3 في الأمام."], "warn": ["استعمل HC-SR04P بجهد 3.3 فولت (أو RCWL-9610)، لا HC-SR04 بجهد 5 فولت.", "وسادات المحركات البعيدة كلها مكتوب عليها «Motor FR» في اللوحة: اعتمد على الرمز المرجعي.", "ضع بطارية 18650 في الأخير، الموجب نحو علامة +."], "marks": ["الكاميرا إلى الأمام", "أسلاك المحرك"]}, {"t": "أول تشغيل وبرمجة", "s": "التشغيل الأول", "why": "شغّلها بلطف، ثم حمّل البرنامج الثابت.", "hints": ["التشغيل الأول من مزوّد طاقة مخبري على J3 إن توفّر لديك: نحو 4 فولت مع حدّ 300 مللي أمبير.", "شغّل بـ SW2 (أو SW3)؛ يجب أن يقرأ +3V3 نحو 3.3 فولت.", "البرمجة: لا إعادة تشغيل تلقائية. اضغط BOOT ‏(SW1) مع الاستمرار، أطفئ اللوحة وشغّلها، ثم حرّر الزر وارفع البرنامج عبر J4."], "warn": ["مصابيح NeoPixel الـ24 تستهلك نحو 1.4 أمبير بالأبيض الكامل: حدّد السطوع في البرنامج."], "check": ["يتفاعل مصباحا CHG / FULL عند إدخال كابل في J2 مع وجود خلية.", "يرى الحاسوب منفذًا تسلسليًا CH340 على J4."]}]};
+</script>
 <script>
 {
 /* ---------- assembly steps: refs, hints, pitfalls, checks, marks on the board ---------- */
@@ -252,6 +266,15 @@ const STEPS = [
   warn:['24 NeoPixels draw about 1.4 A at full white: cap the brightness in firmware.'],
   check:['CHG / FULL LEDs react when a cable goes into J2 with a cell in place.','The computer sees a CH340 serial port on J4.']}
 ];
+
+/* ---------- languages ---------- */
+const I18N = window.I18N || {ui: {en: {}}};
+let lang = '';
+try { lang = localStorage.getItem('neo-assembly-lang') || '' } catch (e) {}
+if (!I18N.ui[lang]) lang = /^fr/i.test(navigator.language) ? 'fr' : /^ar/i.test(navigator.language) ? 'ar' : 'en';
+const T = (k, v = {}) => String(I18N.ui[lang]?.[k] ?? I18N.ui.en?.[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x]);
+const S = i => { const s = STEPS[i], tr = (I18N[lang] || [])[i]; if (!tr) return s;
+  return {...s, ...tr, marks: (s.marks || []).map((m, j) => [m[0], (tr.marks || [])[j] || m[1], m[2]])} };
 
 /* ---------- helpers ---------- */
 const $ = id => document.getElementById(id);
@@ -425,11 +448,13 @@ function frameFor(i) {
   x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
   if (x1 - x0 < mn) { const m = (x0 + x1) / 2; x0 = m - mn / 2; x1 = m + mn / 2 }
   if (y1 - y0 < mn) { const m = (y0 + y1) / 2; y0 = m - mn / 2; y1 = m + mn / 2 }
-  const st = $('stage'), ar = st.clientWidth / Math.max(1, st.clientHeight - 70);
+  /* fit the parts into the area between the side label (top) and the hint bar (bottom) */
+  const st = $('stage'), W = st.clientWidth, H = st.clientHeight, tip = $('tip');
+  const topPx = 46, botPx = tip.hidden ? 12 : Math.max(tip.offsetHeight, 84) + 22, availH = Math.max(80, H - topPx - botPx);
   let w = x1 - x0, h = y1 - y0;
-  if (w / h > ar) { const nh = w / ar; y0 -= (nh - h) / 2; h = nh } else { const nw = h * ar; x0 -= (nw - w) / 2; w = nw }
-  const extra = h * 70 / Math.max(1, st.clientHeight - 70);   /* room for the tip box */
-  return [x0, y0, w, h + extra];
+  if (w / h > W / availH) { const nh = w * availH / W; y0 -= (nh - h) / 2; h = nh } else { const nw = h * W / availH; x0 -= (nw - w) / 2; w = nw }
+  const mmPx = h / availH;
+  return [x0, y0 - topPx * mmPx, w, H * mmPx];
 }
 
 function setVB(v) { vb = v; $('board').setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')); placeTags() }
@@ -507,7 +532,7 @@ function render(i, animate) {
 function setSide(sd, animate) {
   if (sd === side) return Promise.resolve();
   const swap = () => { side = sd; worldF.style.display = sd === 'F' ? 'inline' : 'none'; worldB.style.display = sd === 'B' ? 'inline' : 'none';
-    $('side').textContent = sd === 'F' ? 'Top side' : 'Bottom side (mirrored, as you see it)' };
+    $('side').textContent = T(sd === 'F' ? 'top' : 'bottom') };
   if (!animate || reduce) { swap(); return Promise.resolve() }
   const f = $('flip');
   return new Promise(res => {
@@ -535,18 +560,18 @@ function setTags(i) {
   const add = (ref, text, where, cls) => {
     const p = P[ref]; if (!p || (p.side !== STEPS[i].side && cls !== 'hov')) return;
     const [x, y] = where === 'pin1' && p.pin1 ? p.pin1 : centre(p);
-    const el = document.createElement('div'); el.className = 'tag ' + (cls || ''); el.textContent = text; box.appendChild(el);
+    const el = document.createElement('div'); el.dir = lang === 'ar' ? 'rtl' : 'ltr'; el.className = 'tag ' + (cls || ''); el.textContent = text; box.appendChild(el);
     tagList.push({x, y, el});
   };
-  (STEPS[i].marks || []).forEach(([r, t, w]) => add(r, t, w));
-  STEPS[i].refs.map(parse).filter(o => ALT[o.ref]).forEach(o => add(ALT[o.ref], 'Or ' + ALT[o.ref] + ', not both', 'c', 'alt'));
+  (S(i).marks || []).forEach(([r, t, w]) => add(r, t, w));
+  STEPS[i].refs.map(parse).filter(o => ALT[o.ref]).forEach(o => add(ALT[o.ref], T('orNot', {r: ALT[o.ref]}), 'c', 'alt'));
   if (hoverRef && P[hoverRef]) add(hoverRef, hoverRef + ' · ' + P[hoverRef].val, 'c', 'hov');
   placeTags();
 }
 
 function tipsOf(i) {
-  const s = STEPS[i];
-  return [...(s.hints || []).map(t => ['Hint', t, '']), ...(s.warn || []).map(t => ['Watch out', t, 'warn']), ...(s.check || []).map(t => ['Check', t, 'chk'])];
+  const s = S(i);
+  return [...(s.hints || []).map(t => [T('hint'), t, '']), ...(s.warn || []).map(t => [T('warn'), t, 'warn']), ...(s.check || []).map(t => [T('check'), t, 'chk'])];
 }
 function showTip(k) {
   const tips = tipsOf(cur); if (!tips.length) return;
@@ -562,7 +587,7 @@ function showTip(k) {
 /* ---------- panel ---------- */
 function progress() {
   const items = allItems().filter(o => P[o.ref]), n = items.filter(o => ticks[o.r]).length;
-  $('pdone').textContent = n; $('ptot').textContent = `of ${items.length} parts placed`;
+  $('pdone').textContent = n; $('ptot').textContent = T('placed', {n: items.length});
   $('pbar').style.width = (100 * n / (items.length || 1)) + '%';
   $('steps').querySelectorAll('button').forEach((b, i) => {
     const its = STEPS[i].refs, d = its.filter(r => ticks[r]).length;
@@ -571,25 +596,25 @@ function progress() {
 }
 
 function panel(i) {
-  const s = STEPS[i], items = s.refs.map(r => ({r, ...parse(r)})).filter(o => P[o.ref]);
+  const s = S(i), items = s.refs.map(r => ({r, ...parse(r)})).filter(o => P[o.ref]);
   const groups = [];
-  items.forEach(o => { const p = P[o.ref], label = o.mode === 'module' ? 'ESP32-CAM module' : o.mode === 'socket' ? 'ESP32-CAM sockets (2 × 1×8 female)' : o.mode === 'cell' ? '18650 cell' : o.mode === 'wire' ? 'Motor wires' : p.val;
-    let g = groups.find(x => x.label === label); if (!g) groups.push(g = {label, fp: o.mode === 'wire' ? 'solder the N20 leads' : p.fp, lcsc: o.mode ? '' : p.lcsc, items: []}); g.items.push(o) });
-  const side = s.side === 'B' ? 'bottom side' : 'top side';
+  items.forEach(o => { const p = P[o.ref], label = o.mode === 'module' ? T('module') : o.mode === 'socket' ? T('sockets') : o.mode === 'cell' ? T('cell') : o.mode === 'wire' ? T('wires') : p.val;
+    let g = groups.find(x => x.label === label); if (!g) groups.push(g = {label, fp: o.mode === 'wire' ? T('leads') : p.fp, lcsc: o.mode ? '' : p.lcsc, items: []}); g.items.push(o) });
+  const side = T(s.side === 'B' ? 'botS' : 'topS');
   const n = items.length;
-  let h = `<h2>${esc(s.t)}</h2><p class="meta">Step ${i + 1} of ${STEPS.length} · ${side}${n ? ` · ${n} part${n > 1 ? 's' : ''}` : ''}</p><p class="why">${esc(s.why)}</p>`;
-  if (s.tools) h += `<h3>Tools</h3><ul class="l">${s.tools.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  let h = `<h2>${esc(s.t)}</h2><p class="meta">${esc(T('step', {i: i + 1, n: STEPS.length}))} · ${esc(side)}${n ? ' · ' + esc(n > 1 ? T('partsN', {n}) : T('one')) : ''}</p><p class="why">${esc(s.why)}</p>`;
+  if (s.tools) h += `<h3>${esc(T('tools'))}</h3><ul class="l">${s.tools.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
   if (groups.length) {
-    h += `<h3>Parts</h3>` + groups.map(g => {
+    h += `<h3>${esc(T('parts'))}</h3>` + groups.map(g => {
       const lc = /^C\d+$/.test(g.lcsc) ? `<a href="https://www.lcsc.com/product-detail/${esc(g.lcsc)}.html" target="_blank" rel="noopener">${esc(g.lcsc)}</a>` : g.lcsc ? `<span>${esc(g.lcsc)}</span>` : '';
-      const alts = g.items.filter(o => ALT[o.ref]).map(o => `<button class="chip alt" data-h="${esc(ALT[o.ref])}" title="Alternative footprint">or ${esc(ALT[o.ref])}</button>`).join('');
+      const alts = g.items.filter(o => ALT[o.ref]).map(o => `<button class="chip alt" data-h="${esc(ALT[o.ref])}" title="${esc(T('alt'))}">${esc(T('orChip', {r: ALT[o.ref]}))}</button>`).join('');
       return `<div class="grp"><div class="v"><b>${esc(g.label)}</b><span>×${g.items.length} · ${esc(g.fp)}</span>${lc}</div><div class="chips">${g.items.map(o => `<button class="chip${ticks[o.r] ? ' on' : ''}" data-t="${esc(o.r)}" data-h="${esc(o.ref)}" aria-pressed="${!!ticks[o.r]}">${esc(o.ref)}</button>`).join('')}${alts}</div></div>`;
-    }).join('') + `<div class="alln"><button id="all">Mark all of this step placed</button></div>`;
+    }).join('') + `<div class="alln"><button id="all">${esc(T('markAll'))}</button></div>`;
   }
-  if (s.hints && s.hints.length) h += `<h3>How</h3><ul class="l">${s.hints.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
-  if (s.warn && s.warn.length) h += `<h3>Watch out</h3><ul class="l w">${s.warn.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
-  if (s.check && s.check.length) h += `<h3>Check</h3><ul class="l c">${s.check.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
-  h += `<p class="note">On the board: yellow marks show pin 1 (1), cathode (K) and + of this step's parts; a dashed blue outline is an either/or footprint. Values come from the KiCad board.</p>`;
+  if (s.hints && s.hints.length) h += `<h3>${esc(T('how'))}</h3><ul class="l">${s.hints.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  if (s.warn && s.warn.length) h += `<h3>${esc(T('warn'))}</h3><ul class="l w">${s.warn.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  if (s.check && s.check.length) h += `<h3>${esc(T('check'))}</h3><ul class="l c">${s.check.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`;
+  h += `<p class="note">${esc(T('note'))}</p>`;
   $('panel').innerHTML = h;
 }
 
@@ -609,12 +634,12 @@ async function go(i, animate = true) {
   setTags(i); showTip(0);
   if (playing) { clearTimeout(playTimer); playTimer = setTimeout(() => cur < STEPS.length - 1 ? go(cur + 1) : stop(), (900 + t + Math.max(2, tipsOf(i).length) * 2600) / speed) }
 }
-function stop() { playing = false; clearTimeout(playTimer); $('play').textContent = 'Play' }
+function stop() { playing = false; clearTimeout(playTimer); $('play').textContent = T('play') }
 
 /* ---------- events ---------- */
 $('prev').onclick = () => { stop(); go(cur - 1) };
 $('next').onclick = () => { stop(); go(cur + 1) };
-$('play').onclick = () => { if (playing) return stop(); playing = true; $('play').textContent = 'Pause'; go(cur >= STEPS.length - 1 ? 0 : cur + 1) };
+$('play').onclick = () => { if (playing) return stop(); playing = true; $('play').textContent = T('pause'); go(cur >= STEPS.length - 1 ? 0 : cur + 1) };
 const segs = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
   $(id).querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); fn(b.dataset.v) });
 segs('speed', v => { speed = +v; showTip(tipIdx) });
@@ -649,7 +674,29 @@ addEventListener('claude:export', e => e.detail.setRows('#plist', allItems().fil
   Step: (o.i + 1) + '. ' + STEPS[o.i].t, Ref: o.r, Value: P[o.ref].val, Footprint: P[o.ref].fp, LCSC: P[o.ref].lcsc, Placed: ticks[o.r] ? 'yes' : 'no'}))));
 
 /* ---------- load ---------- */
-$('steps').innerHTML = STEPS.map((s, i) => `<button role="tab" data-i="${i}"><span>${esc(s.t)}</span><small>${esc(s.s)}</small><i><b></b></i></button>`).join('');
+function chips() {
+  $('steps').innerHTML = STEPS.map((_, i) => { const s = S(i); return `<button role="tab" data-i="${i}" class="${i === cur ? 'on' : ''}"><span>${esc(s.t)}</span><small>${esc(s.s)}</small><i><b></b></i></button>` }).join('');
+}
+let tipsOn = true;
+try { tipsOn = localStorage.getItem('neo-assembly-tips') !== '0' } catch (e) {}
+function applyTips() { $('tip').hidden = !tipsOn; $('tipbtn').setAttribute('aria-pressed', tipsOn); $('tipbtn').classList.toggle('on', tipsOn) }
+$('tipbtn').onclick = () => { tipsOn = !tipsOn; try { localStorage.setItem('neo-assembly-tips', tipsOn ? '1' : '0') } catch (e) {}
+  applyTips(); if (D) animateCam(frameFor(cur), 400) };
+function applyLang(l) {
+  lang = I18N.ui[l] ? l : 'en'; try { localStorage.setItem('neo-assembly-lang', lang) } catch (e) {}
+  const de = document.documentElement; de.lang = lang; de.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('lang').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === lang));
+  document.title = T('title'); $('h1').textContent = T('title'); $('hsub').textContent = T('sub');
+  $('play').textContent = T(playing ? 'pause' : 'play'); $('tipbtn').textContent = T('tips');
+  const lb = {val: 'values', ref: 'refs', '': 'none', follow: 'follow', all: 'whole'};
+  document.querySelectorAll('#lab button, #cam button').forEach(b => b.textContent = T(lb[b.dataset.v]));
+  $('side').textContent = T(side === 'F' ? 'top' : 'bottom'); $('tip').dir = lang === 'ar' ? 'rtl' : 'ltr';
+  if ($('load')) $('load').textContent = T('loading');
+  chips();
+  if (D) { panel(cur); setTags(cur); showTip(tipIdx); progress(); setVB(frameFor(cur)) }
+}
+$('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyLang(b.dataset.v) });
+applyTips(); applyLang(lang);
 (async () => {
   /* board.js sets window.BOARD; a script tag works on file:// too, where fetch() is blocked */
   try {
@@ -659,7 +706,7 @@ $('steps').innerHTML = STEPS.map((s, i) => `<button role="tab" data-i="${i}"><sp
       sc.onerror = () => rej(new Error('board.js not found next to index.html'));
       document.body.appendChild(sc);
     });
-  } catch (err) { $('load').textContent = 'Could not load the board: ' + err.message; return }
+  } catch (err) { $('load').textContent = T('loadErr') + err.message; return }
   D.parts.forEach(p => P[p.ref] = p);
   $('load').remove();
   drawBoard();
