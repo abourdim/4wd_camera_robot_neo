@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construis le cerveau de NEO</title>
+<meta name="claude:search" content="Assembly guide for young makers (14 and up) of the NEO 4WD camera robot board, in French, English and Arabic: 16 soldering missions on the real animated board, a robot guide, safety tips, animated technique diagrams and celebrations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Nunito:wght@400;600;800&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6e6;--ink:#1d1a2b;--card:#fff;--mut:#625c70;--coral:#ff6b4a;--sun:#ffc93c;--mint:#2ec4a0;--sky:#3fa7f5;--grape:#7b5cff;--sh:5px 5px 0 var(--ink)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+html[lang=ar] body{font-family:"Noto Sans Arabic",Nunito,system-ui,sans-serif}
+h1,h2,h3,.disp{font-family:"Baloo Bhaijaan 2",Nunito,"Noto Sans Arabic",sans-serif;line-height:1.15;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--grape);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 24px 48px}
+.card{background:var(--card);border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--sh)}
+/* header */
+.hd{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.hd h1{font-size:clamp(30px,4.4vw,50px);font-weight:800}
+.hd h1 b{color:var(--coral)}
+.hd p{margin:4px 0 0;color:var(--mut);max-width:60ch}
+.hd a{color:var(--ink);font-weight:700}
+.side{display:flex;flex-direction:column;gap:10px;align-items:flex-end;min-width:260px}
+html[dir=rtl] .side{align-items:flex-start}
+.seg{display:inline-flex;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:6px 14px;min-height:40px;cursor:pointer;font-weight:800}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.prog{width:100%;font-weight:800}
+.bar{height:14px;border:2.5px solid var(--ink);border-radius:999px;background:var(--card);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--mint) 0 10px,#27b291 10px 20px);transition:width .6s}
+/* mission map */
+#map{display:flex;gap:8px;overflow-x:auto;padding:12px 10px 14px;margin-bottom:12px;position:relative;scrollbar-width:thin}
+#map button{flex:none;width:46px;height:46px;border-radius:50%;border:2.5px solid var(--ink);background:var(--card);font-weight:800;cursor:pointer;position:relative;transition:transform .2s}
+#map button:hover{transform:translateY(-2px)}
+#map button.done{background:var(--mint);color:#fff}
+#map button.done::after{content:"";position:absolute;inset:auto -4px -4px auto;width:18px;height:18px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9l3 3 5-6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#map button.cur{background:var(--sun);color:var(--ink);box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--ink);transform:scale(1.08)}
+#map button.adult{border-style:dashed}
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.stagec{position:sticky;top:12px;padding:10px}
+#stage{position:relative;height:clamp(320px,60vh,620px);background:#2d3034;border-radius:12px;overflow:hidden;perspective:1400px}
+#flip{width:100%;height:100%;transition:transform .28s ease-in;transform-style:preserve-3d}
+#board{width:100%;height:100%;display:block}
+.pill{position:absolute;inset-block-start:10px;inset-inline-start:10px;background:#000b;color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.mbadge{position:absolute;inset-block-start:10px;inset-inline-end:10px;background:var(--sun);border:2.5px solid var(--ink);border-radius:12px;padding:2px 10px;font:800 18px/1.4 "Baloo Bhaijaan 2",sans-serif}
+.nav{display:flex;gap:10px;margin-top:10px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2.5px solid var(--ink);background:var(--card);cursor:pointer;font-weight:800;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+.btn.go{background:var(--coral);color:#fff}
+.btn.ok{background:var(--mint);color:#fff}
+.btn.ghost{background:transparent;box-shadow:none}
+.nav .sp{flex:1}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:700}
+/* mission card */
+.mc{padding:22px 22px 24px}
+.kick{font-weight:800;color:var(--coral);text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.mc h2{font-size:clamp(26px,3vw,36px);margin-top:2px}
+.ms{color:var(--mut);font-weight:600;margin:2px 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800;background:var(--bg)}
+.lvl i{width:16px;height:16px;border-radius:4px;border:2px solid var(--ink);display:inline-block;transform:rotate(45deg) scale(.8)}
+.lvl i.on{background:var(--coral)}
+.tag.adult{background:#ffe1d9}
+.tag svg{width:18px;height:18px}
+.neo{display:flex;gap:12px;align-items:flex-start;margin:16px 0 6px}
+.neo svg{flex:none;width:86px;height:86px;animation:bob 3s ease-in-out infinite}
+.bub{position:relative;flex:1;background:#eef6ff;border:2.5px solid var(--ink);border-radius:16px;padding:10px 14px;min-height:72px}
+.bub::before{content:"";position:absolute;inset-inline-start:-11px;top:22px;width:16px;height:16px;background:#eef6ff;border-inline-start:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg)}
+html[dir=rtl] .bub::before{transform:rotate(-45deg)}
+.bub b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--sky)}
+.bub p{margin:0;font-weight:600}
+.blk{margin-top:18px}
+.blk h3{font-size:20px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.blk h3 svg{width:24px;height:24px;flex:none}
+ol.how{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.how li{counter-increment:s;position:relative;padding-inline-start:44px;margin:8px 0;min-height:32px}
+ol.how li::before{content:counter(s);position:absolute;inset-inline-start:0;top:-1px;width:32px;height:32px;border-radius:50%;background:var(--sky);color:#fff;font-weight:800;display:grid;place-items:center;border:2px solid var(--ink)}
+.box{border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px}
+.box.care{background:#ffe9e3}
+.box.fact{background:#fff4cc}
+.box ul{margin:0;padding-inline-start:20px}
+.box li+li{margin-top:4px}
+.box p{margin:0}
+.hint{color:var(--mut);font-size:14px;margin:0 0 6px}
+.grp{padding:8px 0;border-top:2px dashed #1d1a2b33}
+.grp b{font-weight:800}
+.grp small{color:var(--mut);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{min-height:38px;padding:0 12px;border-radius:999px;border:2px solid var(--ink);background:var(--card);cursor:pointer;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:var(--card)}
+.chip.on{background:var(--mint);color:#fff}
+.chip.on::before{background:#fff;box-shadow:inset 0 0 0 3px var(--mint)}
+.chip.alt{border-style:dashed;cursor:default;color:var(--mut);font-weight:600}
+.chip.alt::before{display:none}
+.endrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+/* diagrams */
+.pics{margin-top:34px}
+.pics h2{font-size:clamp(24px,3vw,34px);margin-bottom:14px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:22px}
+.dc{padding:14px 16px 16px}
+.dc h3{font-size:21px;margin-bottom:8px}
+.dc .vw{background:#fffaf0;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.dg{display:block;width:100%;height:auto;direction:ltr}
+.dc ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.dc li{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-weight:600;transition:background .3s,border-color .3s}
+.dc li span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--ink);font-weight:800;font-size:13px}
+.dc li.on{background:#fff0bf;border-color:var(--ink)}
+.dc li.on span{background:var(--sun)}
+footer{margin-top:36px;color:var(--mut);font-size:14px}
+footer a{color:var(--ink);font-weight:700}
+/* board marks */
+.pd{transition:fill .5s}
+.pd.sold{fill:#dfe3e7}
+.hole{transition:opacity .5s}.sold .hole,.hole.sold{opacity:0}
+.now{stroke:#ffd400;stroke-width:.4;animation:pulse 1.2s ease-in-out infinite}
+.hov{stroke:#38c8ff!important;stroke-width:.7!important}
+@keyframes pulse{50%{stroke-opacity:.25}}
+/* NEO */
+@keyframes bob{50%{transform:translateY(-4px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.ant{animation:ant 1.6s ease-in-out infinite}
+@keyframes ant{50%{fill:#fff3b0}}
+.happy-e{display:none}
+.happy .eye{display:none}.happy .happy-e{display:inline}
+.happy{animation:hop .5s ease-in-out 4!important}
+@keyframes hop{50%{transform:translateY(-12px) rotate(-4deg)}}
+/* diagram frames */
+.dg [data-f]{opacity:0;transition:opacity .45s}
+.dg [data-f].on{opacity:1}
+.dg .late{transition-delay:.5s}
+.dg [data-m]{transition:transform .8s cubic-bezier(.3,.7,.3,1);transform-box:fill-box;transform-origin:center}
+.dg .glow{animation:glow 1s ease-in-out infinite}
+@keyframes glow{50%{opacity:.25}}
+.dg .ring{transform-box:fill-box;transform-origin:center;animation:ring 1.2s ease-out infinite}
+@keyframes ring{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.dg .smoke path{animation:smoke 2s linear infinite;opacity:0}
+.dg .smoke path:nth-child(2){animation-delay:.7s}.dg .smoke path:nth-child(3){animation-delay:1.4s}
+@keyframes smoke{0%{transform:translateY(8px);opacity:0}30%{opacity:.7}100%{transform:translateY(-38px);opacity:0}}
+.dg .tw{transform-box:fill-box;transform-origin:center;animation:tw 1.4s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(.5) rotate(45deg);opacity:.5}}
+.dg[data-cur="0"] .k-timer{animation:timer 2s linear both}
+@keyframes timer{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.dg .wave{animation:wave 1s ease-out infinite}
+.dg .wave:nth-child(2){animation-delay:.25s}.dg .wave:nth-child(3){animation-delay:.5s}
+@keyframes wave{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
+.dg[data-cur="0"] .ins{animation:ins 1.5s ease-out both}
+@keyframes ins{0%{transform:translateY(-46px)}70%,100%{transform:none}}
+.dg .arrow{animation:arr 1s ease-in-out infinite}
+@keyframes arr{50%{transform:translateY(8px)}}
+.dg[data-cur="2"] .fly{animation:fly 1.1s ease-out both}
+.dg[data-cur="2"] .fly2{animation:fly2 1.1s ease-out both}
+@keyframes fly{to{transform:translate(-60px,40px) rotate(-200deg);opacity:0}}
+@keyframes fly2{to{transform:translate(70px,46px) rotate(220deg);opacity:0}}
+.dg .face-top,.dg .face-bot{transform-box:fill-box;transform-origin:center}
+.dg .face-bot{transform:scaleY(0)}
+.dg[data-cur="1"] .face-top{animation:fout .7s ease-in both}
+.dg[data-cur="1"] .face-bot{animation:fin .7s .7s ease-out both}
+@keyframes fout{to{transform:scaleY(0)}}
+@keyframes fin{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.dg[data-cur="0"] .bat{animation:bat 1.6s cubic-bezier(.3,.7,.3,1) both}
+@keyframes bat{from{transform:translateX(-170px)}to{transform:none}}
+.dg[data-cur="1"] .press{animation:press .7s ease-in-out 2 both}
+@keyframes press{50%{transform:translateY(9px)}}
+.dg .px{animation:px 2s linear infinite}
+@keyframes px{0%,100%{opacity:.15}10%,30%{opacity:1}}
+.dg .run{animation:run 2s linear infinite}
+@keyframes run{from{transform:translateX(0)}to{transform:translateX(262px)}}
+.dg .run2{animation:run2 2s linear infinite}
+@keyframes run2{0%{transform:translateX(0);opacity:1}55%{transform:translateX(150px);opacity:1}60%,100%{transform:translateX(150px);opacity:0}}
+.dg .led{animation:led 1.5s ease-in-out infinite}
+.dg .led:nth-of-type(2){animation-delay:.5s}.dg .led:nth-of-type(3){animation-delay:1s}
+@keyframes led{50%{opacity:.35}}
+.dg .air{animation:air 1.6s linear infinite}
+@keyframes air{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.dg .drop{animation:drop 1.2s ease-in infinite}
+.dg .drop:nth-child(2){animation-delay:.4s}.dg .drop:nth-child(3){animation-delay:.8s}
+@keyframes drop{0%{transform:translateY(-10px);opacity:0}30%{opacity:1}100%{transform:translateY(18px);opacity:0}}
+.dg .lit{animation:lit 1.2s ease-in-out infinite}
+@keyframes lit{50%{opacity:.55}}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px}
+@media (max-width:920px){.grid{grid-template-columns:1fr}.stagec{position:static}#stage{height:clamp(280px,52vh,460px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hd">
+  <div>
+    <h1 id="h1">Construis le cerveau de NEO</h1>
+    <p id="hsub"></p>
+    <p><a id="expert" href="index.html"></a></p>
+  </div>
+  <div class="side">
+    <div class="seg" id="lang" aria-label="Language"><button data-v="fr">FR</button><button data-v="en">EN</button><button data-v="ar" lang="ar">عربي</button></div>
+    <div class="prog"><span id="ptxt"></span><div class="bar"><i id="pbar"></i></div></div>
+  </div>
+</header>
+<nav id="map" aria-label="Missions"></nav>
+<main class="grid">
+  <section class="card stagec">
+    <div id="stage"><div id="flip"><svg id="board" viewBox="0 0 100 100" role="img" aria-label="Board"></svg></div>
+      <span class="pill" id="sidel"></span><span class="mbadge" id="mnum"></span><div id="load"></div></div>
+    <div class="nav"><button class="btn" id="prev"></button><span class="sp"></span><button class="btn go" id="next"></button></div>
+  </section>
+  <section class="card mc" aria-live="polite">
+    <div class="kick" id="kick"></div>
+    <h2 id="mt"></h2>
+    <p class="ms" id="ms"></p>
+    <div class="tags"><span class="tag lvl" id="lvl"></span><span class="tag adult" id="adult" hidden><svg viewBox="0 0 24 24"><circle cx="8" cy="7" r="3.5" fill="#1d1a2b"/><circle cx="17" cy="9" r="2.6" fill="#1d1a2b"/><path d="M2 21c0-4 3-7 6-7s6 3 6 7zM12.5 21c0-3 2-5.5 4.5-5.5S21.5 18 21.5 21z" fill="#1d1a2b"/></svg><span id="adultt"></span></span></div>
+    <div class="neo">
+      <svg id="neo" viewBox="0 0 120 120" aria-hidden="true">
+        <line x1="60" y1="8" x2="60" y2="24" stroke="#1d1a2b" stroke-width="4"/>
+        <circle class="ant" cx="60" cy="9" r="6" fill="#ffc93c" stroke="#1d1a2b" stroke-width="3"/>
+        <rect x="14" y="24" width="92" height="68" rx="22" fill="#c8371e" stroke="#1d1a2b" stroke-width="3.5"/>
+        <rect x="25" y="36" width="70" height="42" rx="13" fill="#1d1a2b"/>
+        <rect class="eye" x="38" y="46" width="15" height="21" rx="6" fill="#7ef9e1"/>
+        <rect class="eye" x="67" y="46" width="15" height="21" rx="6" fill="#7ef9e1"/>
+        <path class="happy-e" d="M37 62q8-14 16 0M66 62q8-14 16 0" fill="none" stroke="#7ef9e1" stroke-width="5" stroke-linecap="round"/>
+        <rect x="20" y="96" width="80" height="13" rx="6" fill="#3a3f4b" stroke="#1d1a2b" stroke-width="3"/>
+        <circle cx="30" cy="108" r="10" fill="#1d1a2b"/><circle cx="90" cy="108" r="10" fill="#1d1a2b"/>
+        <circle cx="30" cy="108" r="3.5" fill="#ffc93c"/><circle cx="90" cy="108" r="3.5" fill="#ffc93c"/>
+        <rect x="50" y="90" width="20" height="8" fill="#1d1a2b"/>
+      </svg>
+      <div class="bub"><b id="neot"></b><p id="say"></p></div>
+    </div>
+    <div class="blk"><h3><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#3fa7f5" stroke="#1d1a2b" stroke-width="2"/><path d="M8 12.5l3 3 5-6" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="howt"></span></h3><ol class="how" id="how"></ol></div>
+    <div class="blk box care"><h3><svg viewBox="0 0 24 24"><path d="M12 2.5l10 18H2z" fill="#ff6b4a" stroke="#1d1a2b" stroke-width="2" stroke-linejoin="round"/><path d="M12 9v5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="12" cy="17.2" r="1.5" fill="#fff"/></svg><span id="caret"></span></h3><ul id="care"></ul></div>
+    <div class="blk box fact"><h3><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-4 12.7V18h8v-3.3A7 7 0 0 0 12 2z" fill="#ffc93c" stroke="#1d1a2b" stroke-width="2"/><path d="M9 21h6" stroke="#1d1a2b" stroke-width="2.4" stroke-linecap="round"/></svg><span id="factt"></span></h3><p id="fact"></p></div>
+    <div class="blk" id="partsb"><h3><svg viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12" rx="2" fill="#1d1a2b"/><path d="M8 3v3M12 3v3M16 3v3M8 18v3M12 18v3M16 18v3" stroke="#1d1a2b" stroke-width="2" stroke-linecap="round"/><circle cx="8.5" cy="9.5" r="1.4" fill="#ffc93c"/></svg><span id="partst"></span></h3><p class="hint" id="tap"></p><div id="parts"></div></div>
+    <div class="endrow"><button class="btn ok" id="done"></button><button class="btn ghost" id="all"></button></div>
+  </section>
+</main>
+<section class="pics"><h2 id="picst"></h2><div class="dgrid" id="diags"></div></section>
+<footer><a id="expert2" href="index.html"></a></footer>
+</div>
+<div id="confetti" aria-hidden="true"></div>
+<script>window.KIDS = {"meta":[{"refs":[],"diag":["tools","safety"],"level":1,"adult":true},{"refs":[],"diag":["solder4","joints"],"level":1,"adult":false},{"refs":["U8","U9","U7","U12"],"diag":["pin1","bridge"],"level":3,"adult":true},{"refs":["U5","U3","U10","U11","U13","U14"],"diag":["pin1","smd"],"level":2,"adult":false},{"refs":["U2","U4","U6","Q1","Q2","Q6","Q3","Q4","Q5"],"diag":["smd"],"level":2,"adult":false},{"refs":["D1","D2","D7","D3","D4"],"diag":["polar"],"level":2,"adult":false},{"refs":["R5","R6","R11","R13","R16","R25","R26","R27","R28","R29","R30","R31","R32","R33","R34","R35","R36","R37","R38","R39","R40","R45","R47","R3","R4","R41","R42","R43","R44","R1","R2","R12","R15","R8","R9","R20","R22","R10","R19","R23","R7","R17","R18","R21","R14","R24"],"diag":["smd"],"level":1,"adult":false},{"refs":["C4","C5","C6","C7","C9","C17","C18","C19","C20","C21","C22","C23","C25","C26","C28","C30","C31","C32","C33","C34","C35","C36","C37","C39","C40","C41","C43","C45","C46","C47","C48","C49","C50","C51","C52","C53","C54","C55","C1","C2","C3","C8","C27","C29","C38","C42","C44","C10","C11","C24"],"diag":["smd"],"level":1,"adult":false},{"refs":["D5","D6","D9","D10","D11","D12","D13","D14","D15","D16","D17","D18","D20","D21","D22","D24","D25","D26","D27","D29","D30","D31"],"diag":["polar","rgb"],"level":2,"adult":false},{"refs":["J2","J4","SW1","SW4","SW5","C12"],"diag":["bridge","meter"],"level":3,"adult":true},{"refs":[],"diag":["meter","joints"],"level":1,"adult":false},{"refs":["J5","J19","J20","J21","J22","J1","J3","U1@socket","J12","J10","J11","J23"],"diag":["tht"],"level":1,"adult":false},{"refs":["BZ1","R46","SW2","SW6","SW7","SW8","SW9","C13","C14","BT1"],"diag":["tht","polar"],"level":2,"adult":false},{"refs":["D8","D19","D23","D28"],"diag":["flip"],"level":2,"adult":false,"side":"B"},{"refs":["U1@module","M1","M2","M3","M4","M5","M6","J6@wire","J8@wire","J15@wire","J17@wire","CST1","BT1@cell"],"diag":["plug"],"level":1,"adult":false},{"refs":[],"diag":["power","meter"],"level":2,"adult":true,"party":true}],"T":{"en":[{"t":"Set up your workshop","s":"Tools and safety","say":"Hi, I'm NEO. Before we heat anything, let's set up a safe bench: you'll be using a tool that runs above 300 °C.","how":["Lay out the tools in the picture: iron, solder, flux, tweezers, wick, magnifier, multimeter.","Set the iron to about 330–350 °C (leaded solder) and always put it back in its stand.","Work near a window or with a fan: flux smoke is not something to breathe."],"care":["Do it with an adult the first time, and wear safety glasses.","Wash your hands after soldering, especially with leaded solder."],"fact":"Leaded solder melts at 183 °C, but the iron tip is above 300 °C: never touch the metal part."},{"t":"Learn the right move","s":"Practise first","say":"A good joint takes about 3 seconds. Practise on an old board or spare parts before you touch mine.","how":["Touch the pad and the leg with the tip at the same time, for about 2 seconds.","Feed the solder into the joint, not onto the iron.","Pull the solder wire away, then the iron. Don’t blow on it."],"care":["A small shiny volcano is good. A ball or a bridge needs redoing."],"fact":"Flux cleans the metal while you heat it: that is why solder flows better with it."},{"t":"Fine-pitch chips","s":"U8, U9, U7, U12","say":"These chips have legs only 0.65 mm apart. Take your time: this is the hardest mission, so do it with an adult.","how":["Tin one corner pad only, place the chip with tweezers, reheat that pad.","Check every leg sits on its pad, then solder the opposite corner.","Flux the rows and slide the tip along them. Wick removes any bridge."],"care":["The dot on the chip goes on the pin-1 mark of the board.","U7 and U12 look the same: read the marking."],"fact":"The PCA9685 (U8) drives 16 PWM outputs: 8 for the motors and 8 for the J5 header."},{"t":"Medium chips","s":"U5, U3, U10, U11, U13, U14","say":"Legs 1.27 mm apart: twice as wide, so easier. One of them, U3, hides a pad underneath.","how":["Solder one corner, check the alignment, then each leg.","For U3 (TP4056), turn the board over and fill the hole under the chip with solder.","Check the four motor drivers one by one: they don’t all point the same way."],"care":["Pin-1 dot to the marked corner, on every chip."],"fact":"The CH340C (U5) translates your computer’s USB into a serial link the ESP32 understands."},{"t":"Small chips and transistors","s":"U2, U4, U6, Q1–Q6","say":"Tiny parts with 3 to 6 legs. They protect the power and make the 3.3 V for my brain.","how":["Tin one pad, place the part, reheat to hold it.","Solder the other legs.","One type at a time: the AO3401A first, then the AO3400A."],"care":["AO3401A and AO3400A look identical: keep the tapes apart.","U2 and U4 look alike too: check the marking."],"fact":"The AP2112K (U6) turns the battery voltage into a steady 3.3 V."},{"t":"Diodes","s":"D1, D2, D7, D3, D4","say":"A diode lets current through one way only. Put one in backwards and part of me stays off.","how":["Find the band on the diode: that end is the cathode.","Turn it so the band is on the side of the bar on the board (marked K here).","Tin, place, solder."],"care":["B5819W and 1N4148W are the same size: don’t mix the tapes."],"fact":"A Schottky diode like the B5819W wastes less voltage than an ordinary diode."},{"t":"Resistors","s":"46 resistors, 10 values","say":"Lots of small parts, but easy ones: no direction to get wrong. One value at a time!","how":["Start with the 23 × 10k: tin one pad of each spot.","Place each resistor and reheat the tinned pad, then solder the other side.","Then the other values, one tape at a time."],"care":["R24 is 0 Ω: it is only a link, but it is needed."],"fact":"Resistor codes can be tricky: a 1% 10k may read “01C” instead of “103”."},{"t":"Capacitors","s":"50 small capacitors","say":"These tiny tanks smooth the power next to each chip. There is no writing on them at all.","how":["Open one tape, place every part of that value, close it.","Start with the 100 nF ones next to the chips.","Same move as the resistors: tin, place, solder."],"care":["A dropped capacitor can’t be identified: take a new one."],"fact":"A 100 nF and a 10 µF capacitor look exactly the same: only the tape label tells them apart."},{"t":"The lights","s":"Charge LEDs and 20 NeoPixels","say":"My lights! Two LEDs show the charging, and 20 NeoPixels make the rings around my wheels.","how":["Charge LEDs D5, D6: the green mark (cathode) goes to the K mark.","NeoPixels: the cut corner goes to the pin-1 mark.","Short touches: a few seconds per pad, they are plastic."],"care":["Each NeoPixel can face a different way: check them one by one."],"fact":"Each NeoPixel hides a red, a green and a blue LED plus a tiny chip that listens for its colour."},{"t":"USB-C ports and buttons","s":"J2, J4, SW1, SW4, SW5, C12","say":"The USB-C pins are very close together. Go slowly and look for bridges, with an adult.","how":["Solder the metal tabs first to hold the port straight.","Plenty of flux, then the small pins.","Then the three buttons and the big C12 capacitor (+ to the mark)."],"care":["A bridge in a USB-C port can short your computer’s port: test before plugging in.","Little flux near the buttons, or they will stick."],"fact":"J2 only charges the battery; J4 also carries data to the CH340C."},{"t":"The multimeter test","s":"Check before going on","say":"Let’s check your work. A beep in the wrong place means a short circuit: better to find it now.","how":["Set the multimeter to beep (continuity) mode.","Touch VBUS and GND: no beep. Same for VSYS and +3V3.","Look at every chip with the magnifier."],"care":["If it beeps, look for a bridge and clean it with wick."],"fact":"Capacitors make the reading climb slowly: that is normal, it is not a short."},{"t":"Connectors and sockets","s":"Through-hole parts","say":"Now parts whose legs go through the board. My modules will plug into these sockets.","how":["Push the part in, turn the board over, solder one leg.","Check it is straight, then solder the others.","Cut the extra leg length with side cutters."],"care":["Hold the leg you cut: bits of wire fly!","One OLED socket per side only: J10 or J13, J11 or J14."],"fact":"With sockets you can swap the ESP32-CAM or a sensor without desoldering anything."},{"t":"The big parts","s":"Switches, buzzer, capacitors, battery holder","say":"The biggest parts go last, so the board stays flat while you work.","how":["Bumper switches: lever facing out, over the edge.","Big capacitors: stripe (−) away from the square pad (+).","Battery holder: big pads, let them heat up well."],"care":["A capacitor in backwards can burst.","Fit one power switch only: SW2 or SW3."],"fact":"The LDR (R46) changes with light: I can tell whether it is day or night."},{"t":"Under the board","s":"4 NeoPixels underneath","say":"Turn me over gently. Four more lights go underneath.","how":["Lay the board on foam so the top parts are not crushed.","Same method as the top NeoPixels.","Leave the JP1 jumper open."],"care":["From below, everything is mirrored: follow the marks on the board."],"fact":"With lights underneath, the floor glows wherever I drive."},{"t":"Modules and mechanics","s":"Brain, servos, motors, wheels","say":"Almost there! Plug in my brain, then fit my muscles: servos, motors and wheels.","how":["Plug in the ESP32-CAM, camera to the front.","Solder each motor’s two wires to the pads near it.","Fit the servos, the ball caster and the 18650 battery (+ to +)."],"care":["Use the 3.3 V HC-SR04P, not the 5 V one.","Battery last, and the right way round."],"fact":"The ESP32-CAM has a camera and Wi-Fi: I will be able to stream video."},{"t":"First power-up","s":"Wake NEO up","say":"The big moment: switch me on! The first time, do it with an adult.","how":["Press the power button SW2 (or the slide switch SW3).","Measure +3V3: about 3.3 V.","To load my program: hold BOOT, switch off and on, let go, upload through J4."],"care":["If something gets hot or smells burnt, switch off at once.","All 24 NeoPixels at full white draw about 1.4 A: keep the brightness low."],"fact":"You have just soldered 187 parts. That is a real electronics board!"}],"fr":[{"t":"Prépare ton atelier","s":"Outils et sécurité","say":"Salut, je suis NEO. Avant de chauffer quoi que ce soit, on installe un poste sûr : tu vas utiliser un outil à plus de 300 °C.","how":["Sors les outils de l’image : fer, soudure, flux, brucelles, tresse, loupe, multimètre.","Règle le fer vers 330–350 °C (soudure au plomb) et repose-le toujours sur son support.","Travaille près d’une fenêtre ou avec un ventilateur : la fumée du flux ne se respire pas."],"care":["La première fois, fais-le avec un adulte, et porte des lunettes de protection.","Lave-toi les mains après avoir soudé, surtout avec de la soudure au plomb."],"fact":"La soudure au plomb fond à 183 °C, mais la panne du fer dépasse 300 °C : ne touche jamais la partie métallique."},{"t":"Apprends le bon geste","s":"Entraîne-toi d’abord","say":"Une bonne soudure prend environ 3 secondes. Entraîne-toi sur une vieille carte avant de toucher la mienne.","how":["Touche la pastille et la patte en même temps avec la panne, environ 2 secondes.","Apporte la soudure sur la jonction, pas sur le fer.","Retire le fil de soudure, puis le fer. Ne souffle pas dessus."],"care":["Un petit volcan brillant, c’est bon. Une boule ou un pont, c’est à refaire."],"fact":"Le flux nettoie le métal pendant que tu chauffes : c’est pour ça que la soudure coule mieux."},{"t":"Puces à pattes fines","s":"U8, U9, U7, U12","say":"Ces puces ont des pattes espacées de 0,65 mm seulement. Prends ton temps : c’est la mission la plus difficile, fais-la avec un adulte.","how":["Étame une seule pastille d’angle, pose la puce aux brucelles, réchauffe cette pastille.","Vérifie que chaque patte est sur sa pastille, puis soude l’angle opposé.","Mets du flux sur les rangées et fais glisser la panne. La tresse enlève les ponts."],"care":["Le point de la puce va sur le repère de broche 1 de la carte.","U7 et U12 se ressemblent : lis le marquage."],"fact":"Le PCA9685 (U8) commande 16 sorties PWM : 8 pour les moteurs et 8 pour la barrette J5."},{"t":"Puces moyennes","s":"U5, U3, U10, U11, U13, U14","say":"Pattes espacées de 1,27 mm : deux fois plus large, donc plus facile. L’une d’elles, U3, cache une pastille en dessous.","how":["Soude un angle, vérifie l’alignement, puis chaque patte.","Pour U3 (TP4056), retourne la carte et remplis de soudure le trou sous la puce.","Vérifie les quatre pilotes moteur un par un : ils ne sont pas tous dans le même sens."],"care":["Point de la broche 1 vers l’angle marqué, sur chaque puce."],"fact":"Le CH340C (U5) traduit l’USB de ton ordinateur en liaison série que l’ESP32 comprend."},{"t":"Petites puces et transistors","s":"U2, U4, U6, Q1–Q6","say":"De tout petits composants à 3 ou 6 pattes. Ils protègent l’alimentation et fabriquent le 3,3 V de mon cerveau.","how":["Étame une pastille, pose le composant, réchauffe pour le tenir.","Soude les autres pattes.","Un type à la fois : d’abord les AO3401A, puis les AO3400A."],"care":["AO3401A et AO3400A sont identiques à l’œil : garde les bandes séparées.","U2 et U4 se ressemblent aussi : vérifie le marquage."],"fact":"L’AP2112K (U6) transforme la tension de la batterie en 3,3 V bien stables."},{"t":"Diodes","s":"D1, D2, D7, D3, D4","say":"Une diode ne laisse passer le courant que dans un sens. Posée à l’envers, une partie de moi reste éteinte.","how":["Repère la bague sur la diode : ce côté est la cathode.","Tourne-la pour que la bague soit du côté de la barre dessinée sur la carte (marquée K ici).","Étame, pose, soude."],"care":["B5819W et 1N4148W ont la même taille : ne mélange pas les bandes."],"fact":"Une diode Schottky comme la B5819W perd moins de tension qu’une diode ordinaire."},{"t":"Résistances","s":"46 résistances, 10 valeurs","say":"Beaucoup de petites pièces, mais faciles : pas de sens à respecter. Une valeur à la fois !","how":["Commence par les 23 résistances de 10k : étame une pastille de chaque emplacement.","Pose chaque résistance et réchauffe la pastille étamée, puis soude l’autre côté.","Ensuite les autres valeurs, une bande à la fois."],"care":["R24 vaut 0 Ω : c’est juste un pont, mais il est indispensable."],"fact":"Les codes des résistances sont piégeux : une 10k à 1 % peut porter « 01C » et non « 103 »."},{"t":"Condensateurs","s":"50 petits condensateurs","say":"Ces petits réservoirs lissent le courant à côté de chaque puce. Ils ne portent aucune inscription.","how":["Ouvre une bande, pose toutes les pièces de cette valeur, referme-la.","Commence par les 100 nF à côté des puces.","Même geste que les résistances : étamer, poser, souder."],"care":["Un condensateur tombé ne peut plus être identifié : prends-en un neuf."],"fact":"Un 100 nF et un 10 µF se ressemblent exactement : seule l’étiquette de la bande les distingue."},{"t":"Les lumières","s":"LED de charge et 20 NeoPixels","say":"Place à mes lumières ! Deux LED montrent la charge, et 20 NeoPixels forment les anneaux autour de mes roues.","how":["LED de charge D5, D6 : le repère vert (cathode) vers la marque K.","NeoPixels : le coin coupé vers le repère de broche 1.","Touches courtes : quelques secondes par pastille, c’est du plastique."],"care":["Chaque NeoPixel peut être dans un sens différent : vérifie-les une par une."],"fact":"Chaque NeoPixel cache une LED rouge, une verte, une bleue et une petite puce qui écoute sa couleur."},{"t":"Prises USB-C et boutons","s":"J2, J4, SW1, SW4, SW5, C12","say":"Les broches de l’USB-C sont très serrées. Va doucement et cherche les ponts, avec un adulte.","how":["Soude d’abord les pattes métalliques pour tenir la prise bien droite.","Beaucoup de flux, puis les petites broches.","Ensuite les trois boutons et le gros condensateur C12 (+ vers la marque)."],"care":["Un pont dans une prise USB-C peut court-circuiter le port de l’ordinateur : teste avant de brancher.","Peu de flux près des boutons, sinon ils collent."],"fact":"J2 sert seulement à charger la batterie ; J4 transporte aussi les données vers le CH340C."},{"t":"Le test au multimètre","s":"Vérifie avant de continuer","say":"On vérifie ton travail. Un bip au mauvais endroit, c’est un court-circuit : mieux vaut le trouver maintenant.","how":["Mets le multimètre en mode bip (continuité).","Touche VBUS et GND : pas de bip. Pareil pour VSYS et +3V3.","Regarde chaque puce à la loupe."],"care":["Si ça bipe, cherche un pont et nettoie-le à la tresse."],"fact":"Les condensateurs font monter la mesure lentement : c’est normal, ce n’est pas un court-circuit."},{"t":"Connecteurs et supports","s":"Composants traversants","say":"Maintenant, des pièces dont les pattes traversent la carte. Mes modules viendront se brancher dans ces supports.","how":["Enfonce la pièce, retourne la carte, soude une patte.","Vérifie qu’elle est bien droite, puis soude les autres.","Coupe le surplus des pattes à la pince coupante."],"care":["Tiens la patte que tu coupes : les bouts de fil volent !","Un seul support OLED par côté : J10 ou J13, J11 ou J14."],"fact":"Grâce aux supports, on peut changer l’ESP32-CAM ou un capteur sans rien dessouder."},{"t":"Les gros composants","s":"Interrupteurs, buzzer, condensateurs, support de batterie","say":"Les plus grosses pièces passent en dernier, pour que la carte reste à plat pendant le travail.","how":["Interrupteurs de pare-chocs : levier vers l’extérieur, au-dessus du bord.","Gros condensateurs : la bande (−) à l’opposé de la pastille carrée (+).","Support de batterie : grosses pastilles, laisse-les bien chauffer."],"care":["Un condensateur à l’envers peut éclater.","Un seul interrupteur d’alimentation : SW2 ou SW3."],"fact":"La LDR (R46) change avec la lumière : je sais s’il fait jour ou nuit."},{"t":"Sous la carte","s":"4 NeoPixels dessous","say":"Retourne-moi doucement. Quatre lumières de plus vont dessous.","how":["Pose la carte sur de la mousse pour ne pas écraser les composants du dessus.","Même méthode que pour les NeoPixels du dessus.","Laisse le pont JP1 ouvert."],"care":["Vu de dessous, tout est en miroir : suis les repères de la carte."],"fact":"Avec les lumières dessous, le sol s’éclaire là où je roule."},{"t":"Modules et mécanique","s":"Cerveau, servos, moteurs, roues","say":"On y est presque ! Branche mon cerveau, puis mes muscles : servos, moteurs et roues.","how":["Enfiche l’ESP32-CAM, caméra vers l’avant.","Soude les deux fils de chaque moteur sur les pastilles proches de lui.","Monte les servos, la roue folle et la batterie 18650 (+ sur +)."],"care":["Utilise le HC-SR04P en 3,3 V, pas celui en 5 V.","La batterie en dernier, et dans le bon sens."],"fact":"L’ESP32-CAM a une caméra et le Wi-Fi : je pourrai filmer et envoyer la vidéo."},{"t":"Premier allumage","s":"Réveille NEO","say":"Le grand moment : allume-moi ! La première fois, fais-le avec un adulte.","how":["Appuie sur le bouton SW2 (ou l’interrupteur SW3).","Mesure +3V3 : environ 3,3 V.","Pour charger mon programme : maintiens BOOT, éteins puis rallume, relâche, téléverse par J4."],"care":["Si quelque chose chauffe ou sent le brûlé, éteins tout de suite.","Les 24 NeoPixels en blanc à fond tirent environ 1,4 A : garde une luminosité faible."],"fact":"Tu viens de souder 187 composants. C’est une vraie carte électronique !"}],"ar":[{"t":"جهّز ورشتك","s":"الأدوات والسلامة","say":"مرحبًا، أنا NEO. قبل أن نسخّن أي شيء، لنجهّز مكان عمل آمنًا: ستستعمل أداة تتجاوز حرارتها 300 °م.","how":["أخرج الأدوات التي في الصورة: الكاوية، القصدير، الفلكس، الملقط، شريط الشفط، العدسة المكبرة، الملتيميتر.","اضبط الكاوية على نحو 330–350 °م (قصدير بالرصاص) وأعدها دائمًا إلى حاملها.","اعمل قرب نافذة أو مع مروحة: دخان الفلكس لا يُستنشق."],"care":["في المرة الأولى اعمل مع شخص بالغ، والبس نظارات واقية.","اغسل يديك بعد اللحام، خاصة مع القصدير الذي فيه رصاص."],"fact":"القصدير بالرصاص ينصهر عند 183 °م، لكن رأس الكاوية يتجاوز 300 °م: لا تلمس الجزء المعدني أبدًا."},{"t":"تعلّم الحركة الصحيحة","s":"تدرّب أولًا","say":"اللحام الجيد يستغرق نحو 3 ثوانٍ. تدرّب على لوحة قديمة قبل أن تلمس لوحتي.","how":["المس الوسادة والرجل معًا برأس الكاوية، نحو ثانيتين.","قرّب القصدير من نقطة الالتقاء، لا من الكاوية.","أبعد سلك القصدير، ثم الكاوية. ولا تنفخ عليه."],"care":["بركان صغير لامع يعني لحامًا جيدًا. الكرة أو الجسر يجب إعادتهما."],"fact":"الفلكس ينظّف المعدن أثناء التسخين: لذلك يسيل القصدير أفضل معه."},{"t":"شرائح الأرجل الدقيقة","s":"U8، U9، U7، U12","say":"أرجل هذه الشرائح متباعدة 0.65 مم فقط. خذ وقتك: هذه أصعب مهمة، فاعملها مع شخص بالغ.","how":["ضع القصدير على وسادة زاوية واحدة، ضع الشريحة بالملقط، ثم أعد تسخين تلك الوسادة.","تأكد أن كل رجل فوق وسادتها، ثم الحِم الزاوية المقابلة.","ضع الفلكس على الصفوف ومرّر رأس الكاوية. شريط الشفط يزيل الجسور."],"care":["نقطة الشريحة تتجه إلى علامة الرجل 1 على اللوحة.","U7 وU12 متشابهتان: اقرأ الكتابة عليهما."],"fact":"الشريحة PCA9685 ‏(U8) تتحكم في 16 مخرج PWM: 8 للمحركات و8 للدبوس J5."},{"t":"شرائح متوسطة","s":"U5، U3، U10، U11، U13، U14","say":"أرجل متباعدة 1.27 مم: ضعف المسافة، فهي أسهل. إحداها، U3، تخفي وسادة تحتها.","how":["الحِم زاوية، تحقق من المحاذاة، ثم كل رجل.","بالنسبة لـ U3 ‏(TP4056)، اقلب اللوحة واملأ الثقب تحتها بالقصدير.","تحقق من مشغّلات المحركات الأربعة واحدًا واحدًا: ليست كلها في الاتجاه نفسه."],"care":["نقطة الرجل 1 نحو الزاوية المعلَّمة، في كل شريحة."],"fact":"الشريحة CH340C ‏(U5) تترجم USB الحاسوب إلى اتصال تسلسلي يفهمه ESP32."},{"t":"شرائح صغيرة وترانزستورات","s":"U2، U4، U6، Q1–Q6","say":"قطع صغيرة جدًا بثلاث إلى ست أرجل. تحمي التغذية وتصنع جهد 3.3 فولت لدماغي.","how":["ضع القصدير على وسادة، ضع القطعة، أعد التسخين لتثبيتها.","الحِم الأرجل الأخرى.","نوع واحد في كل مرة: AO3401A أولًا، ثم AO3400A."],"care":["AO3401A وAO3400A متطابقان في الشكل: أبقِ الشريطين منفصلين.","U2 وU4 متشابهتان أيضًا: تحقق من الكتابة."],"fact":"المنظّم AP2112K ‏(U6) يحوّل جهد البطارية إلى 3.3 فولت ثابتة."},{"t":"الديودات","s":"D1، D2، D7، D3، D4","say":"الديود يمرّر التيار في اتجاه واحد فقط. إذا وضعته بالعكس، يبقى جزء مني مطفأً.","how":["ابحث عن الحلقة على الديود: تلك الجهة هي الكاثود.","أدِره لتكون الحلقة جهة الخط المرسوم على اللوحة (المعلَّم K هنا).","ضع القصدير، ثم القطعة، ثم الحِم."],"care":["B5819W و1N4148W بالحجم نفسه: لا تخلط بين الشريطين."],"fact":"ديود شوتكي مثل B5819W يضيّع جهدًا أقل من الديود العادي."},{"t":"المقاومات","s":"46 مقاومة، 10 قيم","say":"قطع صغيرة كثيرة، لكنها سهلة: لا اتجاه لها. قيمة واحدة في كل مرة!","how":["ابدأ بمقاومات 10k الـ23: ضع القصدير على وسادة واحدة في كل مكان.","ضع كل مقاومة وأعد تسخين الوسادة، ثم الحِم الجهة الأخرى.","ثم القيم الأخرى، شريطًا واحدًا في كل مرة."],"care":["R24 قيمتها 0 أوم: مجرد وصلة، لكنها ضرورية."],"fact":"رموز المقاومات قد تخدع: مقاومة 10k بدقة 1% قد يُكتب عليها «01C» لا «103»."},{"t":"المكثفات","s":"50 مكثفًا صغيرًا","say":"هذه الخزانات الصغيرة تنعّم التيار بجانب كل شريحة. لا يُكتب عليها أي شيء.","how":["افتح شريطًا، ضع كل قطع تلك القيمة، ثم أغلقه.","ابدأ بمكثفات 100 nF المجاورة للشرائح.","الحركة نفسها كالمقاومات: قصدير، وضع، لحام."],"care":["المكثف الذي يسقط لا يمكن التعرف عليه: خذ واحدًا جديدًا."],"fact":"مكثف 100 nF ومكثف 10 µF متطابقان في الشكل: ملصق الشريط وحده يفرّق بينهما."},{"t":"الأضواء","s":"مصابيح الشحن و20 NeoPixel","say":"جاء دور أضوائي! مصباحان يبيّنان الشحن، و20 مصباح NeoPixel تصنع الحلقات حول عجلاتي.","how":["مصباحا الشحن D5 وD6: العلامة الخضراء (الكاثود) نحو علامة K.","NeoPixel: الزاوية المقطوعة نحو علامة الرجل 1.","لمسات قصيرة: ثوانٍ قليلة لكل وسادة، فهي بلاستيكية."],"care":["قد يكون لكل NeoPixel اتجاه مختلف: تحقق منها واحدة واحدة."],"fact":"كل NeoPixel تخفي مصباحًا أحمر وأخضر وأزرق وشريحة صغيرة تستمع إلى لونها."},{"t":"منافذ USB-C والأزرار","s":"J2، J4، SW1، SW4، SW5، C12","say":"أرجل USB-C متقاربة جدًا. تمهّل وابحث عن الجسور، مع شخص بالغ.","how":["الحِم الألسنة المعدنية أولًا لتثبيت المنفذ مستقيمًا.","فلكس بكثرة، ثم الأرجل الصغيرة.","ثم الأزرار الثلاثة والمكثف الكبير C12 (الموجب نحو العلامة)."],"care":["جسر في منفذ USB-C قد يقصر منفذ الحاسوب: اختبر قبل التوصيل.","قليل من الفلكس قرب الأزرار، وإلا التصقت."],"fact":"J2 للشحن فقط؛ أما J4 فينقل البيانات أيضًا إلى CH340C."},{"t":"الاختبار بالملتيميتر","s":"تحقق قبل المتابعة","say":"لنتحقق من عملك. صفارة في المكان الخطأ تعني دارة قصيرة: الأفضل أن تجدها الآن.","how":["ضع الملتيميتر على وضع الصفارة (الاستمرارية).","المس VBUS وGND: لا صفارة. وكذلك VSYS و+3V3.","انظر إلى كل شريحة بالعدسة المكبرة."],"care":["إن صفّر، ابحث عن جسر ونظّفه بشريط الشفط."],"fact":"المكثفات تجعل القراءة ترتفع ببطء: هذا طبيعي، وليس دارة قصيرة."},{"t":"الموصلات والمقابس","s":"قطع بأرجل تخترق اللوحة","say":"الآن قطع تخترق أرجلها اللوحة. ستُوصل وحداتي في هذه المقابس.","how":["أدخل القطعة، اقلب اللوحة، الحِم رجلًا واحدة.","تأكد أنها مستقيمة، ثم الحِم البقية.","اقطع الزائد من الأرجل بالقطّاعة."],"care":["أمسك الرجل التي تقطعها: قطع السلك تتطاير!","مقبس OLED واحد لكل جهة: J10 أو J13، وJ11 أو J14."],"fact":"بفضل المقابس يمكن تبديل ESP32-CAM أو حسّاس دون فك أي لحام."},{"t":"القطع الكبيرة","s":"مفاتيح، طنّان، مكثفات، حامل البطارية","say":"القطع الأكبر في الأخير، كي تبقى اللوحة مستوية أثناء العمل.","how":["مفاتيح المصدّات: الذراع إلى الخارج فوق الحافة.","المكثفات الكبيرة: الشريط (−) بعيدًا عن الوسادة المربعة (+).","حامل البطارية: وسادات كبيرة، اتركها تسخن جيدًا."],"care":["مكثف معكوس قد ينفجر.","مفتاح تشغيل واحد فقط: SW2 أو SW3."],"fact":"المقاومة الضوئية R46 تتغير مع الضوء: أعرف إن كان نهارًا أو ليلًا."},{"t":"تحت اللوحة","s":"4 مصابيح NeoPixel في الأسفل","say":"اقلبني بلطف. أربعة أضواء أخرى توضع في الأسفل.","how":["ضع اللوحة على إسفنج كي لا تُسحق القطع العلوية.","الطريقة نفسها كمصابيح الوجه العلوي.","اترك الوصلة JP1 مفتوحة."],"care":["من الأسفل كل شيء معكوس: اتبع العلامات على اللوحة."],"fact":"مع الأضواء تحتي، تضيء الأرض حيث أسير."},{"t":"الوحدات والميكانيك","s":"الدماغ، السيرفوهات، المحركات، العجلات","say":"اقتربنا! أدخل دماغي، ثم ركّب عضلاتي: السيرفوهات والمحركات والعجلات.","how":["أدخل ESP32-CAM، والكاميرا إلى الأمام.","الحِم سلكَي كل محرك على الوسادات القريبة منه.","ركّب السيرفوهات والعجلة الكروية وبطارية 18650 (الموجب على الموجب)."],"care":["استعمل HC-SR04P بجهد 3.3 فولت، لا نسخة 5 فولت.","البطارية في الأخير، وفي الاتجاه الصحيح."],"fact":"وحدة ESP32-CAM فيها كاميرا وWi-Fi: سأتمكن من بث الفيديو."},{"t":"التشغيل الأول","s":"أيقظ NEO","say":"اللحظة الكبرى: شغّلني! في المرة الأولى، افعلها مع شخص بالغ.","how":["اضغط زر التشغيل SW2 (أو المفتاح المنزلق SW3).","قِس +3V3: نحو 3.3 فولت.","لتحميل برنامجي: اضغط BOOT مع الاستمرار، أطفئ وشغّل، حرّر الزر، ثم ارفع البرنامج عبر J4."],"care":["إن سخن شيء أو ظهرت رائحة احتراق، أطفئ فورًا.","الـ24 NeoPixel بالأبيض الكامل تستهلك نحو 1.4 أمبير: أبقِ السطوع منخفضًا."],"fact":"لقد لحمت للتو 187 قطعة. هذه لوحة إلكترونية حقيقية!"}]},"diag":{"tools":{"en":["Your tool kit",["Soldering iron","Solder wire","Flux pen","Tweezers","Desoldering wick","Magnifier","Multimeter"]],"fr":["Ta boîte à outils",["Fer à souder","Fil de soudure","Stylo de flux","Brucelles","Tresse à dessouder","Loupe","Multimètre"]],"ar":["صندوق أدواتك",["كاوية اللحام","سلك القصدير","قلم الفلكس","الملقط","شريط الشفط","العدسة المكبرة","الملتيميتر"]]},"safety":{"en":["Four safety rules",["Safety glasses on","Iron always in its stand","Fresh air: open a window","Wash your hands after"]],"fr":["Quatre règles de sécurité",["Lunettes sur le nez","Le fer toujours sur son support","De l’air : ouvre la fenêtre","Lave-toi les mains après"]],"ar":["أربع قواعد للسلامة",["البس النظارات الواقية","الكاوية دائمًا في حاملها","هواء نقي: افتح النافذة","اغسل يديك بعد العمل"]]},"solder4":{"en":["A joint in 4 moves",["Heat pad and leg (2 s)","Feed the solder","Pull the solder wire away","Pull the iron away: shiny cone"]],"fr":["Une soudure en 4 gestes",["Chauffe pastille et patte (2 s)","Apporte la soudure","Retire le fil de soudure","Retire le fer : cône brillant"]],"ar":["لحام في 4 حركات",["سخّن الوسادة والرجل (ثانيتان)","قرّب القصدير","أبعد سلك القصدير","أبعد الكاوية: مخروط لامع"]]},"joints":{"en":["Good joint or not?",["Shiny volcano: perfect","Ball: not hot enough","Bridge: two legs joined"]],"fr":["Bonne soudure ou pas ?",["Volcan brillant : parfait","Boule : pas assez chauffé","Pont : deux pattes collées"]],"ar":["لحام جيد أم لا؟",["بركان لامع: ممتاز","كرة: تسخين غير كافٍ","جسر: رجلان ملتصقتان"]]},"pin1":{"en":["Which way round?",["Dot away from the mark: wrong","Dot on the pin-1 mark: right"]],"fr":["Dans quel sens ?",["Point loin du repère : faux","Point sur le repère broche 1 : juste"]],"ar":["في أي اتجاه؟",["النقطة بعيدة عن العلامة: خطأ","النقطة على علامة الرجل 1: صحيح"]]},"bridge":{"en":["Removing a bridge",["A blob joins two legs","Press wick on it with the iron","The wick soaks up the extra solder"]],"fr":["Enlever un pont",["Une goutte relie deux pattes","Appuie la tresse avec le fer","La tresse boit la soudure en trop"]],"ar":["إزالة جسر",["قطرة تصل رجلين","اضغط شريط الشفط بالكاوية","الشريط يمتص القصدير الزائد"]]},"smd":{"en":["A small part in 3 moves",["Tin one pad","Place it with tweezers, reheat","Solder the other side"]],"fr":["Un petit composant en 3 gestes",["Étame une pastille","Pose aux brucelles, réchauffe","Soude l’autre côté"]],"ar":["قطعة صغيرة في 3 حركات",["ضع القصدير على وسادة","ضعها بالملقط وأعد التسخين","الحِم الجهة الأخرى"]]},"polar":{"en":["Parts with a direction",["Diode: band = cathode (K)","LED: green mark = cathode (K)","Capacitor: stripe = −, square pad = +"]],"fr":["Composants qui ont un sens",["Diode : bague = cathode (K)","LED : repère vert = cathode (K)","Condensateur : bande = −, pastille carrée = +"]],"ar":["قطع لها اتجاه",["الديود: الحلقة = الكاثود (K)","المصباح LED: العلامة الخضراء = الكاثود (K)","المكثف: الشريط = −، الوسادة المربعة = +"]]},"rgb":{"en":["Inside a NeoPixel",["Red, green and blue LEDs and a tiny chip","Data passes from LED to LED","One bad joint: the rest stays dark"]],"fr":["Dans une NeoPixel",["LED rouge, verte, bleue et une petite puce","Les données passent de LED en LED","Une soudure ratée : la suite reste éteinte"]],"ar":["داخل NeoPixel",["مصابيح حمراء وخضراء وزرقاء وشريحة صغيرة","البيانات تنتقل من مصباح إلى آخر","لحام سيئ واحد: ما بعده يبقى مطفأً"]]},"meter":{"en":["The beep test",["VBUS to GND: no beep, all good","Beep: there is a short, find it"]],"fr":["Le test du bip",["VBUS–GND : pas de bip, tout va bien","Bip : il y a un court-circuit, cherche-le"]],"ar":["اختبار الصفارة",["VBUS مع GND: لا صفارة، كل شيء جيد","صفارة: هناك دارة قصيرة، ابحث عنها"]]},"tht":{"en":["Through-hole in 3 moves",["Push the legs through the holes","Solder under the board","Cut the extra leg length"]],"fr":["Traversant en 3 gestes",["Passe les pattes dans les trous","Soude sous la carte","Coupe le surplus des pattes"]],"ar":["القطع المخترقة في 3 حركات",["أدخل الأرجل في الثقوب","الحِم تحت اللوحة","اقطع الزائد من الأرجل"]]},"flip":{"en":["Flip the board",["Top side done","Turn it over onto foam"]],"fr":["Retourne la carte",["Face du dessus terminée","Retourne-la sur de la mousse"]],"ar":["اقلب اللوحة",["انتهى الوجه العلوي","اقلبها على إسفنج"]]},"plug":{"en":["Plugging in a module",["Line the pins up with the socket","Press straight down: click"]],"fr":["Brancher un module",["Aligne les broches sur le support","Appuie bien droit : clic"]],"ar":["توصيل وحدة",["حاذِ الأرجل مع المقبس","اضغط باستقامة: تك"]]},"power":{"en":["Wake NEO up",["Battery in, + to +","Press the power button","The lights come on!"]],"fr":["Réveille NEO",["Batterie en place, + sur +","Appuie sur le bouton marche","Les lumières s’allument !"]],"ar":["أيقظ NEO",["البطارية في مكانها، + على +","اضغط زر التشغيل","الأضواء تشتعل!"]]}},"ui":{"en":{"title":"Build NEO’s brain","sub":"The robot’s board, soldered in 16 missions. For makers aged 14 and up.","done":"{n} of {m} missions done","level":"Difficulty","adult":"With an adult","neo":"NEO says","how":"How to do it","care":"Be careful","fact":"Did you know?","parts":"Parts for this mission","pics":"The workshop in pictures","complete":"Mission done!","undo":"Not done yet","next":"Next mission","prev":"Previous","bravo":"Well done! Mission complete","allDone":"NEO is ready. Well done!","top":"Top side","bottom":"Bottom side (mirrored)","loading":"Loading the board…","loadErr":"Could not load the board: ","tap":"Tick each part once it is soldered.","mission":"Mission {i} of {n}","module":"ESP32-CAM module","sockets":"ESP32-CAM sockets","cell":"18650 battery","wires":"Motor wires","orChip":"or {r}","expert":"Detailed guide for adults","allParts":"All placed"},"fr":{"title":"Construis le cerveau de NEO","sub":"La carte du robot, soudée en 16 missions. Pour les makers dès 14 ans.","done":"{n} missions sur {m} réussies","level":"Difficulté","adult":"Avec un adulte","neo":"NEO te dit","how":"Comment faire","care":"Attention","fact":"Le savais-tu ?","parts":"Composants de la mission","pics":"L’atelier en images","complete":"Mission réussie !","undo":"Pas encore fini","next":"Mission suivante","prev":"Précédente","bravo":"Bravo ! Mission réussie","allDone":"NEO est prêt. Bravo !","top":"Face du dessus","bottom":"Face du dessous (en miroir)","loading":"Chargement de la carte…","loadErr":"Impossible de charger la carte : ","tap":"Coche chaque composant une fois soudé.","mission":"Mission {i} sur {n}","module":"Module ESP32-CAM","sockets":"Supports ESP32-CAM","cell":"Batterie 18650","wires":"Fils des moteurs","orChip":"ou {r}","expert":"Guide détaillé pour adultes","allParts":"Tout est posé"},"ar":{"title":"ابنِ دماغ NEO","sub":"لوحة الروبوت تُلحم في 16 مهمة. للصانعين من عمر 14 سنة فما فوق.","done":"{n} من {m} مهام مكتملة","level":"الصعوبة","adult":"مع شخص بالغ","neo":"NEO يقول","how":"طريقة العمل","care":"انتبه","fact":"هل تعلم؟","parts":"قطع هذه المهمة","pics":"الورشة بالصور","complete":"اكتملت المهمة!","undo":"لم تكتمل بعد","next":"المهمة التالية","prev":"السابقة","bravo":"أحسنت! اكتملت المهمة","allDone":"NEO جاهز. أحسنت!","top":"الوجه العلوي","bottom":"الوجه السفلي (معكوس)","loading":"جارٍ تحميل اللوحة…","loadErr":"تعذّر تحميل اللوحة: ","tap":"علّم كل قطعة بعد لحامها.","mission":"المهمة {i} من {n}","module":"وحدة ESP32-CAM","sockets":"مقابس ESP32-CAM","cell":"بطارية 18650","wires":"أسلاك المحركات","orChip":"أو {r}","expert":"الدليل المفصّل للكبار","allParts":"كل القطع مركّبة"}}};</script>
+<script src="board-render.js"></script>
+<script>
+{
+const K = window.KIDS, N = K.meta.length;
+const ALT = {J10:'J13',J11:'J14',J23:'J24',SW2:'SW3',C13:'C16',C14:'C15'};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)) } catch (e) { return null } };
+let lang = store('neo-kids-lang'); if (!K.ui[lang]) lang = 'fr';
+let cur = 0, vb = [0, 0, 100, 100], vbTarget = null, sayTimer = 0;
+const done = new Set(store('neo-kids-done') || []), ticks = store('neo-kids-ticks') || {};
+const T = (k, v = {}) => String(K.ui[lang][k] ?? K.ui.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x]);
+const M = i => ({...K.meta[i], ...K.T[lang][i]});
+const parse = r => { const [ref, mode] = r.split('@'); return {ref, mode: mode || ''} };
+const items = i => K.meta[i].refs.map(r => ({r, ...parse(r)})).filter(o => P[o.ref]);
+const allItems = () => K.meta.flatMap((m, i) => m.refs.map(r => ({i, r, ...parse(r)})));
+const sideOf = i => K.meta[i].side || 'F';
+labels = 'val';
+
+/* ---------- board camera ---------- */
+function frameFor(i) {
+  const its = items(i); let pts = [];
+  if (!its.length) { const [bx, by, bw, bh] = D.box; pts = [[bx - 4, by - 4], [bx + bw + 4, by + bh + 4]] }
+  else its.forEach(o => P[o.ref].body.forEach(q => pts.push(q)));
+  if (sideOf(i) === 'B') pts = pts.map(q => [2 * cx - q[0], q[1]]);
+  let x0 = Math.min(...pts.map(q => q[0])), x1 = Math.max(...pts.map(q => q[0])), y0 = Math.min(...pts.map(q => q[1])), y1 = Math.max(...pts.map(q => q[1]));
+  const pad = its.length ? 6 : 0, mn = 30;
+  x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+  if (x1 - x0 < mn) { const m = (x0 + x1) / 2; x0 = m - mn / 2; x1 = m + mn / 2 }
+  if (y1 - y0 < mn) { const m = (y0 + y1) / 2; y0 = m - mn / 2; y1 = m + mn / 2 }
+  const st = $('stage'), W = st.clientWidth, H = st.clientHeight, top = 44, avail = Math.max(80, H - top - 10);
+  let w = x1 - x0, h = y1 - y0;
+  if (w / h > W / avail) { const nh = w * avail / W; y0 -= (nh - h) / 2; h = nh } else { const nw = h * W / avail; x0 -= (nw - w) / 2; w = nw }
+  const mm = h / avail;
+  return [x0, y0 - top * mm, w, H * mm];
+}
+function setVB(v) { vb = v; $('board').setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')) }
+function animateCam(target, ms) {
+  if (reduce || !ms) { setVB(target); return }
+  const from = vb.slice(), t0 = performance.now(), ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+  vbTarget = target;
+  const tick = now => { if (vbTarget !== target) return;
+    const t = Math.min(1, (now - t0) / ms), e = ease(t);
+    setVB(from.map((f, k) => f + (target[k] - f) * e)); if (t < 1) requestAnimationFrame(tick) };
+  requestAnimationFrame(tick);
+}
+function setSide(sd, animate) {
+  if (sd === side) return Promise.resolve();
+  const swap = () => { side = sd; worldF.style.display = sd === 'F' ? 'inline' : 'none'; worldB.style.display = sd === 'B' ? 'inline' : 'none'; $('sidel').textContent = T(sd === 'F' ? 'top' : 'bottom') };
+  if (!animate || reduce) { swap(); return Promise.resolve() }
+  const f = $('flip');
+  return new Promise(res => { f.style.transform = 'rotateY(90deg)';
+    setTimeout(() => { swap(); f.style.transition = 'transform .3s ease-out'; f.style.transform = 'rotateY(0deg)';
+      setTimeout(() => { f.style.transition = ''; res() }, 320) }, 290) });
+}
+
+/* ---------- parts on the board ---------- */
+function partGroup(o, now) {
+  const p = P[o.ref]; if (!p) return '';
+  const sh = o.mode === 'wire' || o.mode === 'socket' ? '' : `<polygon points="${p.body.map(q => (q[0] + .35).toFixed(2) + ',' + (q[1] + .55).toFixed(2)).join(' ')}" fill="#000" opacity=".35"/>`;
+  return `<g class="part" data-r="${esc(o.ref)}" data-k="${esc(o.r)}">${sh}${bodySvg(p, o.mode)}<polygon points="${p.body.map(q => q.join(',')).join(' ')}" fill="none"${now ? ' class="now"' : ''}/>${labelSvg(p, o.mode)}</g>`;
+}
+function markSvg(i) {
+  let h = '';
+  items(i).forEach(o => {
+    const p = P[o.ref]; if (!p.pin1 || o.mode) return;
+    const k = kind(p.fp), [x, y] = centre(p), q = p.pin1, n = Math.hypot(q[0] - x, q[1] - y) || 1;
+    const gx = q[0] + (q[0] - x) / n * 1.3, gy = q[1] + (q[1] - y) / n * 1.3;
+    const g = ['ecap', 'rcap', 'bat'].includes(k) ? '+' : ['diode', 'led'].includes(k) ? 'K' : ['ic', 'pix', 'header', 'socket', 'jst'].includes(k) ? '1' : '';
+    if (!g) return;
+    const mir = sideOf(i) === 'B' ? ' scale(-1 1)' : '', fs = k === 'rcap' || k === 'bat' ? 3 : 1.3;
+    h += circ(q[0], q[1], .55, 'none', 'stroke="#ffd400" stroke-width=".25"') +
+      `<text transform="translate(${gx.toFixed(2)} ${gy.toFixed(2)})${mir}" font-size="${fs}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#ffd400" stroke="#000a" stroke-width="${fs * .12}" paint-order="stroke">${g}</text>`;
+  });
+  return h;
+}
+function render(i, animate) {
+  ['F', 'B'].forEach(sd => { $('parts' + sd).innerHTML = ''; $('marks' + sd).innerHTML = ''; $('ghost' + sd).innerHTML = '' });
+  const all = allItems(), before = all.filter(o => o.i < i), now = all.filter(o => o.i === i);
+  const put = (o, isNow) => { const p = P[o.ref]; if (p) $('parts' + p.side).insertAdjacentHTML('beforeend', partGroup(o, isNow)) };
+  before.forEach(o => put(o, false));
+  Object.values(padEls).flat().forEach(g => g.classList.remove('sold'));
+  before.forEach(o => (padEls[o.ref] || []).forEach(g => g.classList.add('sold')));
+  now.forEach(o => put(o, true));
+  $('marks' + sideOf(i)).innerHTML = markSvg(i);
+  $('ghost' + sideOf(i)).innerHTML = items(i).filter(o => ALT[o.ref] && P[ALT[o.ref]]).map(o =>
+    `<polygon points="${P[ALT[o.ref]].body.map(q => q.join(',')).join(' ')}" fill="#38c8ff22" stroke="#38c8ff" stroke-width=".3" stroke-dasharray="1 .7"/>`).join('');
+  const els = now.map(o => $('parts' + (P[o.ref] ? P[o.ref].side : 'F')).querySelector(`[data-k="${CSS.escape(o.r)}"]`)).filter(Boolean);
+  const total = Math.min(1800, 70 * els.length + 400);
+  els.forEach((el, k) => {
+    const delay = (els.length > 1 ? k * (total - 450) / (els.length - 1) : 0) + 700;
+    const ref = el.dataset.r, mode = el.dataset.k.split('@')[1] || '';
+    const solder = () => { if (mode !== 'module' && mode !== 'cell') (padEls[ref] || []).forEach(g => g.classList.add('sold')) };
+    if (animate && !reduce) {
+      el.style.transformBox = 'fill-box'; el.style.transformOrigin = 'center';
+      el.animate([{transform: 'translateY(-14px) scale(1.8)', opacity: 0}, {transform: 'scale(1.08)', opacity: 1, offset: .7}, {transform: 'scale(1)', opacity: 1}],
+        {duration: 520, delay, easing: 'ease-out', fill: 'backwards'});
+      setTimeout(solder, delay + 650);
+    } else solder();
+  });
+}
+
+/* ---------- animated technique diagrams (viewBox 320 x 190) ---------- */
+const INK = '#1d1a2b', PAD = '#d6b45e', SOL = '#e4e8ec', RED = '#a8171f';
+const fm = o => ` data-m='${JSON.stringify(o)}'`;
+const only = (k, t) => fm(k ? {0: 'none', [k]: t, [k + 1]: 'none'} : {0: t, 1: 'none'});
+const iron = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0L-4.5 -20H4.5Z" fill="#9aa1ad" stroke="${INK}" stroke-width="1.5"/><rect x="-3.5" y="-62" width="7" height="42" fill="#c4cad3" stroke="${INK}" stroke-width="1.5"/><rect x="-9" y="-122" width="18" height="62" rx="7" fill="#ff6b4a" stroke="${INK}" stroke-width="2.5"/><path d="M0 -122q0 -30 26 -44" fill="none" stroke="${INK}" stroke-width="3"/></g>`;
+const ok = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="17" fill="#2ec4a0" stroke="${INK}" stroke-width="3"/><path d="M-8 0l5 6 11-12" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const no = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="17" fill="#ff4d4d" stroke="${INK}" stroke-width="3"/><path d="M-6.5 -6.5l13 13M6.5 -6.5l-13 13" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></g>`;
+const star = (x, y) => `<path class="tw" d="M${x} ${y - 9}l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#ffd400" stroke="${INK}" stroke-width="1.2"/>`;
+const bg = (fill = RED) => `<rect x="8" y="8" width="304" height="174" rx="12" fill="${fill}"/>`;
+const braid = `<defs><pattern id="braid" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#c8732c"/><path d="M0 0V6" stroke="#8a4b14" stroke-width="2"/></pattern></defs>`;
+const tile = (k, x, y, w, h, icon) => `<g${only(k, 'scale(1.08)')}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#fff" stroke="${INK}" stroke-width="2.5"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#ffc93c" stroke="${INK}" stroke-width="2.5" data-f="${k}"/><text x="${x + 10}" y="${y + 18}" font-size="13" font-weight="800" fill="${INK}">${k + 1}</text><g transform="translate(${x + w / 2} ${y + h / 2 + 4})">${icon}</g></g>`;
+const thtLeg = (cx, cone) => `<rect x="${cx - 10}" y="118" width="20" height="22" fill="#2d3034"/><rect x="${cx - 22}" y="113" width="12" height="5" fill="${PAD}"/><rect x="${cx + 10}" y="113" width="12" height="5" fill="${PAD}"/><rect x="${cx - 3}" y="66" width="6" height="86" fill="#b9bec6" stroke="${INK}" stroke-width="1"/>` + (cone || '');
+const DG = {
+ tools: {n: 7, dur: 1700, svg: () => braid + [
+   `<g transform="rotate(40)"><path d="M0 -30q0 -14 14 -18" fill="none" stroke="${INK}" stroke-width="2.5"/><rect x="-6" y="-30" width="12" height="28" rx="5" fill="#ff6b4a" stroke="${INK}" stroke-width="2"/><rect x="-2.5" y="-2" width="5" height="16" fill="#c4cad3" stroke="${INK}" stroke-width="1.2"/><path d="M-2.5 14L0 24 2.5 14z" fill="#9aa1ad"/></g>`,
+   `<circle r="22" fill="#c4cad3" stroke="${INK}" stroke-width="2.5"/><circle r="15" fill="none" stroke="#8c95a0" stroke-width="7"/><circle r="6" fill="${INK}"/><path d="M14 14q8 6 10 14" fill="none" stroke="#8c95a0" stroke-width="3" stroke-linecap="round"/>`,
+   `<g transform="rotate(-30)"><rect x="-7" y="-28" width="14" height="40" rx="4" fill="#ffc93c" stroke="${INK}" stroke-width="2.5"/><rect x="-7" y="-28" width="14" height="10" rx="3" fill="${INK}"/><path d="M-4 12h8l-4 12z" fill="#3fa7f5" stroke="${INK}" stroke-width="1.5"/></g>`,
+   `<path d="M-3 -30L-11 28M3 -30L11 28" stroke="#8a929c" stroke-width="5" stroke-linecap="round"/><rect x="-6" y="-34" width="12" height="9" rx="3" fill="${INK}"/>`,
+   `<circle r="20" fill="#f5f0dc" stroke="${INK}" stroke-width="2.5"/><circle r="7" fill="${INK}"/><rect x="-24" y="12" width="48" height="12" rx="2" fill="url(#braid)" stroke="${INK}" stroke-width="1.5"/>`,
+   `<path d="M7 7L20 20" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><circle cx="-4" cy="-4" r="15" fill="#bfe8ff" stroke="${INK}" stroke-width="4"/><path d="M-12 -8q3 -7 9 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+   `<rect x="-16" y="-26" width="32" height="50" rx="6" fill="#ffc93c" stroke="${INK}" stroke-width="2.5"/><rect x="-11" y="-20" width="22" height="12" rx="2" fill="#2c3a2e"/><circle cy="8" r="8" fill="${INK}"/><path d="M0 8l4 -5" stroke="#fff" stroke-width="2"/>`
+ ].map((ic, k) => k < 4 ? tile(k, 12 + k * 76, 10, 66, 80, ic) : tile(k, 50 + (k - 4) * 76, 100, 66, 80, ic)).join('')},
+ safety: {n: 4, dur: 2000, svg: () => [
+   `<circle cx="-15" r="13" fill="#bfe8ff" stroke="${INK}" stroke-width="3"/><circle cx="15" r="13" fill="#bfe8ff" stroke="${INK}" stroke-width="3"/><path d="M-2 0q2 -4 4 0M-28 -2l-8 -6M28 -2l8 -6" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+   `<rect x="-26" y="26" width="52" height="8" rx="3" fill="${INK}"/><path d="M-4 26l-10 -18M4 26l10 -18" stroke="${INK}" stroke-width="3"/><path d="M-14 8q14 -12 28 0M-17 -2q17 -12 34 0M-20 -12q20 -12 40 0" fill="none" stroke="#8a929c" stroke-width="3"/><g transform="translate(0 -4) rotate(-50)"><rect x="-5" y="-36" width="10" height="26" rx="4" fill="#ff6b4a" stroke="${INK}" stroke-width="2"/><rect x="-2" y="-10" width="4" height="20" fill="#c4cad3"/></g>`,
+   `<rect x="-26" y="-30" width="34" height="58" rx="3" fill="#bfe8ff" stroke="${INK}" stroke-width="3"/><path d="M-9 -30v58M-26 -1h34" stroke="${INK}" stroke-width="2.5"/><path class="air" d="M12 -14q6 -5 12 0t12 0M12 0q6 -5 12 0t12 0M12 14q6 -5 12 0t12 0" fill="none" stroke="#3fa7f5" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6"/>`,
+   `<g><path class="drop" d="M-14 -34q4 6 4 9a4 4 0 0 1 -8 0q0 -3 4 -9z" fill="#3fa7f5"/><path class="drop" d="M0 -38q4 6 4 9a4 4 0 0 1 -8 0q0 -3 4 -9z" fill="#3fa7f5"/><path class="drop" d="M14 -34q4 6 4 9a4 4 0 0 1 -8 0q0 -3 4 -9z" fill="#3fa7f5"/></g><path d="M-26 30v-22q0 -10 8 -10h8l2 -6q4 -4 8 0l2 6h8q8 0 8 10v22z" fill="#f2c29b" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`
+ ].map((ic, k) => tile(k, 12 + k * 76, 30, 66, 130, ic)).join('')},
+ solder4: {n: 4, dur: 2300, svg: () => `${bg('#fffaf0')}
+   <rect x="20" y="118" width="128" height="20" fill="${RED}"/><rect x="172" y="118" width="128" height="20" fill="${RED}"/>
+   <rect x="126" y="113" width="24" height="5" fill="${PAD}"/><rect x="170" y="113" width="24" height="5" fill="${PAD}"/><rect x="126" y="138" width="24" height="5" fill="${PAD}"/><rect x="170" y="138" width="24" height="5" fill="${PAD}"/>
+   <rect x="148" y="113" width="3" height="30" fill="${PAD}"/><rect x="169" y="113" width="3" height="30" fill="${PAD}"/>
+   <rect x="136" y="148" width="48" height="30" rx="3" fill="${INK}"/><rect x="157" y="52" width="6" height="100" fill="#b9bec6" stroke="${INK}" stroke-width="1"/>
+   <path d="M124 114C146 112 153 98 156 72H164C167 98 174 112 196 114Z" fill="${SOL}" stroke="#8c95a0" stroke-width="1.2" style="transform-origin:50% 100%"${fm({0: 'scaleY(0)', 1: 'scaleY(.5)', 2: 'scaleY(1)'})}/>
+   <g data-f="3"><path d="M146 110C151 102 154 92 155.5 80" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>${star(186, 84)}</g>
+   <g class="smoke" data-f="1,2" fill="none" stroke="#a9a3b5" stroke-width="2.5" stroke-linecap="round"><path d="M150 96q-6 -8 0 -16t0 -16"/><path d="M162 96q6 -8 0 -16t0 -16"/><path d="M172 96q-6 -8 0 -16t0 -16"/></g>
+   <circle class="glow" cx="151" cy="112" r="13" fill="#ffb02e" opacity=".8" data-f="0,1,2"/>
+   <g${fm({0: 'none', 3: 'translate(-70px,-60px)'})}>${iron(151, 112, -42)}</g>
+   <g${fm({0: 'translate(50px,-40px)', 1: 'none', 2: 'translate(50px,-40px)'})}><path d="M310 26C262 34 206 64 170 106" fill="none" stroke="#a7afb9" stroke-width="7" stroke-linecap="round"/><path d="M310 24C262 32 206 62 170 104" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"/></g>
+   <g data-f="0"><circle cx="64" cy="54" r="24" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle class="k-timer" cx="64" cy="54" r="24" fill="none" stroke="#ff6b4a" stroke-width="5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 64 54)"/><text x="64" y="60" text-anchor="middle" font-size="17" font-weight="800" fill="${INK}">2 s</text></g>
+   <g data-f="3" class="late">${ok(262, 54)}</g>`},
+ joints: {n: 3, dur: 2200, svg: () => [0, 1, 2].map(k => {
+   const c = 58 + k * 102;
+   let body;
+   if (k === 0) body = thtLeg(c, `<path d="M${c - 23} 114C${c - 8} 112 ${c - 4} 100 ${c - 3} 82H${c + 3}C${c + 4} 100 ${c + 8} 112 ${c + 23} 114Z" fill="${SOL}" stroke="#8c95a0" stroke-width="1.2"/><path d="M${c - 12} 110C${c - 7} 104 ${c - 5} 96 ${c - 4} 88" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);
+   else if (k === 1) body = thtLeg(c, `<circle cx="${c}" cy="94" r="13" fill="#b4bac2" stroke="#7d858f" stroke-width="1.5"/><circle cx="${c - 4}" cy="90" r="3" fill="#d6dade"/>`);
+   else body = [c - 16, c + 16].map(x => `<rect x="${x - 7}" y="118" width="14" height="22" fill="#2d3034"/><rect x="${x - 14}" y="113" width="28" height="5" fill="${PAD}"/><rect x="${x - 2.5}" y="70" width="5" height="82" fill="#b9bec6" stroke="${INK}" stroke-width="1"/>`).join('') + `<ellipse cx="${c}" cy="104" rx="30" ry="12" fill="${SOL}" stroke="#8c95a0" stroke-width="1.2"/>`;
+   return `<g${only(k, 'scale(1.05)')}><rect x="${c - 49}" y="14" width="98" height="164" rx="14" fill="#fff0bf" stroke="#ffc93c" stroke-width="3" data-f="${k}"/><rect x="${c - 44}" y="118" width="88" height="22" fill="${RED}"/>${body}${k ? no(c, 44, .9) : ok(c, 44, .9)}</g>`;
+ }).join('')},
+ pin1: {n: 2, dur: 2600, svg: () => {
+   const xs = [...Array(8)].map((_, k) => 104 + k * 16);
+   return `${bg()}${xs.map(x => `<rect x="${x - 4}" y="42" width="8" height="18" rx="1.5" fill="${PAD}"/><rect x="${x - 4}" y="130" width="8" height="18" rx="1.5" fill="${PAD}"/>`).join('')}
+   <rect x="94" y="64" width="132" height="62" rx="3" fill="none" stroke="#f3f1ea" stroke-width="1.6"/>
+   <circle cx="88" cy="150" r="4.5" fill="#f3f1ea"/><circle class="ring" cx="88" cy="150" r="10" fill="none" stroke="#ffd400" stroke-width="3"/><text x="70" y="156" font-size="16" font-weight="800" fill="#ffd400">1</text>
+   <g${fm({0: 'rotate(180deg)', 1: 'none'})}>${xs.map(x => `<rect x="${x - 2.5}" y="50" width="5" height="18" fill="#c4cad3"/><rect x="${x - 2.5}" y="122" width="5" height="18" fill="#c4cad3"/>`).join('')}
+     <rect x="98" y="66" width="124" height="58" rx="4" fill="${INK}"/><circle cx="110" cy="112" r="5" fill="#4d4860" stroke="#6d6880"/><text x="160" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#8f8a9e">PCA9685</text></g>
+   <g data-f="0" class="late">${no(272, 40)}</g><g data-f="1" class="late">${ok(272, 40)}</g>`}},
+ bridge: {n: 3, dur: 2400, svg: () => {
+   const xs = [88, 124, 160, 196, 232];
+   return `${braid}${bg()}<rect x="56" y="8" width="208" height="54" fill="${INK}"/>
+   ${xs.map(x => `<rect x="${x - 9}" y="80" width="18" height="52" rx="2" fill="${PAD}"/><rect x="${x - 6}" y="56" width="12" height="54" fill="#b9bec6" stroke="${INK}" stroke-width="1"/><ellipse cx="${x}" cy="108" rx="9" ry="9" fill="${SOL}" stroke="#8c95a0"/>`).join('')}
+   <ellipse cx="142" cy="104" rx="27" ry="12" fill="${SOL}" stroke="#8c95a0" stroke-width="1.2" data-f="0,1"/>
+   <ellipse class="ring" cx="142" cy="104" rx="34" ry="18" fill="none" stroke="#ff4d4d" stroke-width="3.5" data-f="0"/>
+   <g data-f="1"${fm({0: 'translate(90px,40px)', 1: 'none', 2: 'translate(90px,40px)'})}><rect x="112" y="90" width="210" height="28" rx="3" fill="url(#braid)" stroke="${INK}" stroke-width="2"/></g>
+   <g data-f="1"><circle class="glow" cx="146" cy="100" r="12" fill="#ffb02e"/>${iron(146, 100, -38)}</g>
+   <g data-f="2" class="late"><rect x="210" y="138" width="96" height="26" rx="3" fill="url(#braid)" stroke="${INK}" stroke-width="2"/><rect x="210" y="138" width="26" height="26" rx="3" fill="${SOL}" stroke="${INK}" stroke-width="2"/>${ok(60, 150)}</g>`}},
+ smd: {n: 3, dur: 2400, svg: () => `${bg()}
+   <rect x="92" y="68" width="50" height="54" rx="4" fill="${PAD}"/><rect x="178" y="68" width="50" height="54" rx="4" fill="${PAD}"/>
+   <ellipse class="late" cx="114" cy="95" rx="17" ry="19" fill="${SOL}" stroke="#8c95a0" data-f="0,1,2"/>
+   <g data-f="1,2"${fm({0: 'translate(0,-90px)', 1: 'none'})}><rect x="110" y="78" width="100" height="34" rx="3" fill="${INK}"/><rect x="110" y="78" width="15" height="34" fill="#dfe3e7"/><rect x="195" y="78" width="15" height="34" fill="#dfe3e7"/><text x="160" y="101" text-anchor="middle" font-size="14" font-weight="700" fill="#f3f1ea">103</text></g>
+   <ellipse class="late" cx="112" cy="95" rx="12" ry="19" fill="${SOL}" stroke="#8c95a0" data-f="1,2"/>
+   <ellipse class="late" cx="210" cy="95" rx="12" ry="19" fill="${SOL}" stroke="#8c95a0" data-f="2"/>
+   <g data-f="1"${fm({0: 'translate(0,-90px)', 1: 'none'})}><path d="M148 -6L156 80M174 -6L164 80" stroke="#8a929c" stroke-width="5" stroke-linecap="round"/></g>
+   <path data-f="0" d="M24 186C60 150 90 130 118 104" fill="none" stroke="#a7afb9" stroke-width="7" stroke-linecap="round"/>
+   <path data-f="2" d="M300 186C262 150 236 130 212 104" fill="none" stroke="#a7afb9" stroke-width="7" stroke-linecap="round"/>
+   <g${fm({0: 'none', 2: 'translate(98px,0)'})}><circle class="glow" cx="110" cy="92" r="12" fill="#ffb02e"/>${iron(110, 92, -40)}</g>`},
+ polar: {n: 3, dur: 2500, svg: () => {
+   const c = [56, 160, 264], hl = k => `<rect x="${c[k] - 50}" y="14" width="100" height="162" rx="14" fill="#fff0bf" stroke="#ffc93c" stroke-width="3" data-f="${k}"/>`;
+   const pads = x => `<rect x="${x - 36}" y="80" width="18" height="30" rx="2" fill="${PAD}"/><rect x="${x + 18}" y="80" width="18" height="30" rx="2" fill="${PAD}"/>`;
+   const K_ = x => `<text x="${x - 40}" y="136" font-size="17" font-weight="800" fill="#ffd400" stroke="${INK}" stroke-width="3" paint-order="stroke">K</text>`;
+   return `${bg()}${hl(0)}${hl(1)}${hl(2)}
+   <g${only(0, 'scale(1.06)')}>${pads(c[0])}<path d="M${c[0] - 42} 74V116" stroke="#f3f1ea" stroke-width="3.5"/><rect x="${c[0] - 28}" y="83" width="56" height="24" rx="3" fill="${INK}"/><rect x="${c[0] - 23}" y="83" width="9" height="24" fill="#c4cad3"/>${K_(c[0])}<path class="arrow" d="M${c[0] - 18} 62q-12 -12 -24 4" fill="none" stroke="#ffd400" stroke-width="3" stroke-linecap="round"/></g>
+   <g${only(1, 'scale(1.06)')}>${pads(c[1])}<path d="M${c[1] - 42} 74V116" stroke="#f3f1ea" stroke-width="3.5"/><rect x="${c[1] - 26}" y="83" width="52" height="24" rx="3" fill="#f7f1da" stroke="#c9bf9c"/><ellipse class="lit" cx="${c[1]}" cy="95" rx="12" ry="8" fill="#ffd400" opacity=".9"/><rect x="${c[1] - 26}" y="83" width="7" height="24" fill="#2ec4a0"/>${K_(c[1])}</g>
+   <g${only(2, 'scale(1.06)')}><circle cx="${c[2]}" cy="84" r="34" fill="#2f5fb3" stroke="${INK}" stroke-width="2.5"/><path d="M${c[2] - 12} 52A34 34 0 0 0 ${c[2] - 12} 116A40 40 0 0 1 ${c[2] - 12} 52Z" fill="#d8dde4"/><text x="${c[2] - 25}" y="78" font-size="16" font-weight="800" fill="${INK}">−</text><text x="${c[2] - 25}" y="100" font-size="16" font-weight="800" fill="${INK}">−</text>
+     <circle cx="${c[2] - 16}" cy="146" r="8" fill="${PAD}"/><rect x="${c[2] + 8}" y="138" width="16" height="16" fill="${PAD}"/><text x="${c[2] + 30}" y="152" font-size="18" font-weight="800" fill="#ffd400" stroke="${INK}" stroke-width="3" paint-order="stroke">+</text><text x="${c[2] - 42}" y="152" font-size="18" font-weight="800" fill="#ffd400" stroke="${INK}" stroke-width="3" paint-order="stroke">−</text></g>`}},
+ rgb: {n: 3, dur: 2600, svg: () => {
+   const pxs = [40, 100, 160, 220, 280];
+   return `<g data-f="0">${bg(INK)}<polygon points="56,30 150,30 150,150 40,150 40,46" fill="#f7f4ea" stroke="#fff" stroke-width="2"/><circle cx="95" cy="90" r="40" fill="#e8e2d0"/>
+     <rect class="led" x="70" y="66" width="14" height="14" rx="2" fill="#ff4d4d"/><rect class="led" x="89" y="66" width="14" height="14" rx="2" fill="#2ec4a0"/><rect class="led" x="108" y="66" width="14" height="14" rx="2" fill="#3fa7f5"/><rect x="84" y="96" width="24" height="16" fill="${INK}"/>
+     <g style="mix-blend-mode:screen"><circle cx="212" cy="74" r="34" fill="#ff2a2a"/><circle cx="252" cy="74" r="34" fill="#22e06a"/><circle cx="232" cy="108" r="34" fill="#2a6bff"/></g></g>
+   <g data-f="1,2">${bg()}<path d="M22 95H300" stroke="${PAD}" stroke-width="4"/>
+     ${pxs.map((x, k) => `<rect x="${x - 18}" y="77" width="36" height="36" rx="4" fill="#f7f4ea" stroke="${INK}" stroke-width="2"/><circle class="px" cx="${x}" cy="95" r="12" fill="${['#ff4d4d', '#ffd400', '#2ec4a0', '#3fa7f5', '#7b5cff'][k]}" style="animation-delay:${k * .4}s"/>`).join('')}</g>
+   <circle class="run" data-f="1" cx="22" cy="95" r="6" fill="#ffd400" stroke="${INK}" stroke-width="2"/>
+   <g data-f="2"><circle class="run2" cx="22" cy="95" r="6" fill="#ffd400" stroke="${INK}" stroke-width="2"/><rect x="202" y="77" width="96" height="36" fill="${INK}" opacity=".78"/><path d="M186 82l8 8-6 4 8 8" fill="none" stroke="#ff4d4d" stroke-width="4" stroke-linecap="round"/>${no(190, 46, .8)}</g>`}},
+ meter: {n: 2, dur: 2600, svg: () => `${bg('#fffaf0')}
+   <rect x="18" y="18" width="98" height="154" rx="14" fill="#ffc93c" stroke="${INK}" stroke-width="2.5"/><rect x="30" y="32" width="74" height="38" rx="4" fill="#2c3a2e"/>
+   <text data-f="0" x="67" y="60" text-anchor="middle" font-size="22" font-weight="800" fill="#9dffb0" font-family="monospace">OL</text><text data-f="1" x="67" y="60" text-anchor="middle" font-size="20" font-weight="800" fill="#9dffb0" font-family="monospace">0.00</text>
+   <circle cx="67" cy="110" r="22" fill="${INK}"/><path d="M67 110l13 -12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M84 88q5 5 0 10M89 84q8 9 0 18" fill="none" stroke="${INK}" stroke-width="2"/>
+   <circle cx="46" cy="152" r="6" fill="#ff4d4d" stroke="${INK}" stroke-width="2"/><circle cx="88" cy="152" r="6" fill="${INK}"/>
+   <path d="M46 158C60 186 150 186 196 74" fill="none" stroke="#ff4d4d" stroke-width="3.5"/><path d="M88 158C110 190 250 186 262 74" fill="none" stroke="${INK}" stroke-width="3.5"/>
+   <rect x="160" y="118" width="142" height="54" rx="6" fill="${RED}"/><rect x="182" y="126" width="30" height="16" fill="${PAD}"/><rect x="247" y="126" width="30" height="16" fill="${PAD}"/>
+   <text x="197" y="162" text-anchor="middle" font-size="12" font-weight="800" fill="#f3f1ea">VBUS</text><text x="262" y="162" text-anchor="middle" font-size="12" font-weight="800" fill="#f3f1ea">GND</text>
+   <rect x="191" y="62" width="12" height="46" rx="5" fill="#ff4d4d" stroke="${INK}" stroke-width="2"/><path d="M197 108v20" stroke="#8a929c" stroke-width="3"/>
+   <rect x="256" y="62" width="12" height="46" rx="5" fill="${INK}"/><path d="M262 108v20" stroke="#8a929c" stroke-width="3"/>
+   <ellipse data-f="1" cx="229" cy="134" rx="24" ry="6" fill="${SOL}" stroke="#8c95a0"/>
+   <g data-f="1"><path class="wave" d="M124 44q8 8 0 16" fill="none" stroke="#ff6b4a" stroke-width="3.5" stroke-linecap="round"/><path class="wave" d="M132 38q14 14 0 28" fill="none" stroke="#ff6b4a" stroke-width="3.5" stroke-linecap="round"/><path class="wave" d="M140 32q20 20 0 40" fill="none" stroke="#ff6b4a" stroke-width="3.5" stroke-linecap="round"/>${no(230, 36)}</g>
+   <g data-f="0">${ok(230, 36)}</g>`},
+ tht: {n: 3, dur: 2400, svg: () => `${bg('#fffaf0')}
+   <rect x="24" y="90" width="272" height="16" fill="${RED}"/><rect x="126" y="90" width="8" height="16" fill="#2d3034"/><rect x="186" y="90" width="8" height="16" fill="#2d3034"/>
+   <rect x="118" y="85" width="24" height="5" fill="${PAD}"/><rect x="178" y="85" width="24" height="5" fill="${PAD}"/><rect x="118" y="106" width="24" height="5" fill="${PAD}"/><rect x="178" y="106" width="24" height="5" fill="${PAD}"/>
+   <g class="ins"><path d="M122 44H130V124M198 44H190V124" fill="none" stroke="#b9bec6" stroke-width="4"/><rect x="118" y="30" width="84" height="28" rx="12" fill="#e8d3a6" stroke="${INK}" stroke-width="2"/><rect x="138" y="30" width="6" height="28" fill="#8b5a2b"/><rect x="152" y="30" width="6" height="28" fill="${INK}"/><rect x="166" y="30" width="6" height="28" fill="#ff6b4a"/><rect x="184" y="30" width="5" height="28" fill="#d6b45e"/>
+     <rect data-f="0,1" x="128" y="124" width="4" height="30" fill="#b9bec6"/><rect data-f="0,1" x="188" y="124" width="4" height="30" fill="#b9bec6"/></g>
+   <g data-f="2"><rect class="fly" x="128" y="124" width="4" height="30" fill="#b9bec6"/><rect class="fly2" x="188" y="124" width="4" height="30" fill="#b9bec6"/></g>
+   <g data-f="1,2" class="late"><path d="M117 111C126 112 128 117 128.5 124H131.5C132 117 134 112 143 111Z" fill="${SOL}" stroke="#8c95a0"/><path d="M177 111C186 112 188 117 188.5 124H191.5C192 117 194 112 203 111Z" fill="${SOL}" stroke="#8c95a0"/></g>
+   <path data-f="0" class="arrow" d="M250 30v36m-10 -12l10 12 10 -12" fill="none" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+   <g data-f="1"><circle class="glow" cx="128" cy="114" r="10" fill="#ffb02e"/>${iron(128, 114, -140)}</g>
+   <g data-f="2"><path d="M194 126L236 112L240 118L204 128Z" fill="#9aa1ad" stroke="${INK}" stroke-width="1.5"/><path d="M194 126L236 140L240 134L204 124Z" fill="#9aa1ad" stroke="${INK}" stroke-width="1.5"/><rect x="236" y="104" width="56" height="11" rx="5.5" fill="#ff6b4a" stroke="${INK}" stroke-width="2" transform="rotate(-10 236 110)"/><rect x="236" y="138" width="56" height="11" rx="5.5" fill="#ff6b4a" stroke="${INK}" stroke-width="2" transform="rotate(10 236 143)"/></g>`},
+ flip: {n: 2, dur: 2800, svg: () => `${bg('#fffaf0')}
+   <defs><pattern id="foam" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#ffd76a"/><circle cx="3" cy="3" r="1.6" fill="#e9b949"/><circle cx="8" cy="7" r="1.2" fill="#e9b949"/></pattern></defs>
+   <rect data-f="1" x="40" y="146" width="240" height="30" rx="8" fill="url(#foam)" stroke="${INK}" stroke-width="2"/>
+   <g${fm({0: 'none', 1: 'translate(0,22px)'})}>
+    <g class="face-top"><rect x="70" y="24" width="180" height="96" rx="10" fill="${RED}" stroke="#5e0a10" stroke-width="3"/><rect x="96" y="44" width="30" height="22" rx="2" fill="${INK}"/><rect x="146" y="46" width="44" height="16" rx="2" fill="${INK}"/><rect x="204" y="44" width="26" height="26" rx="2" fill="${INK}"/><rect x="96" y="84" width="12" height="6" fill="#e7dcc0"/><rect x="116" y="84" width="12" height="6" fill="#e7dcc0"/><rect x="136" y="84" width="12" height="6" fill="#1d1a2b"/><circle cx="196" cy="94" r="12" fill="#2f5fb3" stroke="${INK}" stroke-width="2"/></g>
+    <g class="face-bot"><rect x="70" y="24" width="180" height="96" rx="10" fill="${RED}" stroke="#5e0a10" stroke-width="3"/>${[[92, 40], [214, 40], [92, 92], [214, 92]].map(([x, y]) => `<rect x="${x}" y="${y}" width="14" height="14" rx="2" fill="#f7f4ea" stroke="${INK}"/>`).join('')}<rect x="150" y="66" width="20" height="10" fill="${PAD}"/></g>
+   </g>
+   <path data-f="1" d="M262 40q28 34 0 70" fill="none" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round"/><path data-f="1" d="M252 104l10 8 4 -13" fill="none" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`},
+ plug: {n: 2, dur: 2600, svg: () => {
+   const xs = [...Array(8)].map((_, k) => 64 + k * 26);
+   return `${bg('#fffaf0')}<rect x="18" y="140" width="284" height="38" rx="6" fill="${RED}"/>
+   <g${fm({0: 'translate(0,-44px)', 1: 'none'})}>${xs.map(x => `<rect x="${x - 2}" y="82" width="4" height="46" fill="#c4cad3" stroke="${INK}" stroke-width=".8"/>`).join('')}<rect x="40" y="70" width="240" height="12" rx="2" fill="${INK}"/><rect x="70" y="46" width="120" height="24" rx="2" fill="#c4cad3" stroke="${INK}" stroke-width="2"/><text x="130" y="63" text-anchor="middle" font-size="12" font-weight="800" fill="${INK}">ESP32</text><rect x="208" y="44" width="44" height="26" rx="3" fill="#2b2f3a"/><rect x="220" y="34" width="20" height="10" rx="2" fill="#3fa7f5" stroke="${INK}"/></g>
+   <rect x="48" y="116" width="224" height="24" rx="2" fill="${INK}"/>${xs.map(x => `<rect x="${x - 4}" y="116" width="8" height="5" fill="#55506a"/>`).join('')}
+   <g data-f="0">${xs.map(x => `<path d="M${x} 84V114" stroke="#ffd400" stroke-width="2" stroke-dasharray="4 4"/>`).join('')}<path class="arrow" d="M296 26v34m-9 -11l9 11 9 -11" fill="none" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+   <g data-f="1" class="late"><path d="M282 104l14 -8M284 118h16M282 132l14 8M38 104l-14 -8M36 118h-16M38 132l-14 8" stroke="#ff6b4a" stroke-width="3.5" stroke-linecap="round"/>${ok(294, 40)}</g>`}},
+ power: {n: 3, dur: 2600, svg: () => {
+   const cs = ['#ff4d4d', '#ffc93c', '#2ec4a0', '#3fa7f5', '#7b5cff', '#ff6bd6'];
+   return `${bg('#fffaf0')}<rect x="26" y="118" width="214" height="48" rx="8" fill="${INK}"/><path d="M34 128l8 6-8 6 8 6-8 6 8 6" fill="none" stroke="#c4cad3" stroke-width="2.5"/><rect x="230" y="128" width="5" height="28" fill="#c4cad3"/>
+   <text x="40" y="110" font-size="20" font-weight="800" fill="${INK}">−</text><text x="222" y="110" font-size="20" font-weight="800" fill="#ff6b4a">+</text>
+   <g class="bat"><rect x="46" y="124" width="174" height="36" rx="8" fill="#2ec4a0" stroke="${INK}" stroke-width="2.5"/><rect x="220" y="131" width="9" height="22" rx="2" fill="#c4cad3" stroke="${INK}" stroke-width="1.5"/><text x="128" y="148" text-anchor="middle" font-size="14" font-weight="800" fill="${INK}">18650</text><text x="204" y="149" font-size="16" font-weight="800" fill="${INK}">+</text></g>
+   <circle cx="280" cy="142" r="19" fill="#ff4d4d" stroke="${INK}" stroke-width="3"/><circle cx="280" cy="142" r="9" fill="#ff8f7a"/>
+   <g data-f="1"><g class="press"><path d="M272 84v34q0 8 8 8t8-8V84q0-8-8-8t-8 8z" fill="#f2c29b" stroke="${INK}" stroke-width="2.5"/></g></g>
+   ${cs.map((c, k) => `<circle cx="${50 + k * 38}" cy="52" r="12" fill="#5a5566" stroke="${INK}" stroke-width="2"/>`).join('')}
+   <g data-f="2" class="late">${cs.map((c, k) => `<circle class="lit" style="animation-delay:${k * .15}s" cx="${50 + k * 38}" cy="52" r="17" fill="${c}" opacity=".35"/><circle cx="${50 + k * 38}" cy="52" r="12" fill="${c}" stroke="${INK}" stroke-width="2"/>`).join('')}${star(292, 30)}</g>`}},
+};
+let cards = [];
+function setFrame(c, f) {
+  c.f = f; c.t0 = performance.now(); c.svg.dataset.cur = f;
+  c.svg.querySelectorAll('[data-f]').forEach(e => e.classList.toggle('on', e.dataset.f.split(',').includes(String(f))));
+  c.svg.querySelectorAll('[data-m]').forEach(e => { const m = JSON.parse(e.dataset.m); let t = 'none';
+    for (let k = f; k >= 0; k--) if (m[k] != null) { t = m[k]; break }
+    e.style.transform = t });
+  c.lis.forEach((li, k) => li.classList.toggle('on', k === f));
+}
+function diagrams(i) {
+  $('diags').innerHTML = (K.meta[i].diag || []).map(key => {
+    const [title, caps] = K.diag[key][lang];
+    return `<article class="card dc" data-k="${key}"><h3>${esc(title)}</h3><div class="vw"><svg class="dg" viewBox="0 0 320 190" role="img" aria-label="${esc(title)}">${DG[key].svg()}</svg></div><ol>${caps.map((t, k) => `<li data-i="${k}"><span>${k + 1}</span>${esc(t)}</li>`).join('')}</ol></article>`;
+  }).join('');
+  cards = [...$('diags').querySelectorAll('.dc')].map(el => ({el, key: el.dataset.k, svg: el.querySelector('svg'), lis: [...el.querySelectorAll('li')], hold: 0}));
+  cards.forEach(c => { setFrame(c, 0); c.lis.forEach((li, k) => li.onclick = () => { c.hold = performance.now() + 7000; setFrame(c, k) }) });
+}
+if (!reduce) setInterval(() => { const now = performance.now();
+  cards.forEach(c => { const d = DG[c.key]; if (now > c.hold && now - c.t0 > d.dur) setFrame(c, (c.f + 1) % d.n) }) }, 200);
+
+/* ---------- mission card ---------- */
+function say(text) {
+  clearInterval(sayTimer); const el = $('say'), ch = Array.from(text);
+  if (reduce) { el.textContent = text; return }
+  let n = 0; el.textContent = '';
+  sayTimer = setInterval(() => { n += 2; el.textContent = ch.slice(0, n).join(''); if (n >= ch.length) clearInterval(sayTimer) }, 22);
+}
+function card(i) {
+  const m = M(i);
+  $('kick').textContent = T('mission', {i: i + 1, n: N}); $('mt').textContent = m.t; $('ms').textContent = m.s;
+  $('lvl').innerHTML = `${esc(T('level'))} ` + [1, 2, 3].map(k => `<i class="${k <= m.level ? 'on' : ''}"></i>`).join('');
+  $('adult').hidden = !m.adult; $('adultt').textContent = T('adult');
+  $('neo').classList.remove('happy'); say(m.say);
+  $('how').innerHTML = m.how.map(t => `<li>${esc(t)}</li>`).join('');
+  $('care').innerHTML = m.care.map(t => `<li>${esc(t)}</li>`).join('');
+  $('fact').textContent = m.fact;
+  const its = items(i), groups = new Map();
+  its.forEach(o => { const p = P[o.ref];
+    const label = o.mode === 'module' ? T('module') : o.mode === 'socket' ? T('sockets') : o.mode === 'cell' ? T('cell') : o.mode === 'wire' ? T('wires') : p.val;
+    if (!groups.has(label)) groups.set(label, []); groups.get(label).push(o) });
+  $('partsb').hidden = !its.length; $('all').hidden = !its.length;
+  $('parts').innerHTML = [...groups].map(([label, os]) => `<div class="grp"><b>${esc(label)}</b> <small>×${os.length}</small><div class="chips">` +
+    os.map(o => `<button class="chip${ticks[o.r] ? ' on' : ''}" data-r="${esc(o.r)}" data-ref="${esc(o.ref)}" aria-pressed="${!!ticks[o.r]}">${esc(o.ref)}</button>` +
+      (ALT[o.ref] ? `<span class="chip alt">${esc(T('orChip', {r: ALT[o.ref]}))}</span>` : '')).join('') + '</div></div>').join('');
+  doneBtn();
+}
+function doneBtn() { const d = done.has(cur); $('done').textContent = d ? T('undo') : T('complete'); $('done').className = 'btn ' + (d ? 'ghost' : 'ok') }
+function progress() {
+  $('ptxt').textContent = T('done', {n: done.size, m: N}); $('pbar').style.width = (100 * done.size / N) + '%';
+  $('map').innerHTML = K.meta.map((m, i) => `<button class="${done.has(i) ? 'done' : ''}${i === cur ? ' cur' : ''}${m.adult ? ' adult' : ''}" data-i="${i}" title="${esc(K.T[lang][i].t)}" aria-label="${esc(T('mission', {i: i + 1, n: N}) + ' · ' + K.T[lang][i].t)}"${i === cur ? ' aria-current="step"' : ''}>${i + 1}</button>`).join('');
+  const b = $('map').querySelector('.cur'); if (b) $('map').scrollTo({left: b.offsetLeft - $('map').clientWidth / 2 + 23, behavior: reduce ? 'auto' : 'smooth'});
+}
+function confetti() {
+  if (reduce) return;
+  const box = $('confetti'), cs = ['#ff6b4a', '#ffc93c', '#2ec4a0', '#3fa7f5', '#7b5cff', '#ff6bd6'];
+  for (let k = 0; k < 90; k++) {
+    const i = document.createElement('i'); i.style.left = Math.random() * 100 + 'vw'; i.style.background = cs[k % cs.length];
+    box.appendChild(i);
+    i.animate([{transform: `translate(0,0) rotate(0)`}, {transform: `translate(${(Math.random() - .5) * 200}px,${innerHeight + 40}px) rotate(${Math.random() * 900}deg)`}],
+      {duration: 1800 + Math.random() * 1400, delay: Math.random() * 400, easing: 'cubic-bezier(.2,.6,.4,1)'}).onfinish = () => i.remove();
+  }
+}
+function markDone(i, on) {
+  if (on) { done.add(i); items(i).forEach(o => ticks[o.r] = 1); confetti();
+    const n = $('neo'); n.classList.remove('happy'); void n.getBBox(); n.classList.add('happy');
+    say(done.size === N ? T('allDone') : T('bravo')); }
+  else { done.delete(i); items(i).forEach(o => delete ticks[o.r]) }
+  store('neo-kids-done', [...done]); store('neo-kids-ticks', ticks);
+  $('parts').querySelectorAll('.chip[data-r]').forEach(c => { c.classList.toggle('on', !!ticks[c.dataset.r]); c.setAttribute('aria-pressed', !!ticks[c.dataset.r]) });
+  doneBtn(); progress();
+}
+
+/* ---------- navigation and language ---------- */
+async function go(i, animate = true) {
+  cur = Math.max(0, Math.min(N - 1, i)); history.replaceState(null, '', '#mission-' + (cur + 1));
+  card(cur); progress(); diagrams(cur);
+  $('mnum').textContent = cur + 1;
+  $('prev').disabled = cur === 0; $('next').disabled = cur === N - 1;
+  if (!D) return;
+  await setSide(sideOf(cur), animate);
+  render(cur, animate); animateCam(frameFor(cur), animate ? 900 : 0);
+}
+function applyLang(l) {
+  lang = K.ui[l] ? l : 'fr'; store('neo-kids-lang', lang);
+  const de = document.documentElement; de.lang = lang; de.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  $('lang').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === lang));
+  document.title = T('title'); $('h1').textContent = T('title'); $('hsub').textContent = T('sub');
+  $('expert').textContent = $('expert2').textContent = T('expert') + (lang === 'ar' ? ' ←' : ' →');
+  $('neot').textContent = T('neo'); $('howt').textContent = T('how'); $('caret').textContent = T('care'); $('factt').textContent = T('fact');
+  $('partst').textContent = T('parts'); $('tap').textContent = T('tap'); $('picst').textContent = T('pics'); $('all').textContent = T('allParts');
+  $('prev').textContent = (lang === 'ar' ? '→ ' : '← ') + T('prev'); $('next').textContent = T('next') + (lang === 'ar' ? ' ←' : ' →');
+  $('sidel').textContent = T(side === 'F' ? 'top' : 'bottom'); if ($('load')) $('load').textContent = T('loading');
+  go(cur, false);
+}
+
+$('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyLang(b.dataset.v) });
+$('map').addEventListener('click', e => { const b = e.target.closest('button'); if (b) go(+b.dataset.i) });
+$('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
+$('done').onclick = () => markDone(cur, !done.has(cur));
+$('all').onclick = () => { if (!done.has(cur)) markDone(cur, true) };
+$('parts').addEventListener('click', e => { const c = e.target.closest('.chip[data-r]'); if (!c) return;
+  const r = c.dataset.r; if (ticks[r]) delete ticks[r]; else ticks[r] = 1;
+  c.classList.toggle('on', !!ticks[r]); c.setAttribute('aria-pressed', !!ticks[r]); store('neo-kids-ticks', ticks);
+  if (items(cur).every(o => ticks[o.r]) && !done.has(cur)) markDone(cur, true) });
+const hov = (r, on) => document.querySelectorAll(`#board .part[data-r="${CSS.escape(r)}"] polygon[fill="none"]`).forEach(x => x.classList.toggle('hov', on));
+$('parts').addEventListener('mouseover', e => { const c = e.target.closest('.chip[data-ref]'); if (c) hov(c.dataset.ref, true) });
+$('parts').addEventListener('mouseout', e => { const c = e.target.closest('.chip[data-ref]'); if (c) hov(c.dataset.ref, false) });
+addEventListener('keydown', e => { if (e.target.closest('input,textarea')) return;
+  const fwd = lang === 'ar' ? 'ArrowLeft' : 'ArrowRight', back = lang === 'ar' ? 'ArrowRight' : 'ArrowLeft';
+  if (e.key === fwd) go(cur + 1); else if (e.key === back) go(cur - 1) });
+addEventListener('resize', () => { if (D) setVB(frameFor(cur)) });
+addEventListener('hashchange', () => { const m = /^#mission-(\d+)$/.exec(location.hash); if (m && +m[1] - 1 !== cur) go(+m[1] - 1) });
+
+const m0 = /^#mission-(\d+)$/.exec(location.hash); if (m0) cur = Math.max(0, Math.min(N - 1, +m0[1] - 1));
+applyLang(lang);
+(function load() {
+  const start = () => { D = window.BOARD; D.parts.forEach(p => P[p.ref] = p); drawBoard(); $('load').remove(); card(cur);
+    side = 'F'; setSide(sideOf(cur), false); setVB(frameFor(cur)); render(cur, true) };
+  if (window.BOARD) return start();
+  const s = document.createElement('script'); s.src = 'board.js'; s.onload = start;
+  s.onerror = () => { $('load').textContent = T('loadErr') + 'board.js' }; document.head.appendChild(s);
+})();
+}
+</script>
+</body>
+</html>
