@@ -1,4 +1,7 @@
-"""Export the board for the assembly web app (docs/assembly/board.json).
+"""Export the board for the assembly web app (docs/assembly/board.js).
+
+The data is a script (window.BOARD = {...}) rather than JSON, so the page also works
+when index.html is opened straight from disk (browsers block fetch() on file://).
 
 Board outline, tracks, vias, silkscreen strokes, and for every footprint its value, side,
 body outline (F.Fab, else courtyard), pads and pin-1 position.  Coordinates in mm, board frame.
@@ -10,7 +13,7 @@ import pcbnew
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PCB = os.path.join(HERE, '..', '4wd_camera_robot_neo.kicad_pcb')
-OUT = os.path.join(HERE, '..', '..', 'docs', 'assembly', 'board.json')
+OUT = os.path.join(HERE, '..', '..', 'docs', 'assembly', 'board.js')
 mm = lambda v: round(v / 1e6, 2)
 
 
@@ -202,7 +205,9 @@ def main():
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, 'w') as f:
+        f.write('window.BOARD = ')
         json.dump(data, f, separators=(',', ':'))
+        f.write(';\n')
     print('parts', len(data['parts']), 'tracks', len(data['tracks']['F']) + len(data['tracks']['B']),
           'silk', len(data['silk']['F']) + len(data['silk']['B']), 'bytes', os.path.getsize(OUT))
 

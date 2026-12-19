@@ -113,7 +113,7 @@ ul.c li::before{background:#e9b949;border-radius:2px}
       <div id="flip"><svg id="board" xmlns="http://www.w3.org/2000/svg" aria-label="Board view"></svg></div>
       <div id="tags"></div>
       <div id="side">Top side</div>
-      <div id="load">Loading the board…</div>
+      <div id="load">Loading the board (800 KB)…</div>
       <div id="tip" aria-live="polite"><span class="k">Hint</span><p>Loading…</p><div class="dots"></div></div>
     </div>
     <div class="ctl">
@@ -651,11 +651,15 @@ addEventListener('claude:export', e => e.detail.setRows('#plist', allItems().fil
 /* ---------- load ---------- */
 $('steps').innerHTML = STEPS.map((s, i) => `<button role="tab" data-i="${i}"><span>${esc(s.t)}</span><small>${esc(s.s)}</small><i><b></b></i></button>`).join('');
 (async () => {
+  /* board.js sets window.BOARD; a script tag works on file:// too, where fetch() is blocked */
   try {
-    const r = await fetch('board.json'); const rd = r.body.getReader(); const chunks = []; let got = 0;
-    for (;;) { const {done, value} = await rd.read(); if (done) break; chunks.push(value); got += value.length; $('load').textContent = `Loading the board… ${Math.round(got / 1024)} KB` }
-    D = JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));
-  } catch (err) { $('load').textContent = 'Could not load board.json: ' + err.message; return }
+    D = window.BOARD || await new Promise((res, rej) => {
+      const sc = document.createElement('script'); sc.src = 'board.js';
+      sc.onload = () => window.BOARD ? res(window.BOARD) : rej(new Error('board.js has no data'));
+      sc.onerror = () => rej(new Error('board.js not found next to index.html'));
+      document.body.appendChild(sc);
+    });
+  } catch (err) { $('load').textContent = 'Could not load the board: ' + err.message; return }
   D.parts.forEach(p => P[p.ref] = p);
   $('load').remove();
   drawBoard();
