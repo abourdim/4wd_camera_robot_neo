@@ -251,7 +251,7 @@ const K = window.KIDS, N = K.meta.length;
 const ALT = {J10:'J13',J11:'J14',J23:'J24',SW2:'SW3',C13:'C16',C14:'C15'};
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)) } catch (e) { return null } };
-let lang = store('neo-kids-lang'); if (!K.ui[lang]) lang = 'fr';
+let lang = new URLSearchParams(location.search).get('lang') || store('neo-kids-lang'); if (!K.ui[lang]) lang = 'fr';
 let cur = 0, vb = [0, 0, 100, 100], vbTarget = null, sayTimer = 0;
 const done = new Set(store('neo-kids-done') || []), ticks = store('neo-kids-ticks') || {};
 const T = (k, v = {}) => String(K.ui[lang][k] ?? K.ui.en[k] ?? k).replace(/\{(\w+)\}/g, (_, x) => v[x]);
