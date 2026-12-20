@@ -7,7 +7,7 @@
 <meta name="description" content="4WD camera robot NEO, board v1: build options, placement by value, orientation, shorts table, staged power-up and pin maps for experienced builders.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141312,#ece8e2);
@@ -15,17 +15,21 @@
   --mat:#2d3034;--ok:light-dark(#2d7a3e,#6cc77f);--sel:light-dark(#fff1b8,#4a3d10)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:12px}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Schibsted Grotesk","Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+html[lang=ar] body{line-height:1.6}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;min-height:36px;padding:0 12px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
 button,input{font:inherit;color:inherit}
 a{color:var(--brick2)}
 header{padding:18px max(16px,2.5vw) 12px;display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end}
 h1{font-size:clamp(26px,3.4vw,36px);line-height:1.08;margin:0;font-weight:700}
 header p{margin:4px 0 0;color:var(--mut)}
-header .links{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:4px 16px}
+header{align-items:center}header .links{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:4px 16px}
 main{display:grid;grid-template-columns:minmax(340px,5fr) minmax(0,7fr);gap:16px;padding:0 max(16px,2.5vw) 32px}
 .map{position:sticky;top:12px;align-self:start}
 #stage{position:relative;height:calc(100vh - 128px);min-height:360px;max-height:900px;background:var(--mat);border-radius:8px;overflow:hidden}
-#board{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#board{width:100%;height:100%;display:block;touch-action:none;cursor:grab;direction:ltr}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:#cfd2d6}
 #cap{position:absolute;left:10px;right:10px;bottom:10px;background:#141312e8;color:#f2eee8;border-radius:6px;padding:7px 12px;font-size:14px;max-height:45%;overflow:auto}
 #cap:empty{display:none}
@@ -44,8 +48,8 @@ nav{display:flex;flex-wrap:wrap;gap:4px 16px;padding:0 max(16px,2.5vw) 12px}
 nav a{color:var(--ink);text-decoration-color:var(--mut);text-underline-offset:3px;padding:4px 0}
 .tw{overflow-x:auto;margin-top:8px}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th{text-align:start;font-weight:500;color:var(--mut);padding:4px 10px 4px 0;border-bottom:1px solid var(--ink);vertical-align:bottom}
-td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{text-align:start;font-weight:500;color:var(--mut);padding:4px 0;padding-inline-end:10px;border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:6px 0;padding-inline-end:10px;border-bottom:1px solid var(--line);vertical-align:top}
 td:first-child,th:first-child{padding-inline-start:6px}
 td b{font-weight:700}
 .nw{white-space:nowrap}
@@ -60,19 +64,20 @@ ol.traps{margin:10px 0 0;padding:0;list-style:none;counter-reset:t}
 ol.traps li{counter-increment:t;display:grid;grid-template-columns:28px 1fr;padding:9px 0;border-top:1px solid var(--line)}
 ol.traps li::before{content:counter(t);font-weight:700;color:var(--brick2)}
 ol.traps p{margin:2px 0 0;max-width:72ch}
-code{font:13px/1.3 ui-monospace,"DejaVu Sans Mono",monospace;background:color-mix(in srgb,var(--line) 45%,transparent);padding:1px 4px;border-radius:3px}
+code{direction:ltr;unicode-bidi:isolate;font:13px/1.3 ui-monospace,"DejaVu Sans Mono",monospace;background:color-mix(in srgb,var(--line) 45%,transparent);padding:1px 4px;border-radius:3px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 28px}
 footer{padding:0 max(16px,2.5vw) 28px;color:var(--mut);font-size:14px}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.map{top:0;z-index:2;background:var(--bg);padding-bottom:8px}#stage{height:38vh;min-height:240px}html{scroll-padding-top:calc(38vh + 120px)}header .links{margin-inline-start:0}}
 @media(max-width:900px) and (max-height:620px){.map{position:static}html{scroll-padding-top:12px}}
-@media print{:root{color-scheme:light}body{background:#fff;font-size:10.5px}.map,nav,header .links,.noprint{display:none!important}main{display:block;padding:0}header{padding:0 0 8px}section{padding:0;margin:0 0 14px;border-radius:0}h2{font-size:15px;break-after:avoid}h3{break-after:avoid;font-size:12px}table{font-size:10px}tr,li{break-inside:avoid}.tw{overflow:visible}td,th{padding:3px 8px 3px 0}footer{padding:0;font-size:10px}tr.done td:not(:first-child){opacity:1}a{color:inherit}}
+@media print{:root{color-scheme:light}body{background:#fff;font-size:10.5px}.map,nav,header .links,.noprint{display:none!important}main{display:block;padding:0}header{padding:0 0 8px}section{padding:0;margin:0 0 14px;border-radius:0}h2{font-size:15px;break-after:avoid}h3{break-after:avoid;font-size:12px}table{font-size:10px}tr,li{break-inside:avoid}.tw{overflow:visible}td,th{padding:3px 0;padding-inline-end:8px}footer{padding:0;font-size:10px}tr.done td:not(:first-child){opacity:1}a{color:inherit}}
 </style>
 </head>
 <body>
 <header>
   <div><h1>NEO board: expert assembly sheet</h1>
   <p>4WD camera robot, board v1. For builders who already solder 0.65 mm pitch.</p></div>
-  <div class="links"><a href="https://github.com/abourdim/4wd_camera_robot_neo/blob/master/kicad/outputs/4wd_camera_robot_neo_schematic.pdf">Schematic (PDF)</a><a href="https://github.com/abourdim/4wd_camera_robot_neo/tree/master/kicad/production">Gerbers, BOM, positions</a><a href="block_test/block_test.ino">Test program</a><a href="index.html">Animated guide</a></div>
+  <div class="links"><a href="https://github.com/abourdim/4wd_camera_robot_neo/blob/master/kicad/outputs/4wd_camera_robot_neo_schematic.pdf">Schematic (PDF)</a><a href="https://github.com/abourdim/4wd_camera_robot_neo/tree/master/kicad/production">Gerbers, BOM, positions</a><a href="block_test/block_test.ino">Test program</a><a id="anim" href="index.html">Animated guide</a></div>
+  <div class="seg noprint" id="lang" role="group" aria-label="Language"><button data-v="en" lang="en">EN</button><button data-v="ar" lang="ar">عربي</button></div>
 </header>
 <nav aria-label="Sections"><a href="#traps">Traps</a><a href="#options">Options</a><a href="#process">Process</a><a href="#place">Placement</a><a href="#orient">Orientation</a><a href="#shorts">Shorts</a><a href="#power">Power-up</a><a href="#func">Function test</a><a href="#maps">Pin maps</a></nav>
 <main>
@@ -111,7 +116,7 @@ footer{padding:0 max(16px,2.5vw) 28px;color:var(--mut);font-size:14px}
 <div class="tw"><table><tbody id="t-solid"></tbody></table></div></section>
 
 <section id="place"><h2>Placement</h2>
-<p class="mut"><span id="cnt"></span> Click a row to light the parts up on the board. Ticks stay in this browser.</p>
+<p class="mut"><span id="cnt"></span> <span>Click a row to light the parts up on the board. Ticks stay in this browser.</span></p>
 <div class="tw"><table><thead><tr><th><span class="noprint">Done</span></th><th>Value</th><th>Qty</th><th>Package</th><th>LCSC</th><th>References</th></tr></thead><tbody id="t-place"></tbody></table></div></section>
 
 <section id="orient"><h2>Orientation</h2>
@@ -192,10 +197,266 @@ footer{padding:0 max(16px,2.5vw) 28px;color:var(--mut);font-size:14px}
 <script src="board-render.js"></script>
 <script>
 D = window.BOARD; D.parts.forEach(p => P[p.ref] = p); labels = 'ref';
+/* ---------- language: the page is written in English; AR maps each English text to Arabic ---------- */
+const AR = {
+"NEO board: expert assembly sheet": "لوحة NEO: ورقة التجميع للخبراء",
+"4WD camera robot, board v1. For builders who already solder 0.65 mm pitch.": "روبوت بكاميرا ودفع رباعي، اللوحة v1. لمن سبق له لحام شرائح بخطوة 0.65 mm.",
+"Schematic (PDF)": "المخطط الكهربائي (PDF)",
+"Gerbers, BOM, positions": "ملفات Gerber وقائمة القطع والمواضع",
+"Test program": "برنامج الاختبار",
+"Animated guide": "الدليل المتحرك",
+"Traps": "المزالق",
+"Options": "الخيارات",
+"Process": "طريقة اللحام",
+"Placement": "وضع القطع",
+"Orientation": "الاتجاه",
+"Shorts": "الدارات القصيرة",
+"Power-up": "التشغيل",
+"Function test": "اختبار الوظائف",
+"Pin maps": "خرائط الأرجل",
+"Whole board": "اللوحة كلها",
+"Traps on this board": "مزالق هذه اللوحة",
+"The MOT labels are swapped left to right.": "كتابات MOT معكوسة بين اليسار واليمين.",
+"Printed MOT FL, FR, RL and RR, and the M_xx net names, are mirrored. Go by connector: front left J8, front right J6, rear left J17, rear right J15.": "الكتابات MOT FL وFR وRL وRR، وأسماء الشبكات M_xx، معكوسة. اعتمد على رقم الموصل: الأمامي الأيسر J8، الأمامي الأيمن J6، الخلفي الأيسر J17، الخلفي الأيمن J15.",
+"NeoPixel cut corner = pad 3 (GND), not pin 1.": "الزاوية المقطوعة في NeoPixel هي الوسادة 3 ‏(GND)، لا الرجل 1.",
+"Pin 1 (VDD) is diagonally opposite. The board has no polarity print for the 24 LEDs, so use the orientation table. A rotated LED has its supply reversed.": "الرجل 1 ‏(VDD) في الزاوية المقابلة قطريًا. لا توجد على اللوحة علامة قطبية للمصابيح الـ24، فاستعمل جدول الاتجاه. المصباح المُدار تنعكس تغذيته.",
+"Fit SW3 or SW2, not both.": "ركّب SW3 أو SW2، لا الاثنين معًا.",
+"SW3 (slide) pulls the gate of Q1 low directly. With SW2 (push button) the board stays on only while firmware drives XL9535 P07 high. With SW3 fitted, never drive P07 high: the switch could no longer turn the board off.": "يسحب SW3 (المنزلق) بوابة Q1 إلى الأرضي مباشرة. مع SW2 (زر ضغط) تبقى اللوحة مشتغلة فقط ما دام البرنامج يرفع الخرج P07 في XL9535. إن كان SW3 مركّبًا فلا ترفع P07 أبدًا: لن يستطيع المفتاح إطفاء اللوحة بعد ذلك.",
+"U3 needs solder under its belly.": "تحتاج U3 إلى قصدير تحت بطنها.",
+"The TP4056 thermal pad sits on one 1 mm plated hole. Feed solder from the bottom until it wets; paste alone drains into the hole.": "الوسادة الحرارية للشريحة TP4056 فوق ثقب واحد مطليّ قطره 1 mm. أدخل القصدير من الأسفل حتى يلتصق بالمعدن؛ فالمعجون وحده يتسرب في الثقب.",
+"No auto-reset, and USB serial dies with the switch.": "لا إعادة ضبط تلقائية، والمنفذ التسلسلي ينطفئ مع المفتاح.",
+"EN is not on the module header. Hold BOOT (SW1), switch on, release, upload, then power-cycle. The CH340C runs from +3V3, so the port disappears whenever the board is off.": "الإشارة EN غير موجودة على موصل الوحدة. اضغط BOOT ‏(SW1) مع الاستمرار، شغّل المفتاح، حرّر الزر، ارفع البرنامج، ثم أطفئ وشغّل. تتغذى CH340C من +3V3، لذلك يختفي المنفذ كلما كانت اللوحة مطفأة.",
+"J1, J3 and BT1 are in parallel.": "J1 وJ3 وBT1 موصولة على التوازي.",
+"One cell at a time. On J1 the + is pin 1, on the left with the camera edge up. JST-PH pigtails come in both polarities, so meter yours first.": "خلية واحدة في كل مرة. على J1 يكون + هو الرجل 1، على اليسار عندما تكون حافة الكاميرا إلى الأعلى. أسلاك JST-PH الجاهزة تأتي بالقطبيتين، فقِس أسلاكك أولًا.",
+"The charger pulls 1 A.": "الشاحن يسحب 1 A.",
+"R18 = 1.2 kΩ sets 1 A, and it all passes through one B5819W, a 1 A part, along with whatever the robot draws. Charge with the robot off, or fit 2 kΩ for about 580 mA. A plain computer port is not meant to supply 1 A.": "المقاومة R18 بقيمة 1.2 kΩ تضبط التيار على 1 A، ويمر كله عبر ديود B5819W واحد، وهو مصمم لتيار 1 A، إضافة إلى ما يستهلكه الروبوت. اشحن والروبوت مطفأ، أو ركّب 2 kΩ للحصول على نحو 580 mA. منفذ الحاسوب العادي غير مخصص لإعطاء 1 A.",
+"Build options": "خيارات التركيب",
+"Footprints that share a function. Click a row to see both.": "مواضع مختلفة للوظيفة نفسها. اضغط على سطر لترى الموضعين.",
+"Function": "الوظيفة",
+"Default": "الافتراضي",
+"Alternative": "البديل",
+"Note": "ملاحظة",
+"Reflow the top, iron the rest": "الوجه العلوي بالفرن، والباقي بالكاوية",
+"Both paste layers are in the Gerber zip. The board has no fiducials. Pads are extended for hand soldering, so full-size apertures print extra paste: reduce them on the four TSSOPs or expect to wick a few bridges.": "طبقتا المعجون موجودتان في ملف Gerber المضغوط. لا توجد على اللوحة علامات محاذاة (fiducials). الوسادات ممدودة للّحام اليدوي، لذلك تضع الفتحات الكاملة معجونًا زائدًا: صغّرها عند شرائح TSSOP الأربع، أو توقع إزالة بعض الجسور بشريط الشفط.",
+"The LEDs set the profile: 240 ±5 °C peak for 6 s, two reflow passes at most, less than 8 h apart. Keep the second pass in reserve and solder the four bottom LEDs with the iron.": "المصابيح هي التي تحدد المنحنى الحراري: ذروة 240 ±5 °C لمدة 6 s، ومروران في الفرن كحد أقصى، بفارق أقل من 8 h. احتفظ بالمرور الثاني للضرورة، والحِم المصابيح السفلية الأربعة بالكاوية.",
+"Leave for the iron: SW1, SW4, SW5, C12, the shells of J2 and J4, the belly of U3.": "اترك للكاوية: SW1 وSW4 وSW5 وC12، والغلاف المعدني لـ J2 وJ4، وبطن U3.",
+"Iron only": "بالكاوية فقط",
+"Follow the placement table from top to bottom: it runs from finest pitch to tallest part. Use the LED limits below, they are stricter than your usual setting.": "اتبع جدول وضع القطع من الأعلى إلى الأسفل: من أدق خطوة إلى أعلى قطعة. والتزم بحدود المصابيح أدناه، فهي أشد من إعدادك المعتاد.",
+"NeoPixel limits (datasheet)": "حدود NeoPixel (من ورقة البيانات)",
+"Iron at 300 °C or less and under 30 W, 3 s per pad, one pass. MSL 5: solder within 24 h of opening the bag, otherwise bake at 60 ±5 °C for 24 h. Clean with alcohol only.": "كاوية عند 300 °C أو أقل وبقدرة دون 30 W، ‏3 s لكل وسادة، مرة واحدة. MSL 5: الحِم خلال 24 h من فتح الكيس، وإلا فجفف المصابيح عند 60 ±5 °C لمدة 24 h. نظّف بالكحول فقط.",
+"Pads tied straight to the ground plane": "وسادات موصولة مباشرة بطبقة الأرضي",
+"No thermal relief, so these need more heat or a preheated board. The LED pads among them still have the 300 °C limit: preheat for those.": "من دون عزل حراري، لذلك تحتاج إلى حرارة أكثر أو إلى تسخين اللوحة مسبقًا. وسادات المصابيح منها تبقى خاضعة لحد 300 °C: سخّن اللوحة مسبقًا من أجلها.",
+"Click a row to light the parts up on the board. Ticks stay in this browser.": "اضغط على سطر لإظهار القطع على اللوحة. العلامات تُحفظ في هذا المتصفح.",
+"Done": "تم",
+"Value": "القيمة",
+"Qty": "العدد",
+"Package": "الغلاف",
+"References": "المراجع",
+"Directions are for the board lying with the camera edge up, read from the KiCad pads. For the bottom LEDs, they are as you see them with the board turned over left to right.": "الاتجاهات للوحة موضوعة وحافة الكاميرا إلى الأعلى، وهي مقروءة من وسادات KiCad. أما المصابيح السفلية، فاتجاهاتها كما تراها بعد قلب اللوحة من اليسار إلى اليمين.",
+"Parts": "القطع",
+"Mark on the part": "العلامة على القطعة",
+"Goes to": "تتجه إلى",
+"SOT-23 and SOT-23-5 parts fit one way only, but mix easily: AO3401A (P) at Q1, Q2, Q6; AO3400A (N) at Q3, Q4, Q5. U2 (USBLC6-2SC6) and U4 (DW01A) share SOT-23-6; U7 (ADS7830) and U12 (PCA9546A) share TSSOP-16.": "قطع SOT-23 وSOT-23-5 لا تدخل إلا في اتجاه واحد، لكنها تختلط بسهولة: AO3401A ‏(P) في Q1 وQ2 وQ6؛ وAO3400A ‏(N) في Q3 وQ4 وQ5. ‏U2 ‏(USBLC6-2SC6) وU4 ‏(DW01A) لهما الغلاف نفسه SOT-23-6؛ وU7 ‏(ADS7830) وU12 ‏(PCA9546A) لهما الغلاف نفسه TSSOP-16.",
+"Shorts table": "جدول الدارات القصيرة",
+"No power, no battery, modules out. Measure on the bare board, after the SMD parts, and before first power. Ohmmeter readings rise while the capacitors charge: wait for them to settle.": "بلا كهرباء، بلا بطارية، والوحدات خارج مكانها. قِس على اللوحة الفارغة، ثم بعد قطع SMD، ثم قبل أول تشغيل. ترتفع قراءة الأوميتر بينما تُشحن المكثفات: انتظر حتى تستقر.",
+"Rail": "الخط",
+"Probe +": "المجس +",
+"Probe −": "المجس −",
+"A low reading points to": "القراءة المنخفضة تشير إلى",
+"Staged power-up": "التشغيل على مراحل",
+"ESP32-CAM, OLEDs and sensors out, wheels off the bench. Values are calculated from the schematic and datasheets. <b>No NEO board has been measured yet<\/b>, so treat a small difference as a question and a large one as a stop.": "وحدة ESP32-CAM والشاشات والحساسات خارج مكانها، والعجلات مرفوعة عن الطاولة. القيم محسوبة من المخطط وأوراق البيانات. <b>لم تُقَس أي لوحة NEO بعد<\/b>، فاعتبر الفرق الصغير سؤالًا، والفرق الكبير سببًا للتوقف.",
+"Load <a href=\"block_test/block_test.ino\">block_test.ino<\/a>: board “AI Thinker ESP32-CAM”, library Adafruit NeoPixel, Serial Monitor at 115200. It compiles, but has not run on a board yet. It never touches P07.": "حمّل <a href=\"block_test/block_test.ino\">block_test.ino<\/a>: اللوحة “AI Thinker ESP32-CAM”، المكتبة Adafruit NeoPixel، والسرعة 115200 في Serial Monitor. يُترجَم البرنامج بلا أخطاء، لكنه لم يعمل على لوحة حقيقية بعد. ولا يلمس P07 أبدًا.",
+"Send": "أرسل",
+"Exercises": "ما يُختبر",
+"Pass": "علامة النجاح",
+"I²C bus": "ناقل I²C",
+"0x20, 0x40, 0x48, 0x71, plus 0x70 (PCA9685 all-call). With modules: 0x68 and 0x29": "0x20 و0x40 و0x48 و0x71، إضافة إلى 0x70 (النداء العام في PCA9685). مع الوحدات: 0x68 و0x29",
+"Front left, front right, rear left, rear right": "الأمامي الأيسر، الأمامي الأيمن، الخلفي الأيسر، الخلفي الأيمن",
+"About +VSYS for 4 s, then −VSYS for 4 s, between pins 1 and 2 of J8, J6, J17, J15": "نحو +VSYS لمدة 4 s، ثم −VSYS لمدة 4 s، بين الرجلين 1 و2 في J8 وJ6 وJ17 وJ15",
+"NeoPixel chain": "سلسلة NeoPixel",
+"6 red, 6 green, 6 blue, 6 yellow. The first dark LED, or the DOUT of the one before it, is the fault": "6 حمراء، 6 خضراء، 6 زرقاء، 6 صفراء. العطل في أول مصباح مطفأ، أو في مخرج DOUT للمصباح الذي قبله",
+"Buttons and bumpers": "الأزرار والمصدّات",
+"Six different names within 15 s": "ستة أسماء مختلفة خلال 15 s",
+"VSYS and battery within 0.2 V of the meter; light falls when R46 is covered": "VSYS والبطارية بفارق 0.2 V عن الملتيميتر؛ وتنخفض قيمة الضوء عند تغطية R46",
+"Buzzer on IO2": "الطنّان على IO2",
+"Three notes": "ثلاث نغمات",
+"Both OLEDs through the PCA9546A": "شاشتا OLED عبر PCA9546A",
+"Each panel fully lit for 3 s": "تضيء كل شاشة بالكامل لمدة 3 s",
+"HC-SR04P, if fitted": "HC-SR04P، إن كان مركّبًا",
+"Distance in cm": "المسافة بوحدة cm",
+"Servos M1, M2": "السيرفوهان M1 وM2",
+"I²C (IO14 SDA, IO15 SCL, 4.7 kΩ to 3.3 V)": "I²C ‏(IO14 SDA، IO15 SCL، ‏4.7 kΩ إلى 3.3 V)",
+"XL9535, U9, /INT on IO13": "XL9535، ‏U9، ‏/INT على IO13",
+"PCA9685, U8, also answers 0x70": "PCA9685، ‏U8، يجيب أيضًا على 0x70",
+"OLEDs behind U12: write 0x01 for J10, 0x02 for J11": "شاشتا OLED خلف U12: اكتب 0x01 لـ J10 و0x02 لـ J11",
+"VL53L0X, J23, XSHUT on P11": "VL53L0X، ‏J23، ‏XSHUT على P11",
+"NeoPixel data. Boot strap: R13 must hold it low": "بيانات NeoPixel. رجل تحدد وضع الإقلاع: يجب أن تبقيها R13 منخفضة",
+"HC-SR04P ECHO, shared with the module’s flash LED": "ECHO من HC-SR04P، مشترك مع مصباح الفلاش في الوحدة",
+"Buzzer": "الطنّان",
+"BOOT button": "زر BOOT",
+"Pin 16": "الرجل 16",
+"To GND only through JP1. Leave JP1 open": "إلى GND عبر JP1 فقط. اترك JP1 مفتوحًا",
+"SD card": "بطاقة SD",
+"Not usable: all its pins are taken": "غير قابلة للاستعمال: كل أرجلها مستعملة",
+"PCA9685 channels, by real position": "قنوات PCA9685، حسب الموضع الحقيقي",
+"Front left, IA / IB": "الأمامي الأيسر، IA / IB",
+"Front right, IA / IB": "الأمامي الأيمن، IA / IB",
+"Rear left, IA / IB": "الخلفي الأيسر، IA / IB",
+"Rear right, IA / IB": "الخلفي الأيمن، IA / IB",
+"J5 pins 1 to 4": "الأرجل 1 إلى 4 في J5",
+"Spare servos J21, J22": "سيرفوهان إضافيان J21 وJ22",
+"Servo M1 on J20, M2 on J19": "السيرفو M1 على J20، وM2 على J19",
+"XL9535 ports": "منافذ XL9535",
+"IMU interrupt": "مقاطعة حساس الحركة (IMU)",
+"Bumpers rear left, rear right": "المصدّان الخلفي الأيسر والخلفي الأيمن",
+"Power button sense (SW2)": "قراءة زر التشغيل (SW2)",
+"Power hold, high = on": "إبقاء التغذية، مرتفع = تشغيل",
+"Bumpers front left, front right": "المصدّان الأمامي الأيسر والأمامي الأيمن",
+"Free": "حرّ",
+"ADS7830 (internal 2.5 V reference)": "ADS7830 (مرجع داخلي 2.5 V)",
+"Light: GL5528 to 3.3 V, 10 kΩ to GND": "الضوء: GL5528 إلى 3.3 V، و10 kΩ إلى GND",
+"BAT+ ÷ 2, full scale 5.0 V": "‏BAT+ ÷ 2، المدى الكامل 5.0 V",
+"VSYS ÷ 2, full scale 5.0 V": "‏VSYS ÷ 2، المدى الكامل 5.0 V",
+"CH0 to CH4, not brought out": "من CH0 إلى CH4، غير موصولة إلى الخارج",
+"NeoPixel chain (first to last)": "سلسلة NeoPixel (من الأول إلى الأخير)",
+"Limits for the firmware": "حدود يجب أن يحترمها البرنامج",
+"+3V3 comes from an AP2112K, 600 mA at most. The NeoPixels draw 12 mA per colour, so about 0.9 A with all 24 at full white: cap the brightness. Their supply minimum is 3.5 V, so colours may go wrong on a nearly empty cell. Stop at about 3.3 V on CH7.": "يأتي +3V3 من AP2112K، بحد أقصى 600 mA. تستهلك مصابيح NeoPixel ‏12 mA لكل لون، أي نحو 0.9 A عندما تضيء الـ24 كلها بالأبيض الكامل: حدّد السطوع. أدنى جهد لتغذيتها 3.5 V، فقد تختل الألوان عندما تقارب الخلية الفراغ. أوقف الروبوت عند نحو 3.3 V على CH7.",
+"Power switch": "مفتاح التشغيل",
+"See trap 3. SW2 needs firmware from the first minute": "انظر المزلق 3. يحتاج SW2 إلى البرنامج منذ الدقيقة الأولى",
+"Bulk on VSYS": "المكثفات الكبيرة على VSYS",
+"4700 µF or 10000 µF. Shared holes, one per corner": "4700 µF أو 10000 µF. ثقوب مشتركة، واحد لكل زاوية",
+"OLED sockets": "مقابس OLED",
+"Upright or flat. Pin 1 is SDA: SDA, SCL, 3.3 V, GND. Some modules swap VCC and GND": "قائمة أو مسطحة. الرجل 1 هي SDA، والترتيب: SDA، SCL، ‏3.3 V، ‏GND. بعض الوحدات تبدّل بين VCC وGND",
+"Front sensor": "الحساس الأمامي",
+"VL53L0X or 3.3 V HC-SR04P, each on its riser. Never a 5 V HC-SR04": "VL53L0X أو HC-SR04P بجهد 3.3 V، كل منهما على لوحة الرفع الخاصة به. لا تستعمل أبدًا HC-SR04 بجهد 5 V",
+"Battery": "البطارية",
+"One at a time": "واحد في كل مرة",
+"Motor wires": "أسلاك المحركات",
+"Pads by the driver, or by the motor. Same nets": "وسادات قرب المشغّل أو قرب المحرك. الشبكات نفسها",
+"Module pin 16": "الرجل 16 في الوحدة",
+"JP1 open": "JP1 مفتوح",
+"Leave open": "اتركه مفتوحًا",
+"Fine pitch": "خطوة دقيقة",
+"Other chips": "شرائح أخرى",
+"Connectors": "الموصلات",
+"SMD can 6.3 mm": "علبة SMD ‏6.3 mm",
+"Radial 16 mm": "شعاعي 16 mm",
+"SMD tact": "زر SMD",
+"SMD, THT shell": "SMD، وغلافه THT",
+"USB-C, charge only": "USB-C، للشحن فقط",
+"USB-C, data": "USB-C، للبيانات",
+"Header 1×10": "صف دبابيس 1×10",
+"Header 1×3": "صف دبابيس 1×3",
+"JST-PH, 2 pins": "JST-PH، رجلان",
+"Screw terminal, 2 pins": "موصل براغٍ، رجلان",
+"ESP32-CAM sockets": "مقابس ESP32-CAM",
+"GY-521 socket 1×8": "مقبس GY-521 ‏1×8",
+"OLED socket 1×4, right angle": "مقبس OLED ‏1×4، بزاوية قائمة",
+"VL53L0X socket 1×6": "مقبس VL53L0X ‏1×6",
+"Buzzer PS1240P02BT": "طنّان PS1240P02BT",
+"LDR GL5528": "مقاومة ضوئية GL5528",
+"Tact switch B3FS": "زر B3FS",
+"Bumper switch": "مفتاح المصدّ",
+"18650 holder": "حامل 18650",
+"Slide switch SK12D07VG4": "مفتاح منزلق SK12D07VG4",
+"LED red, CHG": "مصباح أحمر، CHG",
+"LED green, FULL": "مصباح أخضر، FULL",
+"bottom side": "الوجه السفلي",
+"two 1×8 sockets": "مقبسان 1×8",
+"Pin-1 dot": "نقطة الرجل 1",
+"Cut corner (GND)": "الزاوية المقطوعة (GND)",
+"Cathode band": "حلقة الكاثود",
+"Cathode mark": "علامة الكاثود",
+"+ (the stripe is −)": "+ (الشريط هو −)",
+"+ of the cell": "قطب + في الخلية",
+"+ wire": "سلك +",
+"top left": "أعلى اليسار",
+"top right": "أعلى اليمين",
+"bottom left": "أسفل اليسار",
+"bottom right": "أسفل اليمين",
+"top": "الأعلى",
+"bottom": "الأسفل",
+"left": "اليسار",
+"right": "اليمين",
+", seen from below": "، عند النظر من الأسفل",
+"J2, J4, U3, or D1/D2 reversed": "J2 أو J4 أو U3، أو انعكاس D1 أو D2",
+"J4 VBUS, before D1": "‏VBUS عند J4، قبل D1",
+"J4 pins, U2": "أرجل J4، ‏U2",
+"A rotated NeoPixel, an L9110S, C12 to C14, U6": "مصباح NeoPixel مُدار، أو L9110S، أو من C12 إلى C14، أو U6",
+"A TSSOP bridge, U6, a module socket": "جسر على TSSOP، أو U6، أو مقبس وحدة",
+"Cell": "الخلية",
+"USB D+ to D−": "‏USB: بين D+ وD−",
+"J4 middle pins, U2": "الأرجل الوسطى في J4، ‏U2",
+"SDA to SCL": "بين SDA وSCL",
+"U7, U8, U9 or U12": "U7 أو U8 أو U9 أو U12",
+"SDA to 3.3 V": "بين SDA و3.3 V",
+"SCL to 3.3 V": "بين SCL و3.3 V",
+"Expect about 4.7 kΩ (R3)": "المتوقع نحو 4.7 kΩ ‏(R3)",
+"Expect about 4.7 kΩ (R4)": "المتوقع نحو 4.7 kΩ ‏(R4)",
+"Point": "النقطة",
+"Expect": "المتوقع",
+"If not, or note": "إن اختلفت، أو ملاحظة",
+"A. USB path, switch off": "أ. مسار USB، المفتاح مطفأ",
+"Bench supply on C2 (VBUS), 5.0 V, 150 mA limit. Or J2 with a USB-C charger and an inline meter.": "مصدر تغذية مخبري على C2 ‏(VBUS)، ‏5.0 V، بحد 150 mA. أو J2 مع شاحن USB-C ومقياس تيار على الخط.",
+"From a charger on J2: lower by one Schottky drop": "من شاحن على J2: أقل بمقدار هبوط ديود شوتكي واحد",
+"4.6 to 4.9 V": "من 4.6 إلى 4.9 V",
+"Q1, Q3, or SW3 in the on position": "Q1 أو Q3، أو SW3 في وضع التشغيل",
+"BAT+, no cell": "‏BAT+، بلا خلية",
+"About 4.2 V": "نحو 4.2 V",
+"U3. Green on, red may flicker": "U3. الأخضر مشتعل، وقد يومض الأحمر",
+"B. Switch on": "ب. المفتاح مشغّل",
+"VSYS carries about 10 mF: the supply sits in current limit for roughly half a second, then must come out of it.": "على VSYS نحو 10 mF: يبقى المصدر في حد التيار نصف ثانية تقريبًا، ثم يجب أن يخرج منه.",
+"Q1 gate": "بوابة Q1",
+"Within 50 mV of VIN": "بفارق 50 mV عن VIN",
+"Q1 is an AO3400A, or badly soldered": "Q1 هو AO3400A بالخطأ، أو لحامه سيئ",
+"3.25 to 3.35 V": "من 3.25 إلى 3.35 V",
+"U6. Above 3.4 V: stop": "U6. فوق 3.4 V: توقف",
+"CH340C V3": "الرجل V3 في CH340C",
+"Same as +3V3": "مثل +3V3",
+"R24 (0 Ω) missing": "R24 ‏(0 Ω) غير مركّبة",
+"Half of VSYS": "نصف VSYS",
+"PCA9546A reset": "إعادة ضبط PCA9546A",
+"C. Cell path, USB and bench supply on C2 removed": "ج. مسار الخلية، بعد فصل USB والمصدر عن C2",
+"Bench supply on J3 (BAT_RAW to BAT−), 4.0 V, 300 mA limit. The DW01A can start latched off: touch 5 V on VBUS for a moment to wake it.": "مصدر تغذية مخبري على J3 (بين BAT_RAW وBAT−)، ‏4.0 V، بحد 300 mA. قد تبدأ DW01A في حالة فصل: المس VBUS بجهد 5 V لحظة لإيقاظها.",
+"About 4.0 V": "نحو 4.0 V",
+"Q2, or U4/Q4/Q5 still off": "Q2، أو أن U4/Q4/Q5 ما زالت في حالة فصل",
+"Within 50 mV of BAT+": "بفارق 50 mV عن BAT+",
+"+3V3, switch on": "‏+3V3، المفتاح مشغّل",
+"Follows the cell below about 3.5 V": "يتبع الخلية تحت نحو 3.5 V",
+"Half of BAT+, a little less with a 10 MΩ meter": "نصف BAT+، وأقل قليلًا مع ملتيميتر 10 MΩ",
+"D. Charging": "د. الشحن",
+"Real cell in, switch off, USB on J2. The red LED lights. U3 gets hot; that is normal.": "خلية حقيقية في مكانها، المفتاح مطفأ، USB على J2. يشتعل المصباح الأحمر. تسخن U3؛ هذا طبيعي.",
+"1 V at full current": "1 V عند التيار الكامل",
+"With 1.2 kΩ, volts on PROG read directly as amps of charge": "مع 1.2 kΩ، تُقرأ الفولتات على PROG مباشرة كأمبيرات الشحن",
+"Across D2": "بين طرفي D2",
+"Below 0.6 V": "أقل من 0.6 V",
+"Feel D2: it carries the full charge current": "تحسّس حرارة D2: يمر فيه تيار الشحن كله",
+"E. Logic": "هـ. الدارات المنطقية",
+"Power off, ESP32-CAM in with the camera to the front, then the function test. Add OLEDs and sensors one at a time, power off each time.": "أطفئ التغذية، أدخل ESP32-CAM والكاميرا إلى الأمام، ثم قم باختبار الوظائف. أضف الشاشات والحساسات واحدًا واحدًا، والتغذية مطفأة كل مرة.",
+"Board data from the KiCad file tagged TAG_JLCPCB_V1. NeoPixel limits from the <a href=\"https://www.lcsc.com/datasheet/C2843785.pdf\">XINGLIGHT XL-5050RGBC datasheet<\/a>. Powered by <a href=\"https://workshop-diy.org\">workshop-diy.org<\/a>": "بيانات اللوحة من ملف KiCad ذي الوسم TAG_JLCPCB_V1. حدود NeoPixel من <a href=\"https://www.lcsc.com/datasheet/C2843785.pdf\">ورقة بيانات XINGLIGHT XL-5050RGBC<\/a>. ‏<span dir=\"ltr\">powered by <a href=\"https://workshop-diy.org\">workshop-diy.org<\/a><\/span>"
+};
+const UI = {en: {cnt: '{n} of {t} parts placed.', bside: 'Bottom side', tside: 'Top side', bare: 'Bare board', show: 'Show parts', find: 'Find a part, value or net', board: 'Board drawing from the KiCad file', secs: 'Sections', placed: '{x} placed', parts: '{n} parts', pads: '{n} pads', gnd: ' tied straight to GND', dot: '. Dot = cut corner (GND)', motor: 'motor pads', pad: ' pad ', net: 'Net {x}, {n} pads', none: 'Nothing found. Try R18, 10k, VSYS or SDA.', sep: ', '},
+ ar: {cnt: 'القطع الموضوعة: {n} من {t}.', bside: 'الوجه السفلي', tside: 'الوجه العلوي', bare: 'اللوحة فارغة', show: 'أظهر القطع', find: 'ابحث عن قطعة أو قيمة أو شبكة', board: 'رسم اللوحة من ملف KiCad', secs: 'الأقسام', placed: 'تم وضع {x}', parts: 'عدد القطع: {n}', pads: 'عدد الوسادات: {n}', gnd: '، موصولة مباشرة بـ GND', dot: '. النقطة = الزاوية المقطوعة (GND)', motor: 'وسادات المحرك', pad: ' وسادة ', net: 'الشبكة {x}، عدد الوسادات: {n}', none: 'لا نتيجة. جرّب R18 أو 10k أو VSYS أو SDA.', sep: '، '}};
+let lang = 'en';
+const RUN = /(?:[+−±\/][A-Za-z0-9]|[A-Za-z0-9µ])(?:[A-Za-z0-9µ°Ω.,_\/±–−+*:²×÷ -]*[A-Za-z0-9Ωµ°*+−²])?/g;
+/* keep refs, values and units in left-to-right order inside Arabic text (tags are left alone) */
+const iso = h => h.split(/(<[^>]+>|&\w+;)/).map((x, i) => i % 2 ? x : x.replace(RUN, m => '\u2066' + m + '\u2069')).join('');
+const T = (k, v = {}) => { const x = UI[lang][k].replace(/\{(\w+)\}/g, (_, n) => v[n]); return lang === 'ar' ? iso(x) : x };
+/* Arabic for one piece of HTML, or null when there is nothing to change */
+function toAr(h) {
+  if (AR[h]) return iso(AR[h]);
+  let m;
+  if (m = /^(\w+) pad (\w+)$/.exec(h)) return iso(`${m[1]} وسادة ${m[2]}`);
+  if (m = /^(\d+) to (\d+)$/.exec(h)) return iso(`${m[1]} إلى ${m[2]}`);
+  if (m = /^<b>([^<]*)<\/b>(.*)$/.exec(h)) return `<b>${toAr(m[1]) || m[1]}</b>${m[2] && (toAr(m[2]) || m[2])}`;
+  if (m = /^(.*)<span class="mut">\((.*)\)<\/span>$/.exec(h)) return `${m[1]}<span class="mut">(${toAr(m[2]) || m[2]})</span>`;
+  if (m = /^(Front|Rear) (left|right): (.*)$/.exec(h)) return iso((m[1] === 'Front' ? 'الأمامية ' : 'الخلفية ') + (m[2] === 'left' ? 'اليسرى' : 'اليمنى') + ': ' + m[3].replace(/ \(bottom\)/g, ' (في الأسفل)').replace(/, /g, '، '));
+  return /[<\u0600-\u06ff]/.test(h) || !/[\d+−]/.test(h) ? null : iso(h);
+}
 const key = (a, b) => a.localeCompare(b, 'en', {numeric: true});
 const pix = D.parts.filter(p => kind(p.fp) === 'pix').map(p => p.ref).sort(key);
 const pad = s => { const [r, n] = s.split('.'); return {r, n, d: P[r].pads.find(d => d.n === n)} };
-const padTxt = s => s.replace('.', ' pad ');
+const padTxt = s => s.replace('.', ' pad '); /* toAr() knows this form */
 const expand = s => s.split(' ').flatMap(r => r === '@pix' ? pix : [r]);
 const row = (cells, hl, extra = '') => `<tr${hl ? ` data-hl="${esc(hl)}"` : ''}${extra}>` + cells.map(c => `<td>${c}</td>`).join('') + '</tr>';
 
@@ -232,8 +493,7 @@ const NAMES = {J2: 'USB-C, charge only', J4: 'USB-C, data', J5: 'Header 1×10', 
 let done = {}; try { done = JSON.parse(localStorage.getItem('neo-expert') || '{}') } catch (e) {}
 $('t-place').innerHTML = G.map((g, i) => { const k = g.refs[0], nm = NAMES[k] || g.val;
   return row([`<input type="checkbox" data-k="${k}" aria-label="${esc(nm)} placed"${done[k] ? ' checked' : ''}>`, `<button class="go">${esc(nm)}</button>`, g.refs.length, `<span class="nw">${g.pk}</span>`, g.lcsc ? `<a href="https://www.lcsc.com/product-detail/${g.lcsc}.html">${g.lcsc}</a>` : '–', esc(g.refs.join(' ')) + (g.note ? ` <span class="mut">(${g.note})</span>` : '')], g.refs.join(' '), done[k] ? ' class="done"' : '') }).join('');
-function count() { const t = G.reduce((a, g) => a + g.refs.length, 0), n = G.reduce((a, g) => a + (done[g.refs[0]] ? g.refs.length : 0), 0); $('cnt').textContent = `${n} of ${t} parts placed.` }
-count();
+function count() { const t = G.reduce((a, g) => a + g.refs.length, 0), n = G.reduce((a, g) => a + (done[g.refs[0]] ? g.refs.length : 0), 0); $('cnt').textContent = T('cnt', {n, t}) }
 
 /* directions straight from the pads, so the table cannot disagree with the board */
 const dir = (p, q) => { const ps = p.pads.filter(d => d.n), x = ps.reduce((a, d) => a + d.x, 0) / ps.length, y = ps.reduce((a, d) => a + d.y, 0) / ps.length; let dx = q[0] - x, dy = q[1] - y; if (p.side === 'B') dx = -dx;
@@ -289,7 +549,7 @@ function parts() {
 }
 function setVB(v) { vb = v; svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')) }
 const full = () => { const [x, y, w, h] = D.box; return [x - 4, y - 4, w + 8, h + 8] };
-function setSide(s) { side = s; $('worldF').style.display = s === 'F' ? 'inline' : 'none'; $('worldB').style.display = s === 'B' ? 'inline' : 'none'; $('bside').textContent = s === 'F' ? 'Bottom side' : 'Top side'; parts(); marks() }
+function setSide(s) { side = s; $('worldF').style.display = s === 'F' ? 'inline' : 'none'; $('worldB').style.display = s === 'B' ? 'inline' : 'none'; $('bside').textContent = T(s === 'F' ? 'bside' : 'tside'); parts(); marks() }
 const outline = p => `<polygon points="${p.body.map(q => q.join(',')).join(' ')}" fill="#ffd40033" stroke="#ffd400" stroke-width=".7" stroke-linejoin="round"/>`;
 function marks() {
   for (const sd of ['F', 'B']) $('marks' + sd).innerHTML = '';
@@ -313,10 +573,10 @@ function show(s, cap, tr) {
   fitSel(); $('cap').innerHTML = cap;
 }
 const netName = n => esc(n.replace(/^\//, ''));
-const capOf = r => { const g = {}; r.forEach(x => { const v = /^Motor/.test(P[x].val) ? 'motor pads' : P[x].val; (g[v] = g[v] || []).push(x) }); return Object.entries(g).map(([v, l]) => `<b>${l.join(' ')}</b> ${esc(v)}`).join(', ') + (r.every(x => kind(P[x].fp) === 'pix') ? '. Dot = cut corner (GND)' : '') };
+const capOf = r => { const g = {}; r.forEach(x => { const v = /^Motor/.test(P[x].val) ? T('motor') : P[x].val; (g[v] = g[v] || []).push(x) }); return Object.entries(g).map(([v, l]) => `<b>${l.join(' ')}</b> ${esc(v)}`).join(T('sep')) + (r.every(x => kind(P[x].fp) === 'pix') ? T('dot') : '') };
 function pick(tr) {
-  if (tr.dataset.hl) { const r = expand(tr.dataset.hl); show({refs: r}, r.length > 8 ? `<b>${r.length} parts</b>` : capOf(r), tr) }
-  else { const o = tr.dataset.pads.split(' ').map(pad); show({pads: o, pm: !!tr.dataset.pm}, tr.dataset.pm ? `<b>+</b> ${o[0].r} pad ${o[0].n} (${netName(o[0].d.net)})   <b>−</b> ${o[1].r} pad ${o[1].n} (${netName(o[1].d.net)})` : `<b>${o.length} pads</b> tied straight to GND`, tr) }
+  if (tr.dataset.hl) { const r = expand(tr.dataset.hl); show({refs: r}, r.length > 8 ? `<b>${T('parts', {n: r.length})}</b>` : capOf(r), tr) }
+  else { const o = tr.dataset.pads.split(' ').map(pad); show({pads: o, pm: !!tr.dataset.pm}, tr.dataset.pm ? `<b>+</b> ${o[0].r}${T('pad')}${o[0].n} (<bdi>${netName(o[0].d.net)}</bdi>)   <b>−</b> ${o[1].r}${T('pad')}${o[1].n} (<bdi>${netName(o[1].d.net)}</bdi>)` : `<b>${T('pads', {n: o.length})}</b>${T('gnd')}`, tr) }
 }
 $('doc').addEventListener('click', e => {
   if (e.target.matches('input[type=checkbox]')) { const k = e.target.dataset.k; done[k] = e.target.checked ? 1 : 0; e.target.closest('tr').classList.toggle('done', e.target.checked); try { localStorage.setItem('neo-expert', JSON.stringify(done)) } catch (x) {} count(); return }
@@ -327,15 +587,15 @@ document.querySelectorAll('tr[data-pads]').forEach(t => t.style.cursor = 'pointe
 $('q').addEventListener('input', e => {
   const q = e.target.value.trim().toLowerCase(); if (!q) { clear(); return }
   const ref = D.parts.find(p => p.ref.toLowerCase() === q);
-  if (ref) { show({refs: [ref.ref]}, `<b>${ref.ref}</b> ${esc(ref.val)}, ${esc(pk(ref.fp))}<br>` + ref.pads.filter(d => d.n).slice(0, 28).map(d => `${d.n} ${netName(d.net.replace(/^unconnected.*/, 'n.c.'))}`).join(' · ')); return }
+  if (ref) { show({refs: [ref.ref]}, `<b>${ref.ref}</b> <bdi>${esc(ref.val)}, ${esc(pk(ref.fp))}</bdi><br><bdi dir="ltr">` + ref.pads.filter(d => d.n).slice(0, 28).map(d => `${d.n} ${netName(d.net.replace(/^unconnected.*/, 'n.c.'))}`).join(' · ') + '</bdi>'); return }
   const nets = [...new Set(D.parts.flatMap(p => p.pads.map(d => d.net)))].filter(Boolean), net = nets.find(n => n.toLowerCase().replace(/^\//, '') === q);
-  if (net) { const o = D.parts.flatMap(p => p.pads.filter(d => d.net === net).map(d => ({r: p.ref, n: d.n, d}))); show({pads: o}, `Net <b>${netName(net)}</b>, ${o.length} pads` + (o.length < 16 ? ': ' + o.map(x => x.r + '.' + x.n).join(' ') : '')); return }
+  if (net) { const o = D.parts.flatMap(p => p.pads.filter(d => d.net === net).map(d => ({r: p.ref, n: d.n, d}))); show({pads: o}, T('net', {x: `<b>${netName(net)}</b>`, n: o.length}) + (o.length < 16 ? `: <bdi>${o.map(x => x.r + '.' + x.n).join(' ')}</bdi>` : '')); return }
   const v = D.parts.filter(p => p.val.toLowerCase().replace(/\s/g, '').includes(q.replace(/\s/g, ''))).map(p => p.ref).sort(key);
-  if (v.length) show({refs: v}, `<b>${v.length} parts</b> ${v.length < 16 ? v.join(' ') : ''}`); else { clear(); $('cap').textContent = 'Nothing found. Try R18, 10k, VSYS or SDA.' }
+  if (v.length) show({refs: v}, `<b>${T('parts', {n: v.length})}</b> ${v.length < 16 ? v.join(' ') : ''}`); else { clear(); $('cap').textContent = T('none') }
 });
 function clear() { sel = null; marks(); setVB(full()); $('cap').textContent = ''; document.querySelectorAll('tr.on').forEach(e => e.classList.remove('on')) }
 $('bside').onclick = () => { setSide(side === 'F' ? 'B' : 'F') };
-$('bpop').onclick = () => { pop = !pop; $('bpop').textContent = pop ? 'Bare board' : 'Show parts'; parts() };
+$('bpop').onclick = () => { pop = !pop; $('bpop').textContent = T(pop ? 'bare' : 'show'); parts() };
 $('bfit').onclick = () => setVB(full());
 /* pan and zoom */
 const toB = e => { const r = svg.getBoundingClientRect(), k = Math.max(vb[2] / r.width, vb[3] / r.height); return [vb[0] + vb[2] / 2 + (e.clientX - r.left - r.width / 2) * k, vb[1] + vb[3] / 2 + (e.clientY - r.top - r.height / 2) * k, k] };
@@ -349,6 +609,22 @@ svg.addEventListener('pointermove', e => { const a = ptr.get(e.pointerId); if (!
   ptr.set(e.pointerId, e) });
 ['pointerup', 'pointercancel'].forEach(t => svg.addEventListener(t, e => ptr.delete(e.pointerId)));
 setVB(full()); parts();
+
+/* ---------- switch language: ?lang=ar, then the last choice, then the browser ---------- */
+const texts = [...document.querySelectorAll('h1,h2,h3,header p,header a,nav a,#doc p,#doc p>span:not(#cnt),#doc li b,#doc th,#doc th span,#doc td,#doc td .go,#doc td .nw,#bfit,footer')].map(e => [e, e.innerHTML, toAr(e.innerHTML)]).filter(x => x[2] !== null);
+const ticks = [...document.querySelectorAll('#t-place input')].map((e, i) => [e, NAMES[G[i].refs[0]] || G[i].val]);
+function setLang(l) {
+  lang = UI[l] ? l : 'en'; const ar = lang === 'ar', de = document.documentElement; de.lang = lang; de.dir = ar ? 'rtl' : 'ltr';
+  texts.forEach(([e, en, a]) => { e.innerHTML = ar ? a : en });
+  document.title = ar ? AR['NEO board: expert assembly sheet'] : 'NEO board: expert assembly sheet';
+  ticks.forEach(([e, n]) => e.setAttribute('aria-label', T('placed', {x: ar && AR[n] || n})));
+  $('q').placeholder = T('find'); $('q').setAttribute('aria-label', T('find')); svg.setAttribute('aria-label', T('board')); document.querySelector('nav').setAttribute('aria-label', T('secs'));
+  $('anim').href = 'index.html?lang=' + lang; $('bside').textContent = T(side === 'F' ? 'bside' : 'tside'); $('bpop').textContent = T(pop ? 'bare' : 'show');
+  $('lang').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.v === lang); b.setAttribute('aria-pressed', b.dataset.v === lang) });
+  count(); const on = document.querySelector('tr.on'); if (on) pick(on);
+}
+$('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; setLang(b.dataset.v); try { localStorage.setItem('neo-expert-lang', lang) } catch (x) {} });
+{ let l = new URLSearchParams(location.search).get('lang'); try { l = l || localStorage.getItem('neo-expert-lang') } catch (x) {} setLang(l || (/^ar/i.test(navigator.language) ? 'ar' : 'en')) }
 </script>
 </body>
 </html>
