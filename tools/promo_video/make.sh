@@ -2,7 +2,7 @@
 # Promo video: ./make.sh <fr|en|ar> <work_dir> <out.mp4>   (run ./render_layers.sh <work_dir>/layers first)
 # All three voices are made on this computer with Piper. The kit's venv was built for Python 3.10, which Ubuntu 24.04 no longer has,
 # so it runs with the Python 3.10 inside the core22 snap.
-set -e
+set -eo pipefail
 cd "$(dirname "$0")"; G=$1; V=$(realpath "$2"); OUT=$(realpath -m "$3")
 S=~/.claude/skills/skill-kit-atelier/scripts; SNAP=/snap/core22/current/usr
 M=~/Desktop/00_khedma/teasers/tools/voix-piper
@@ -21,5 +21,6 @@ lufs(){ ffmpeg -nostdin -hide_banner -i "$1" -af ebur128 -f null - 2>&1 | grep -
 python3 $S/mixvo.py "$V/music.wav" $G neo "$V/mix0_$G.wav" 0 "$V/vo" >/dev/null
 python3 $S/mixvo.py "$V/music.wav" $G neo "$V/mix_$G.wav" "$(python3 -c "print(round(-14-($(lufs "$V/mix0_$G.wav")),2))")" "$V/vo"
 python3 frames.py $G "$V/layers" | ffmpeg -nostdin -y -loglevel error -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -i "$V/mix_$G.wav" \
-  -map 0:v -map 1:a -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart "$OUT"
+  -map 0:v -map 1:a -c:v libx264 -preset medium -crf 19 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart "$V/out_$G.mp4"
+mv "$V/out_$G.mp4" "$OUT"
 echo "$OUT: $(ffprobe -v error -show_entries format=duration,size -of csv=p=0 "$OUT"), $(lufs "$OUT") LUFS"

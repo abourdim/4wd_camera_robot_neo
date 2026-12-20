@@ -3,7 +3,7 @@
 python3 frames.py <lang> <layers_dir>              raw 1080x1920 RGB frames at 30 fps on stdout, for ffmpeg
 python3 frames.py <lang> <layers_dir> 2.5 7 ...    stills, saved as still_<lang>_<t>.png in layers_dir
 """
-import json, math, sys
+import json, math, os, subprocess, sys
 from PIL import Image, ImageDraw, ImageFont
 
 LANG, L = sys.argv[1], sys.argv[2].rstrip('/') + '/'
@@ -17,15 +17,15 @@ T = {
  'fr': dict(title='Construis le cerveau de NEO', sub='guide de soudure · dès 14 ans',
             hook=('Tu veux souder le cerveau', "d'un *vrai *robot ?"), mission='Mission {}/16',
             anim=('Des schémas *animés', 'pour chaque geste'), badges=('16 missions', '14 schémas animés'),
-            free=('Le guide est', '*gratuit !'), info='16 missions · dès 14 ans', link='Le lien est dans la publication'),
+            free=('Le guide est', '*gratuit !'), info='16 missions · dès 14 ans', scan='Scanne le *QR *code'),
  'en': dict(title='Build NEO’s brain', sub='soldering guide · ages 14 and up',
             hook=('Want to solder the brain', 'of a *real *robot?'), mission='Mission {}/16',
             anim=('*Animated diagrams', 'for every move'), badges=('16 missions', '14 animated diagrams'),
-            free=('The guide is', '*free!'), info='16 missions · ages 14+', link='The link is in the post'),
+            free=('The guide is', '*free!'), info='16 missions · ages 14+', scan='Scan the *QR *code'),
  'ar': dict(title='ابنِ دماغ NEO', sub='دليل اللحام · من 14 سنة',
             hook=('هل تريد أن تلحم دماغ', '*روبوت *حقيقي؟'), mission='المهمة {} من 16',
             anim=('مخططات *متحركة', 'توضّح كل خطوة'), badges=('16 مهمة', '14 مخططًا متحركًا'),
-            free=('الدليل', '*مجاني!'), info='16 مهمة · من 14 سنة', link='الرابط في المنشور'),
+            free=('الدليل', '*مجاني!'), info='16 مهمة · من 14 سنة', scan='امسح رمز *QR'),
 }[LANG]
 UB, NA = '/usr/share/fonts/truetype/ubuntu/Ubuntu[wdth,wght].ttf', '/usr/share/fonts/truetype/noto/NotoSansArabic-{}.ttf'
 _cache = {}
@@ -91,6 +91,14 @@ for k in range(16):
     acc.alpha_composite(sm[f'm{k}'])
 logo = Image.open(L + 'logo.png').convert('RGBA')
 logo = logo.resize((round(logo.width * 96 / logo.height), 96), Image.LANCZOS)
+GUIDE = f'https://abourdim.github.io/4wd_camera_robot_neo/assembly/enfants.html?lang={LANG}'
+_m = json.loads(subprocess.check_output(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'qr.js'), GUIDE]))
+_n, _px = len(_m), 12                                    # modules a side, pixels per module
+QR = Image.new('RGB', (_n * _px, _n * _px), 'white')
+for _r in range(_n):
+    for _c in range(_n):
+        if _m[_r][_c]:
+            QR.paste((0, 0, 0), (_c * _px, _r * _px, (_c + 1) * _px, (_r + 1) * _px))
 BY = 250
 CAP = BY + BH + 60
 
@@ -167,16 +175,15 @@ def render(t):
     else:                                                # 5: call to action
         lt = t - CUTS[4]
         e = ease(lt / 0.7)
-        s = 1.06 - 0.28 * e
-        board(im, full, s, cy=round(BY + BH / 2 - 100 * e))
-        cy = 1240
-        d.rounded_rectangle((90, cy, W - 90, cy + 540), 36, fill=(255, 255, 255), outline=INK, width=5)
-        line(d, W / 2, cy + 100, T['free'][0], 62)
-        line(d, W / 2, cy + 212, T['free'][1], 88)
-        line(d, W / 2, cy + 320, T['info'], 44, fill=(70, 70, 70))
-        line(d, W / 2, cy + 384, 'abourdim.github.io/', 34, fill=RED, rtl=False)
-        line(d, W / 2, cy + 426, '4wd_camera_robot_neo', 34, fill=RED, rtl=False)
-        line(d, W / 2, cy + 496, T['link'], 44)
+        s = 1.06 - 0.50 * e
+        board(im, full, s, cy=round(BY + BH / 2 + 690 * e))   # below the card: Reels cover the bottom quarter with the caption
+        cy = 230
+        d.rounded_rectangle((90, cy, W - 90, cy + 920), 36, fill=(255, 255, 255), outline=INK, width=5)
+        line(d, W / 2, cy + 90, T['free'][0], 58)
+        line(d, W / 2, cy + 196, T['free'][1], 84)
+        im.paste(QR, (round(W / 2 - QR.width / 2), cy + 280))
+        line(d, W / 2, cy + 812, T['scan'], 54)
+        line(d, W / 2, cy + 880, T['info'], 40, fill=(70, 70, 70))
     return im.convert('RGB')
 
 
