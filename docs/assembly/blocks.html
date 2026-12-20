@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Build NEO block by block</title>
+<meta name="description" content="Solder the NEO robot board one block at a time and test each block before the next. For makers aged 14 and up.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff6e6;--ink:#1d1a2b;--card:#fff;--mut:#625c70;--coral:#ff6b4a;--sun:#ffc93c;--mint:#2ec4a0;--sky:#3fa7f5;--grape:#7b5cff;--sh:5px 5px 0 var(--ink)}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,"Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+html[lang=ar] body{font-family:"Noto Sans Arabic",Nunito,system-ui,sans-serif}
+h1,h2,h3,.disp{font-family:"Baloo Bhaijaan 2",Nunito,"Noto Sans Arabic",sans-serif;line-height:1.15;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--grape);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 24px 48px}
+.card{background:var(--card);border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--sh)}
+/* header */
+.hd{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.hd h1{font-size:clamp(30px,4.4vw,50px);font-weight:800}
+.hd h1 b{color:var(--coral)}
+.hd p{margin:4px 0 0;color:var(--mut);max-width:60ch}
+.hd a{color:var(--ink);font-weight:700}
+.side{display:flex;flex-direction:column;gap:10px;align-items:flex-end;min-width:260px}
+html[dir=rtl] .side{align-items:flex-start}
+.seg{display:inline-flex;border:2.5px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:6px 14px;min-height:40px;cursor:pointer;font-weight:800}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.prog{width:100%;font-weight:800}
+.bar{height:14px;border:2.5px solid var(--ink);border-radius:999px;background:var(--card);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--mint) 0 10px,#27b291 10px 20px);transition:width .6s}
+/* mission map */
+#map{display:flex;gap:8px;overflow-x:auto;padding:12px 10px 14px;margin-bottom:12px;position:relative;scrollbar-width:thin}
+#map button{flex:none;width:46px;height:46px;border-radius:50%;border:2.5px solid var(--ink);background:var(--card);font-weight:800;cursor:pointer;position:relative;transition:transform .2s}
+#map button:hover{transform:translateY(-2px)}
+#map button.done{background:var(--mint);color:#fff}
+#map button.done::after{content:"";position:absolute;inset:auto -4px -4px auto;width:18px;height:18px;border-radius:50%;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9l3 3 5-6' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#map button.cur{background:var(--sun);color:var(--ink);box-shadow:0 0 0 4px var(--bg),0 0 0 7px var(--ink);transform:scale(1.08)}
+#map button.adult{border-style:dashed}
+/* layout */
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.stagec{position:sticky;top:12px;padding:10px}
+#stage{position:relative;height:clamp(320px,60vh,620px);background:#2d3034;border-radius:12px;overflow:hidden;perspective:1400px}
+#flip{width:100%;height:100%;transition:transform .28s ease-in;transform-style:preserve-3d}
+#board{width:100%;height:100%;display:block}
+.pill{position:absolute;inset-block-start:10px;inset-inline-start:10px;background:#000b;color:#fff;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
+.mbadge{position:absolute;inset-block-start:10px;inset-inline-end:10px;background:var(--sun);border:2.5px solid var(--ink);border-radius:12px;padding:2px 10px;font:800 18px/1.4 "Baloo Bhaijaan 2",sans-serif}
+.nav{display:flex;gap:10px;margin-top:10px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2.5px solid var(--ink);background:var(--card);cursor:pointer;font-weight:800;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translate(3px,3px);box-shadow:none}
+.btn.go{background:var(--coral);color:#fff}
+.btn.ok{background:var(--mint);color:#fff}
+.btn.ghost{background:transparent;box-shadow:none}
+.nav .sp{flex:1}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:700}
+/* mission card */
+.mc{padding:22px 22px 24px}
+.kick{font-weight:800;color:var(--coral);text-transform:uppercase;letter-spacing:.06em;font-size:13px}
+.mc h2{font-size:clamp(26px,3vw,36px);margin-top:2px}
+.ms{color:var(--mut);font-weight:600;margin:2px 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tag{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:800;background:var(--bg)}
+.lvl i{width:16px;height:16px;border-radius:4px;border:2px solid var(--ink);display:inline-block;transform:rotate(45deg) scale(.8)}
+.lvl i.on{background:var(--coral)}
+.tag.adult{background:#ffe1d9}
+.tag svg{width:18px;height:18px}
+.neo{display:flex;gap:12px;align-items:flex-start;margin:16px 0 6px}
+.neo svg{flex:none;width:86px;height:86px;animation:bob 3s ease-in-out infinite}
+.bub{position:relative;flex:1;background:#eef6ff;border:2.5px solid var(--ink);border-radius:16px;padding:10px 14px;min-height:72px}
+.bub::before{content:"";position:absolute;inset-inline-start:-11px;top:22px;width:16px;height:16px;background:#eef6ff;border-inline-start:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(45deg)}
+html[dir=rtl] .bub::before{transform:rotate(-45deg)}
+.bub b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--sky)}
+.bub p{margin:0;font-weight:600}
+.blk{margin-top:18px}
+.blk h3{font-size:20px;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.blk h3 svg{width:24px;height:24px;flex:none}
+ol.how{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.how li{counter-increment:s;position:relative;padding-inline-start:44px;margin:8px 0;min-height:32px}
+ol.how li::before{content:counter(s);position:absolute;inset-inline-start:0;top:-1px;width:32px;height:32px;border-radius:50%;background:var(--sky);color:#fff;font-weight:800;display:grid;place-items:center;border:2px solid var(--ink)}
+.box{border:2.5px solid var(--ink);border-radius:14px;padding:12px 14px}
+.box.care{background:#ffe9e3}
+.box.fact{background:#fff4cc}
+.box ul{margin:0;padding-inline-start:20px}
+.box li+li{margin-top:4px}
+.box p{margin:0}
+.hint{color:var(--mut);font-size:14px;margin:0 0 6px}
+.grp{padding:8px 0;border-top:2px dashed #1d1a2b33}
+.grp b{font-weight:800}
+.grp small{color:var(--mut);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{min-height:38px;padding:0 12px;border-radius:999px;border:2px solid var(--ink);background:var(--card);cursor:pointer;font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px}
+.chip::before{content:"";width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:var(--card)}
+.chip.on{background:var(--mint);color:#fff}
+.chip.on::before{background:#fff;box-shadow:inset 0 0 0 3px var(--mint)}
+.chip.alt{border-style:dashed;cursor:default;color:var(--mut);font-weight:600}
+.chip.alt::before{display:none}
+.endrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+/* diagrams */
+.pics{margin-top:34px}
+.pics h2{font-size:clamp(24px,3vw,34px);margin-bottom:14px}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:22px}
+.dc{padding:14px 16px 16px}
+.dc h3{font-size:21px;margin-bottom:8px}
+.dc .vw{background:#fffaf0;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.dg{display:block;width:100%;height:auto;direction:ltr}
+.dc ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.dc li{display:flex;gap:10px;align-items:center;padding:6px 10px;border-radius:10px;border:2px solid transparent;cursor:pointer;font-weight:600;transition:background .3s,border-color .3s}
+.dc li span{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--bg);border:2px solid var(--ink);font-weight:800;font-size:13px}
+.dc li.on{background:#fff0bf;border-color:var(--ink)}
+.dc li.on span{background:var(--sun)}
+footer{margin-top:36px;color:var(--mut);font-size:14px}
+footer a{color:var(--ink);font-weight:700}
+/* board marks */
+.pd{transition:fill .5s}
+.pd.sold{fill:#dfe3e7}
+.hole{transition:opacity .5s}.sold .hole,.hole.sold{opacity:0}
+.now{stroke:#ffd400;stroke-width:.4;animation:pulse 1.2s ease-in-out infinite}
+.hov{stroke:#38c8ff!important;stroke-width:.7!important}
+@keyframes pulse{50%{stroke-opacity:.25}}
+/* NEO */
+@keyframes bob{50%{transform:translateY(-4px)}}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.ant{animation:ant 1.6s ease-in-out infinite}
+@keyframes ant{50%{fill:#fff3b0}}
+.happy-e{display:none}
+.happy .eye{display:none}.happy .happy-e{display:inline}
+.happy{animation:hop .5s ease-in-out 4!important}
+@keyframes hop{50%{transform:translateY(-12px) rotate(-4deg)}}
+/* diagram frames */
+.dg [data-f]{opacity:0;transition:opacity .45s}
+.dg [data-f].on{opacity:1}
+.dg .late{transition-delay:.5s}
+.dg [data-m]{transition:transform .8s cubic-bezier(.3,.7,.3,1);transform-box:fill-box;transform-origin:center}
+.dg .glow{animation:glow 1s ease-in-out infinite}
+@keyframes glow{50%{opacity:.25}}
+.dg .ring{transform-box:fill-box;transform-origin:center;animation:ring 1.2s ease-out infinite}
+@keyframes ring{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.25);opacity:0}}
+.dg .smoke path{animation:smoke 2s linear infinite;opacity:0}
+.dg .smoke path:nth-child(2){animation-delay:.7s}.dg .smoke path:nth-child(3){animation-delay:1.4s}
+@keyframes smoke{0%{transform:translateY(8px);opacity:0}30%{opacity:.7}100%{transform:translateY(-38px);opacity:0}}
+.dg .tw{transform-box:fill-box;transform-origin:center;animation:tw 1.4s ease-in-out infinite}
+@keyframes tw{50%{transform:scale(.5) rotate(45deg);opacity:.5}}
+.dg[data-cur="0"] .k-timer{animation:timer 2s linear both}
+@keyframes timer{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.dg .wave{animation:wave 1s ease-out infinite}
+.dg .wave:nth-child(2){animation-delay:.25s}.dg .wave:nth-child(3){animation-delay:.5s}
+@keyframes wave{0%{opacity:0}40%{opacity:1}100%{opacity:0}}
+.dg[data-cur="0"] .ins{animation:ins 1.5s ease-out both}
+@keyframes ins{0%{transform:translateY(-46px)}70%,100%{transform:none}}
+.dg .arrow{animation:arr 1s ease-in-out infinite}
+@keyframes arr{50%{transform:translateY(8px)}}
+.dg[data-cur="2"] .fly{animation:fly 1.1s ease-out both}
+.dg[data-cur="2"] .fly2{animation:fly2 1.1s ease-out both}
+@keyframes fly{to{transform:translate(-60px,40px) rotate(-200deg);opacity:0}}
+@keyframes fly2{to{transform:translate(70px,46px) rotate(220deg);opacity:0}}
+.dg .face-top,.dg .face-bot{transform-box:fill-box;transform-origin:center}
+.dg .face-bot{transform:scaleY(0)}
+.dg[data-cur="1"] .face-top{animation:fout .7s ease-in both}
+.dg[data-cur="1"] .face-bot{animation:fin .7s .7s ease-out both}
+@keyframes fout{to{transform:scaleY(0)}}
+@keyframes fin{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.dg[data-cur="0"] .bat{animation:bat 1.6s cubic-bezier(.3,.7,.3,1) both}
+@keyframes bat{from{transform:translateX(-170px)}to{transform:none}}
+.dg[data-cur="1"] .press{animation:press .7s ease-in-out 2 both}
+@keyframes press{50%{transform:translateY(9px)}}
+.dg .px{animation:px 2s linear infinite}
+@keyframes px{0%,100%{opacity:.15}10%,30%{opacity:1}}
+.dg .run{animation:run 2s linear infinite}
+@keyframes run{from{transform:translateX(0)}to{transform:translateX(262px)}}
+.dg .run2{animation:run2 2s linear infinite}
+@keyframes run2{0%{transform:translateX(0);opacity:1}55%{transform:translateX(150px);opacity:1}60%,100%{transform:translateX(150px);opacity:0}}
+.dg .led{animation:led 1.5s ease-in-out infinite}
+.dg .led:nth-of-type(2){animation-delay:.5s}.dg .led:nth-of-type(3){animation-delay:1s}
+@keyframes led{50%{opacity:.35}}
+.dg .air{animation:air 1.6s linear infinite}
+@keyframes air{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.dg .drop{animation:drop 1.2s ease-in infinite}
+.dg .drop:nth-child(2){animation-delay:.4s}.dg .drop:nth-child(3){animation-delay:.8s}
+@keyframes drop{0%{transform:translateY(-10px);opacity:0}30%{opacity:1}100%{transform:translateY(18px);opacity:0}}
+.dg .lit{animation:lit 1.2s ease-in-out infinite}
+@keyframes lit{50%{opacity:.55}}
+#confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+#confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px}
+@media (max-width:920px){.grid{grid-template-columns:1fr}.stagec{position:static}#stage{height:clamp(280px,52vh,460px)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* block by block */
+.tabs{display:grid;grid-template-columns:1fr 1fr;border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;margin-top:16px}
+.tabs button{border:0;background:var(--card);min-height:50px;font-weight:800;font-size:18px;cursor:pointer}
+.tabs button+button{border-inline-start:2.5px solid var(--ink)}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.rule{margin:14px 0 0;font-weight:700;padding:8px 12px;border-radius:10px;background:#ffe9e3}
+.rb{font:inherit;font-weight:800;border:0;background:none;padding:4px 0;cursor:pointer;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.grp.fo{background:#eef6ff}
+.chip small{font-weight:600;opacity:.75}
+.ck{border:2.5px solid var(--ink);border-radius:14px;margin-top:10px;background:var(--card);overflow:hidden}
+.ck.cur{box-shadow:0 0 0 3px var(--sun)}
+.ck.ok{background:#e3f7f1}
+.ckh{display:flex;gap:12px;align-items:center;width:100%;text-align:start;border:0;background:none;padding:10px 12px;cursor:pointer}
+.ckh .ic{flex:none;min-width:54px;height:34px;padding:0 6px;border-radius:9px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:13px}
+.ckh .ic.k{background:var(--grape);color:#fff;font-size:16px}
+.ckh b{flex:1;line-height:1.3}
+.ckh .tk{flex:none;width:26px;height:26px;border-radius:50%;border:2.5px solid var(--ink);background:var(--card)}
+.ok .tk{background:var(--mint) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E") center/20px no-repeat}
+.ckb{padding:0 12px 12px}
+.ckb p{margin:0 0 8px}
+.ckb ol{margin:0 0 8px;padding-inline-start:22px}
+.exp{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;background:#e3f7f1;border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.exp b{font-size:20px}
+.pr{display:inline-flex;align-items:center;gap:6px;font-weight:700;margin-inline-end:14px}
+.pr i{width:14px;height:14px;border-radius:50%;background:#e0281e;border:2px solid var(--ink)}
+.pr i.bk{background:#111}
+.ckb .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.fix{margin-top:10px;background:#fff4cc;border-radius:10px;padding:8px 12px}
+.gate{margin-top:16px;font-weight:700;color:var(--mut)}
+#meter{position:absolute;inset-inline:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:center;background:#111d;color:#fff;border-radius:12px;padding:8px 12px;font-weight:700;font-size:15px}
+#meter b{color:#ffd400;font-size:18px}
+.probe{animation:pulse 1.4s ease-in-out infinite}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.plan{margin-top:40px}
+.plan h2{font-size:clamp(24px,3vw,34px);margin-bottom:12px}
+.plan .tw0{overflow-x:auto;padding:6px 18px 12px}
+.plan table{border-collapse:collapse;width:100%;min-width:560px}
+.plan th,.plan td{text-align:start;padding:9px 10px;border-bottom:2px dashed #1d1a2b33;vertical-align:top}
+.plan th{font-weight:800}
+.plan td:first-child{font-weight:800;width:44px}
+.plan tr.d td{color:var(--mut)}
+.plan tr.d td:first-child{color:#178a6f}
+#print{display:none}
+@media (max-width:920px){#stage{height:clamp(300px,50vh,460px)}}
+@media (max-width:560px){.nav{gap:6px}.nav .btn{padding:0 9px;font-size:14px;white-space:nowrap}.nav .sp{display:none}.nav{justify-content:space-between}}
+@media print{
+ body{background:#fff;font-size:11pt}.wrap{display:none}#confetti{display:none}
+ #print{display:block;padding:0}
+ #print section{break-inside:avoid;border-top:1.5pt solid #000;padding:6pt 0 8pt}
+ #print h1{font-size:20pt}#print h2{font-size:14pt}#print p{margin:3pt 0}#print ul{list-style:none;margin:3pt 0;padding:0}#print li{margin:2pt 0;padding-inline-start:16pt;text-indent:-16pt}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hd">
+  <div>
+    <h1>Build NEO <b>block by block</b></h1>
+    <p>Solder one block, check it, then start the next. For makers aged 14 and up.</p>
+    <p><a href="enfants.html?lang=en">The soldering moves in pictures (16 missions)</a> · <a href="block_test/block_test.ino" download>Test program for block 6</a></p>
+  </div>
+  <div class="side"><button class="btn" id="printb">Print the checklist</button>
+    <div class="prog"><span id="ptxt"></span><div class="bar"><i id="pbar"></i></div></div></div>
+</header>
+<nav id="map" aria-label="Blocks"></nav>
+<main class="grid">
+  <section class="card stagec">
+    <div id="stage"><div id="flip"><svg id="board" viewBox="0 0 100 100" role="img" aria-label="The NEO board"></svg></div>
+      <span class="pill" id="sidel"></span><span class="mbadge" id="mnum"></span><div id="meter" hidden></div><div id="load">Loading the board…</div></div>
+    <div class="nav"><button class="btn" id="prev">← Previous</button><span class="sp"></span><button class="btn ghost" id="whole">Whole board</button><button class="btn" id="flipb">Turn over</button><span class="sp"></span><button class="btn" id="next">Next →</button></div>
+  </section>
+  <section class="card mc">
+    <div class="kick" id="kick"></div>
+    <h2 id="mt"></h2>
+    <p class="ms" id="ms"></p>
+    <div class="tags"><span class="tag lvl" id="lvl"></span><span class="tag adult" id="adult">With an adult</span></div>
+    <div class="neo"><svg id="neo" viewBox="0 0 120 120" aria-hidden="true">
+        <line x1="60" y1="8" x2="60" y2="24" stroke="#1d1a2b" stroke-width="4"/>
+        <circle class="ant" cx="60" cy="9" r="6" fill="#ffc93c" stroke="#1d1a2b" stroke-width="3"/>
+        <rect x="14" y="24" width="92" height="68" rx="22" fill="#c8371e" stroke="#1d1a2b" stroke-width="3.5"/>
+        <rect x="25" y="36" width="70" height="42" rx="13" fill="#1d1a2b"/>
+        <rect class="eye" x="38" y="46" width="15" height="21" rx="6" fill="#7ef9e1"/>
+        <rect class="eye" x="67" y="46" width="15" height="21" rx="6" fill="#7ef9e1"/>
+        <path class="happy-e" d="M37 62q8-14 16 0M66 62q8-14 16 0" fill="none" stroke="#7ef9e1" stroke-width="5" stroke-linecap="round"/>
+        <rect x="20" y="96" width="80" height="13" rx="6" fill="#3a3f4b" stroke="#1d1a2b" stroke-width="3"/>
+        <circle cx="30" cy="108" r="10" fill="#1d1a2b"/><circle cx="90" cy="108" r="10" fill="#1d1a2b"/>
+        <circle cx="30" cy="108" r="3.5" fill="#ffc93c"/><circle cx="90" cy="108" r="3.5" fill="#ffc93c"/>
+        <rect x="50" y="90" width="20" height="8" fill="#1d1a2b"/>
+      </svg><div class="bub"><b>NEO says</b><p id="say"></p></div></div>
+    <div class="tabs" role="tablist"><button id="tabS" role="tab">1. Solder</button><button id="tabC" role="tab">2. Check</button></div>
+    <div id="body"></div>
+  </section>
+</main>
+<section class="pics" id="pics"><h2>The moves in pictures</h2><div class="dgrid" id="diags"></div></section>
+<section class="plan"><h2>The whole plan</h2><div class="card tw0"><table><thead><tr><th></th><th>You build</th><th>It works when</th></tr></thead><tbody id="plan"></tbody></table></div></section>
+<footer>powered by <a href="https://workshop-diy.org">workshop-diy.org</a></footer>
+</div>
+<div id="print"></div>
+<div id="confetti" aria-hidden="true"></div>
+<script src="board.js"></script>
+<script src="board-render.js"></script>
+<script>
+{
+/* Blocks: n = parts in soldering order ("rounds" when a block is soldered and tested bit by bit).
+   Checks: k = beep | quiet | volt | look | pc | key; r/b = red and black probe as REF.pad, net = [red net, black net]. */
+const BLOCKS = [
+{t: 'Get ready', s: 'Tools, practice and the bare board', level: 1, adult: true, diag: ['tools', 'safety', 'solder4', 'joints'],
+ say: 'Hi, I’m NEO! We build me block by block. Solder one block, check it, and only then start the next one. That way a mistake is always in the last thing you did.',
+ how: ['Lay out the iron (330–350 °C), thin solder, flux, tweezers, wick, magnifier and multimeter.',
+  'Also get a USB-C phone charger, a USB-C to USB-C cable, a USB cable that carries data, and a short jumper wire.',
+  'Do ten practice joints on an old board before you touch mine.',
+  'Keep the part tapes closed and labelled. Open one value at a time.'],
+ care: ['Wear glasses, open a window, and put the iron back in its stand every time.', 'Solder only when the board has no power: USB unplugged, battery out.'],
+ works: 'the empty board has no short circuit',
+ checks: [
+  {k: 'beep', t: 'Test your multimeter', d: 'Set it to the beep mode and touch the two tips together.', x: 'Beep', fix: 'Check the meter’s battery, and that the black lead is in COM.'},
+  {k: 'beep', t: 'Find GND', d: 'Two GND pads, far apart. They are joined inside the board.', r: 'C10.2', b: 'C2.2', net: ['GND', 'GND'], x: 'Beep', fix: 'Press the tips on bare metal, not on the red paint.'},
+  {k: 'quiet', t: 'USB power (VBUS) is free', r: 'C2.1', b: 'C2.2', net: ['VBUS', 'GND'], x: 'No beep', fix: 'The bare board has a short circuit. Don’t solder it: take another board.'},
+  {k: 'quiet', t: 'Robot power (VSYS) is free', r: 'C8.1', b: 'C8.2', net: ['VSYS', 'GND'], x: 'No beep', fix: 'Same thing: take another board.'},
+  {k: 'quiet', t: '3.3 V is free', r: 'C10.1', b: 'C10.2', net: ['+3V3', 'GND'], x: 'No beep', fix: 'Same thing: take another board.'}]},
+
+{t: 'Power comes in', s: 'The charging USB-C port', level: 2, adult: true, diag: ['smd', 'polar', 'meter'], n: 'D2 R12 R15 C2 J2',
+ say: 'First, my plug! This block lets USB power in and stops it from flowing back out.',
+ how: ['Solder the small parts first: D2, then R12 and R15, then C2.', 'D2 has a direction: its band goes to the K mark.', 'Put J2 flat on the edge, solder its metal tabs, then its pins with plenty of flux.'],
+ care: ['Use a phone charger for the first tests, not your computer.'],
+ fact: 'R12 and R15 tell the charger “I’m here, send 5 V”. Without them, a USB-C to USB-C cable gives nothing.',
+ works: 'you measure about 5 V from the charger',
+ checks: [
+  {k: 'quiet', t: 'No short on VBUS', r: 'C2.1', b: 'C2.2', net: ['VBUS', 'GND'], x: 'No beep', fix: 'Look for a solder bridge between the pins of J2, or under C2. Clean it with wick.'},
+  {k: 'volt', t: 'Plug the charger into J2', r: 'C2.1', b: 'C2.2', net: ['VBUS', 'GND'], x: '4.6 to 5.1 V', fix: '0 V? Check the direction of D2, then R12 and R15, then the pins of J2.'},
+  {k: 'volt', t: 'Turn the USB-C plug over', d: 'With a USB-C to USB-C cable, each side of the plug tests one resistor.', r: 'C2.1', b: 'C2.2', net: ['VBUS', 'GND'], x: 'The same voltage', fix: 'Only one side works? Redo R12 and R15.'}]},
+
+{t: 'The power switch', s: 'It turns the whole robot on', level: 2, adult: false, diag: ['smd', 'polar', 'tht'], n: 'D7 D3 D4 Q1 Q3 R10 R19 R11 R25 R26 SW3',
+ say: 'Now my on/off switch. Power must reach the rest of the board only when you say so.',
+ how: ['Solder D7, D3 and D4: band to the K mark.', 'Q1 is an AO3401A and Q3 is an AO3400A. Take them out of their tapes one at a time.', 'Then the resistors, and last the slide switch SW3.'],
+ care: ['D7 is a B5819W. D3 and D4 are 1N4148W. They look alike!', 'Fit SW3 and leave SW2 empty. SW3 stays on by itself, which you need for all the tests.'],
+ fact: 'Q1 is an electronic gate. The little switch only gives the order; Q1 carries the current.',
+ works: 'VSYS turns on and off with the switch',
+ checks: [
+  {k: 'quiet', t: 'No short after D7 (VIN)', r: 'D7.1', b: 'R26.2', net: ['/VIN', 'GND'], x: 'No beep', fix: 'Look at Q1 and D7 for a bridge.'},
+  {k: 'quiet', t: 'No short on VSYS', r: 'R25.1', b: 'R26.2', net: ['VSYS', 'GND'], x: 'No beep', fix: 'Look at Q1, R25 and R26.'},
+  {k: 'volt', t: 'Plug in J2: power arrives at the switch', r: 'D7.1', b: 'R26.2', net: ['/VIN', 'GND'], x: '4.2 to 5 V', fix: 'If block 1 still gives 5 V, then D7 is backwards or badly soldered.'},
+  {k: 'volt', t: 'Slide SW3 until VSYS appears', d: 'Mark that side “ON” with a pen.', r: 'R25.1', b: 'R26.2', net: ['VSYS', 'GND'], x: 'Same as VIN', fix: '0 V on both sides? Check Q1 (an AO3401A) and SW3. Always on? Check R10, and that Q3 is an AO3400A.'},
+  {k: 'volt', t: 'Slide it back', r: 'R25.1', b: 'R26.2', net: ['VSYS', 'GND'], x: '0 V', fix: 'It stays on? Look for a bridge on Q1 or Q3.'}]},
+
+{t: 'The 3.3 V maker', s: 'Clean power for the chips', level: 2, adult: false, diag: ['smd', 'meter'], n: 'U6 C8 C9 C10 C11',
+ say: 'My chips love 3.3 V. Any more could kill them, so this check is the most important one!',
+ how: ['Solder U6 first: 3 legs on one side, 2 on the other, so it fits only one way.', 'Then C8 and C9 (they feed U6), then C10 and C11 (they smooth what comes out).'],
+ care: ['C10 and C11 are 22 µF, C8 is 10 µF, C9 is 100 nF. They have no writing: one tape at a time.'],
+ fact: 'U6 is a regulator. The voltage going in may change, but 3.3 V comes out.',
+ works: 'you measure 3.3 V',
+ checks: [
+  {k: 'quiet', t: 'No short on 3.3 V', r: 'C10.1', b: 'C10.2', net: ['+3V3', 'GND'], x: 'No beep', fix: 'Check C10, C11 and the legs of U6 with the magnifier.'},
+  {k: 'quiet', t: 'No short on VSYS', r: 'C8.1', b: 'C8.2', net: ['VSYS', 'GND'], x: 'No beep', fix: 'Check C8, C9 and U6.'},
+  {k: 'volt', t: 'Plug in J2 and switch on', r: 'C10.1', b: 'C10.2', net: ['+3V3', 'GND'], x: '3.2 to 3.4 V', fix: '0 V? Press gently on U6 and look at its legs. More than 3.4 V? Stop here and change U6 before adding any chip.'},
+  {k: 'look', t: 'Wait one minute, then bring a finger close to U6', x: 'Not hot', fix: 'Hot means a short circuit. Unplug at once and look for a bridge.'}]},
+
+{t: 'The battery charger', s: 'Charger chip and its two lights', level: 2, adult: false, diag: ['pin1', 'polar'], n: 'U3 C3 R18 R8 R9 D5 D6',
+ say: 'This block will fill my battery. No battery yet, though. We only check that the charger wakes up.',
+ how: ['Solder U3 with its dot on the pin-1 mark: one corner, check, then every leg.', 'Turn the board over and fill the holes under U3 with solder: they carry its heat away.', 'Then C3, the resistors, and the two LEDs: green mark to the K mark.'],
+ care: ['Don’t put a battery in yet. It comes in block 13.', 'R18 (1.2k) sets the charging current. Check its value twice.'],
+ fact: 'R18 tells U3 to charge at about 1 ampere.',
+ works: 'the green light comes on',
+ checks: [
+  {k: 'quiet', t: 'No short on the battery line', r: 'C3.1', b: 'C3.2', net: ['/BAT+', 'GND'], x: 'No beep', fix: 'Look for a bridge between the legs of U3.'},
+  {k: 'quiet', t: 'No short on VBUS', r: 'C2.1', b: 'C2.2', net: ['VBUS', 'GND'], x: 'No beep', fix: 'Look at U3, R8 and R9.'},
+  {k: 'look', t: 'Plug the charger into J2', d: 'With no battery, the red light may flicker. That is normal.', x: 'Green light on', fix: 'No light? Check the direction of D5 and D6, then R8 and R9, then the dot on U3.'},
+  {k: 'volt', t: 'Measure the charger’s output', d: 'It may jump around a little.', r: 'C3.1', b: 'C3.2', net: ['/BAT+', 'GND'], x: '3.6 to 4.3 V', fix: 'Redo the legs of U3, then R18. Never go on with more than 4.3 V here.'}]},
+
+{t: 'Talking to the computer', s: 'The USB-C data port', level: 3, adult: true, diag: ['bridge', 'pin1', 'meter'], n: 'U2 D1 R1 R2 U5 R24 C7 J4',
+ say: 'This port lets your computer talk to me. J4 has tiny pins, so go slowly and ask an adult to look too.',
+ how: ['Solder U2, D1, R1 and R2, then U5 (dot on the pin-1 mark), R24 and C7.', 'J4 comes last: metal tabs first, then lots of flux, then slide the tip along the pins.', 'Look at every pin of J4 with the magnifier. Remove any bridge with wick.'],
+ care: ['U2 is a USBLC6. U4, for later, looks the same: read the marking.', 'Do the charger test before you plug in a computer.'],
+ fact: 'U5 (CH340C) translates USB into the simple serial language my brain speaks.',
+ works: 'the computer finds a new port',
+ checks: [
+  {k: 'quiet', t: 'No short on the USB input', r: 'D1.2', b: 'J4.S1', net: ['Net-(D1-A)', 'GND'], x: 'No beep', fix: 'There is a bridge on J4 or U2. Wick and flux!'},
+  {k: 'quiet', t: 'The two data wires don’t touch', r: 'U5.5', b: 'U5.6', net: ['/USB_DP', '/USB_DM'], x: 'No beep', fix: 'Look at the middle pins of J4, then U2 and U5.'},
+  {k: 'volt', t: 'Plug the phone charger into J4', r: 'C2.1', b: 'C2.2', net: ['VBUS', 'GND'], x: '4.6 to 5.1 V', fix: 'Check the direction of D1, then R1 and R2, then J4.'},
+  {k: 'volt', t: 'Switch on: 3.3 V is still there', r: 'C10.1', b: 'C10.2', net: ['+3V3', 'GND'], x: '3.2 to 3.4 V', fix: 'It was fine in block 3, so the fault is near U5, C7 or R24.'},
+  {k: 'pc', t: 'Now plug J4 into a computer, switch on', d: 'Windows: Device Manager shows “USB-SERIAL CH340”. Linux: ls /dev/ttyUSB* shows a port. Turn the plug over and try again.', x: 'A new port, both ways up', fix: 'Try another cable first: many only charge. Then check U5, R24 and the data pins of J4.'}]},
+
+{t: 'The brain', s: 'Sockets for the ESP32-CAM', level: 2, adult: false, diag: ['tht', 'plug'], n: 'C1 C5 R3 R4 R5 R6 R13 R14 C12 SW1 U1@socket',
+ say: 'My brain! Once it runs, I can help you test all the other blocks.',
+ how: ['Solder the small parts first. They will be hidden under the brain.', 'C12 has a direction: + to the mark. Then the BOOT button SW1.', 'Plug the ESP32-CAM into its two sockets to keep them straight, solder the four end pins, take the ESP32-CAM out, then solder the rest.'],
+ care: ['Don’t forget R13: without it the brain may refuse to start.', 'Switch off before you plug the brain in or take it out.'],
+ fact: 'When BOOT is held at power-up, the brain waits for a new program instead of running the old one.',
+ works: 'the test program answers you',
+ checks: [
+  {k: 'volt', t: 'Brain out, switch on: 3.3 V at the socket', r: 'U1.9', b: 'U1.12', net: ['+3V3', 'GND'], x: '3.2 to 3.4 V', fix: 'Redo the socket pins. 0 V everywhere? Check C1, C5 and C12 for a short.'},
+  {k: 'pc', t: 'The echo test', d: 'Brain still out: join these two socket holes with the jumper wire. Open the Serial Monitor of the Arduino IDE and send a letter.', r: 'U1.14', b: 'U1.15', net: ['/ESP_RX', '/ESP_TX'], x: 'Your letter comes back', fix: 'Check the two socket pins, then U5.'},
+  {k: 'pc', t: 'Load the test program', steps: ['Switch off, remove the wire, plug the brain in: camera to the front.', 'In the Arduino IDE, choose the board “AI Thinker ESP32-CAM” and install the library “Adafruit NeoPixel”.', 'Hold BOOT, switch on, let go of BOOT. The port comes back: it disappears when the board is off.', 'Open block_test.ino and click Upload.'], x: '“Hard resetting” or “Done uploading”', fix: '“Connecting…” forever? Do the BOOT move again. Is the Serial Monitor using the same port?'},
+  {k: 'key', t: 'Switch off and on, open the Serial Monitor at 115200', key: 'h', x: 'The NEO menu appears', fix: 'Strange letters? Set the speed to 115200. Nothing? Press h and Enter.'}]},
+
+{t: 'The four helper chips', s: 'One chip at a time', level: 3, adult: true, diag: ['pin1', 'bridge'],
+ rounds: [['Round 1: voltage reader', 'U7 C18 C24'], ['Round 2: eye switch', 'U12 C25 R41 R42 R43 R44 R45'], ['Round 3: button reader', 'U9 C17'], ['Round 4: motor and servo control', 'U8 C19']],
+ say: 'These legs are only 0.65 mm apart: the hardest block! Solder one chip, then ask me if I can see it.',
+ how: ['Switch off, unplug USB and take the brain out.', 'Tin one corner pad, place the chip, reheat. Check that every leg sits on its pad, then solder the opposite corner.', 'Add flux, slide the tip along the legs, and remove bridges with wick.', 'Do the round’s small parts, then its check, before you take the next chip.'],
+ care: ['U7 and U12 have the same size: read the marking.', 'The dot goes on the pin-1 mark, every time.'],
+ fact: 'All four chips share just two wires. Each one has its own number, like a house in a street.',
+ works: 'the scan shows four numbers',
+ before: {k: 'quiet', t: 'Before every power-up: no short on 3.3 V', r: 'C10.1', b: 'C10.2', net: ['+3V3', 'GND'], x: 'No beep', fix: 'The last chip has a bridge between two legs.'},
+ checks: [
+  {k: 'key', t: 'Round 1: scan', key: 's', x: '0x48', fix: 'Check the dot on U7, then each leg. Nothing at all, ever? Check R3 and R4.'},
+  {k: 'key', t: 'Round 2: scan', key: 's', x: '0x48 and 0x71', fix: 'Check U12 and R45. If 0x48 has disappeared too, U12 has a bridge.'},
+  {k: 'key', t: 'Round 3: scan', key: 's', x: '0x20 as well', fix: 'Check U9: the dot, then the legs.'},
+  {k: 'key', t: 'Round 4: scan', d: 'U8 also answers at 0x70. That is normal.', key: 's', x: '0x40 as well', fix: 'Check U8: the dot, then the legs.'}]},
+
+{t: 'The motor drivers', s: 'Four times the same block', level: 2, adult: false, diag: ['pin1', 'smd'],
+ rounds: [['Front left', 'U11 C28 C29 C31 C38 R34 R35'], ['Front right', 'U10 C26 C27 C30 R32 R33'], ['Rear left', 'U14 C43 C44 C46 R39 R40'], ['Rear right', 'U13 C41 C42 C45 R36 R38']],
+ say: 'Four drivers, one per wheel. You don’t need the motors yet: your multimeter plays the motor!',
+ how: ['Solder one driver and its small parts. Dot on the pin-1 mark.', 'Check it, then do the next one.'],
+ care: ['The four drivers don’t all point the same way.', 'Don’t trust the labels MOT FL, FR, RL and RR printed on the board: left and right are swapped. Use the J numbers.'],
+ fact: 'To turn a motor backwards, the driver simply swaps + and −.',
+ works: 'each output goes to + then to −',
+ before: {k: 'quiet', t: 'Before every power-up: no short on VSYS', r: 'C8.1', b: 'C8.2', net: ['VSYS', 'GND'], x: 'No beep', fix: 'Look for a bridge on the last driver and its small capacitors.'},
+ checks: [
+  {k: 'key', t: 'Front left: probes on J8', key: '1', r: 'J8.1', b: 'J8.2', net: ['Net-(J8-Pin_1)', 'Net-(J8-Pin_2)'], x: 'About 4 V, then −4 V', fix: 'Only one way works? Check legs 6 and 7 of U11. Nothing? Check its dot and legs 2 and 3.'},
+  {k: 'key', t: 'Front right: probes on J6', key: '2', r: 'J6.1', b: 'J6.2', net: ['Net-(J6-Pin_1)', 'Net-(J6-Pin_2)'], x: 'About 4 V, then −4 V', fix: 'Same search, on U10.'},
+  {k: 'key', t: 'Rear left: probes on J17', key: '3', r: 'J17.1', b: 'J17.2', net: ['Net-(J17-Pin_1)', 'Net-(J17-Pin_2)'], x: 'About 4 V, then −4 V', fix: 'Same search, on U14.'},
+  {k: 'key', t: 'Rear right: probes on J15', key: '4', r: 'J15.1', b: 'J15.2', net: ['Net-(J15-Pin_1)', 'Net-(J15-Pin_2)'], x: 'About 4 V, then −4 V', fix: 'Same search, on U13.'}]},
+
+{t: 'The light rings', s: '24 NeoPixels, ring by ring', level: 2, adult: false, diag: ['rgb', 'polar', 'flip'],
+ rounds: [['Ring 1: front left', 'C36 C37 C39 C40 D11 D12 D13 D17 D18 D19'], ['Ring 2: front right', 'C34 C35 C47 C52 D8 D9 D10 D14 D15 D16'], ['Ring 3: rear right', 'C32 C49 C50 C51 D20 D21 D22 D26 D27 D28'], ['Ring 4: rear left', 'C33 C48 C53 C54 D23 D24 D25 D29 D30 D31']],
+ say: 'My favourite! The lights pass the message from one to the next, so we build them in that order.',
+ how: ['Solder the ring’s small capacitors first, then its lights in the order of the list.', 'The cut corner goes on the pin-1 mark.', 'One light in each ring sits under the board: D19, D8, D28 and D23. Use the “Turn over” button to see it.'],
+ care: ['Each light can face a different way. Check them one by one.', 'Touch each pad for 3 seconds at most: the lights are plastic.'],
+ fact: 'If one light is badly soldered, all the lights after it stay dark. The first dark one shows you where to look!',
+ works: 'all 24 lights shine',
+ before: {k: 'quiet', t: 'Before every power-up: no short on VSYS', r: 'C8.1', b: 'C8.2', net: ['VSYS', 'GND'], x: 'No beep', fix: 'A light is turned the wrong way or has a bridge in the last ring.'},
+ checks: [
+  {k: 'key', t: 'Ring 1, front left', key: 'n', x: '6 red lights', fix: 'None? Check R14 and D11. Some? Look at the first dark light and the one just before it.'},
+  {k: 'key', t: 'Ring 2, front right', key: 'n', x: '+ 6 green lights', fix: 'None? Check D19 and D8, both under the board.'},
+  {k: 'key', t: 'Ring 3, rear right', key: 'n', x: '+ 6 blue lights', fix: 'None? Check D16 and D20.'},
+  {k: 'key', t: 'Ring 4, rear left', key: 'n', x: '+ 6 yellow lights', fix: 'None? Check D28 and D23, both under the board.'}]},
+
+{t: 'Buttons, bumpers, light and sound', s: 'How NEO feels and beeps', level: 1, adult: false, diag: ['smd', 'tht'], n: 'R31 R37 R27 R28 R29 R30 C20 C21 C22 C23 R47 C55 SW4 SW5 R46 BZ1 SW6 SW7 SW8 SW9',
+ say: 'Now I get a sense of touch, a light sensor and a voice. Beep!',
+ how: ['Solder the small resistors and capacitors first.', 'Then buttons SW4 and SW5, the light sensor R46 and the buzzer BZ1.', 'Last, the four bumper switches, with the lever over the edge of the board.'],
+ care: ['Use little flux near the buttons, or they will stick.', 'From now on, hold the board by its sides: the bumper levers bend.'],
+ fact: 'R46 changes its resistance with light. That is how I know whether it is day or night.',
+ works: 'each button shows up on the screen',
+ checks: [
+  {k: 'key', t: 'Press the 2 buttons and the 4 bumpers', key: 'b', x: 'PRESSED, 6 different names', fix: 'One missing? Check that switch and its 10k resistor. Always pressed? Look for a bridge.'},
+  {k: 'key', t: 'Cover the light sensor with your hand', key: 'l', x: 'The light number drops', fix: 'Check R46, R47 and C55.'},
+  {k: 'key', t: 'Read VSYS on the same lines', d: 'Compare it with your multimeter. “Battery” means nothing until block 13.', key: 'l', r: 'C8.1', b: 'C8.2', net: ['VSYS', 'GND'], x: 'Both agree within 0.2 V', fix: 'Check R25 and R26, then U7.'},
+  {k: 'key', t: 'Listen', key: 'z', x: 'Three notes', fix: 'Check the two pins of BZ1.'}]},
+
+{t: 'Eyes and senses', s: 'Sockets for the modules', level: 1, adult: false, diag: ['tht', 'plug'], n: 'J10 J11 J12 J23',
+ say: 'Time to open my eyes!',
+ how: ['Solder the sockets one by one: one pin, check that it is straight, then the others.', 'Switch off, plug in one module, switch on, test it. Then the next one.'],
+ care: ['Read the names on each module: they must match the board. On some screens, VCC and GND are swapped, and that destroys them.', 'For the distance sensor, fit J23 (VL53L0X) or J24 (3.3 V HC-SR04P), with its riser.'],
+ fact: 'Both eyes have the same number, 0x3C. U12 speaks to one eye at a time, so they never mix.',
+ works: 'both eyes light up',
+ checks: [
+  {k: 'quiet', t: 'Modules out: no short on 3.3 V', r: 'C10.1', b: 'C10.2', net: ['+3V3', 'GND'], x: 'No beep', fix: 'Look under the board at the new sockets.'},
+  {k: 'key', t: 'Left eye, then right eye', key: 'e', x: 'Each eye lights up', fix: 'One eye dark? Swap the two screens. If the fault stays on the same side, check that socket and U12.'},
+  {k: 'key', t: 'Motion sensor in J12', key: 's', x: '0x68', fix: 'Check the pins of J12.'},
+  {k: 'key', t: 'Distance sensor', d: 'VL53L0X in J23: use s. HC-SR04P in J24: use d.', key: 's', x: '0x29, or a distance in cm', fix: 'Check the socket and the riser.'}]},
+
+{t: 'Servos and big tanks', s: 'Headers and the two large capacitors', level: 2, adult: true, diag: ['polar', 'tht'], n: 'J19 J20 J21 J22 J5 C13 C14',
+ say: 'Motors are greedy. These two big tanks help me when all the wheels start at once.',
+ how: ['Solder the pin headers J19 to J22, then J5.', 'C13 and C14: the stripe (−) goes away from the + mark. Check twice, then solder.'],
+ care: ['A big capacitor the wrong way round can burst. Ask an adult to check before you power up.', 'They stay charged after you switch off. Wait 30 seconds before you touch the board.'],
+ fact: 'Each tank stores 4700 µF: that is 47 000 times more than a 100 nF capacitor.',
+ works: 'a servo moves',
+ checks: [
+  {k: 'look', t: 'An adult checks the stripes of C13 and C14', x: 'Stripe away from the +', fix: 'Unsolder it and turn it round before any power.'},
+  {k: 'quiet', t: 'No short on VSYS', d: 'The meter may beep for a few seconds while the tanks fill. Keep the tips in place.', r: 'C13.1', b: 'C13.2', net: ['VSYS', 'GND'], x: 'The beep stops', fix: 'It never stops? Look at C13, C14 and the headers.'},
+  {k: 'volt', t: 'Plug in and switch on', r: 'C10.1', b: 'C10.2', net: ['+3V3', 'GND'], x: '3.2 to 3.4 V', fix: 'The board restarts when you switch on? Use a stronger USB charger.'},
+  {k: 'key', t: 'Plug one servo into J20, then J19', d: 'Switch off to plug it in. The signal wire (often orange) goes to the S mark, the red one to the +.', key: 'v', x: 'The servo turns both ways', fix: 'Check the direction of the plug, then the header.'}]},
+
+{t: 'The battery', s: 'Guard, gate and holder', level: 3, adult: true, diag: ['smd', 'power', 'meter'], n: 'Q2 R16 U4 C6 R20 R21 Q4 Q5 Q6 R22 R23 R7 R17 C4 J3 J1 BT1',
+ say: 'The last electronic block. A battery holds a lot of energy, so do this one with an adult, from start to finish.',
+ how: ['Q2 and Q6 are AO3401A. Q4 and Q5 are AO3400A. U4 is the DW01A.', 'Then the resistors and capacitors.', 'Last J3, J1 and the battery holder BT1: big pads, let them heat up well.'],
+ care: ['Use one battery only. J1, J3 and BT1 are joined together: never connect two.', 'Never short a battery, and never use one that is dented or swollen.', 'Something hot, or a strange smell? Battery out, USB out.'],
+ fact: 'U4 is a bodyguard. It cuts the battery off if it gets too empty, too full, or shorted.',
+ works: 'NEO runs without a cable',
+ checks: [
+  {k: 'quiet', t: 'No battery, no USB: no short in the holder', r: 'BT1.1', b: 'BT1.2', net: ['/BAT_RAW', '/BAT-'], x: 'No beep', fix: 'Look at Q2, U4, J1 and J3.'},
+  {k: 'volt', t: 'Measure the battery alone, on the table', x: '3.5 to 4.2 V', fix: 'Below 3 V, don’t use it.'},
+  {k: 'volt', t: 'Switch off. Battery in, + to +', r: 'BT1.1', b: 'BT1.2', net: ['/BAT_RAW', '/BAT-'], x: 'Same voltage, no minus sign', fix: 'A minus sign? Take it out at once and turn it round.'},
+  {k: 'volt', t: 'The battery reaches the switch', r: 'D7.1', b: 'C2.2', net: ['/VIN', 'GND'], x: 'Same as the battery', fix: '0 V? The bodyguard may be asleep: plug in USB for 5 seconds, unplug, measure again. Still 0 V? Check U4, Q4, Q5, then Q2 and Q6.'},
+  {k: 'volt', t: 'Switch on, no USB', r: 'C10.1', b: 'C10.2', net: ['+3V3', 'GND'], x: '3.2 to 3.4 V', fix: 'A little less is normal if the battery is below 3.5 V.'},
+  {k: 'look', t: 'Plug in USB: it charges', d: 'U3 gets quite hot while charging. Don’t touch it.', x: 'Red light on', fix: 'Already full? Then green is right. Otherwise check the direction of D5, then Q2, Q4 and Q5.'},
+  {k: 'key', t: 'NEO reads its own battery', key: 'l', x: 'Within 0.2 V of the meter', fix: 'Check R7, R17 and C4.'}]},
+
+{t: 'Wheels on!', s: 'Motors, servos and the big test', level: 2, adult: true, party: true, diag: ['plug', 'power'], n: 'M3 M4 M5 M6 J6@wire J8@wire J15@wire J17@wire M1 M2 CST1 U1@module BT1@cell',
+ say: 'Almost there! Give me legs, and I’m alive.',
+ how: ['Battery out. Fit the four motors, then solder their wires: front left to J8, front right to J6, rear left to J17, rear right to J15.', 'Fit the ball caster, the two servos and the wheels.', 'Put NEO on a box so that the wheels turn in the air. Then battery in, switch on.'],
+ care: ['Keep fingers, hair and cables away from the wheels.', 'The first time on the floor, hold the switch side so you can turn NEO off quickly.'],
+ fact: 'You soldered every one of these parts yourself, and you know what each block does. Not many people can say that!',
+ works: 'all four wheels turn',
+ checks: [
+  {k: 'key', t: 'Each wheel, one by one', key: '1 2 3 4', x: 'The right wheel turns, both ways', fix: 'The wrong wheel? Follow the J numbers, not the printed MOT labels. No wheel? Check its two wires.'},
+  {k: 'look', t: 'All four wheels start in the same direction', d: 'Look at the first 4 seconds of each test.', x: 'All forwards', fix: 'One goes backwards? Swap its two wires.'},
+  {k: 'key', t: 'The neck turns', key: 'v', x: 'Both servos move', fix: 'Check J19 and J20.'},
+  {k: 'look', t: 'Leave NEO on for 5 minutes', x: 'Nothing too hot, no smell', fix: 'Switch off, battery out, and find the hot part.'}]},
+];
+
+const DIAG = {"tools":{"en":["Your tool kit",["Soldering iron","Solder wire","Flux pen","Tweezers","Desoldering wick","Magnifier","Multimeter"]]},"safety":{"en":["Four safety rules",["Safety glasses on","Iron always in its stand","Fresh air: open a window","Wash your hands after"]]},"solder4":{"en":["A joint in 4 moves",["Heat pad and leg (2 s)","Feed the solder","Pull the solder wire away","Pull the iron away: shiny cone"]]},"joints":{"en":["Good joint or not?",["Shiny volcano: perfect","Ball: not hot enough","Bridge: two legs joined"]]},"pin1":{"en":["Which way round?",["Dot away from the mark: wrong","Dot on the pin-1 mark: right"]]},"bridge":{"en":["Removing a bridge",["A blob joins two legs","Press wick on it with the iron","The wick soaks up the extra solder"]]},"smd":{"en":["A small part in 3 moves",["Tin one pad","Place it with tweezers, reheat","Solder the other side"]]},"polar":{"en":["Parts with a direction",["Diode: band = cathode (K)","LED: green mark = cathode (K)","Capacitor: stripe = −, square pad = +"]]},"rgb":{"en":["Inside a NeoPixel",["Red, green and blue LEDs and a tiny chip","Data passes from LED to LED","One bad joint: the rest stays dark"]]},"meter":{"en":["The beep test",["VBUS to GND: no beep, all good","Beep: there is a short, find it"]]},"tht":{"en":["Through-hole in 3 moves",["Push the legs through the holes","Solder under the board","Cut the extra leg length"]]},"flip":{"en":["Flip the board",["Top side done","Turn it over onto foam"]]},"plug":{"en":["Plugging in a module",["Line the pins up with the socket","Press straight down: click"]]},"power":{"en":["Switch NEO on",["Battery in, + to +","Turn the switch on","The lights come on!"]]}};
+const refsOf = b => b.n ? b.n.split(' ') : b.rounds ? b.rounds.flatMap(r => r[1].split(' ')) : [];
+/* the drawing code below comes from enfants.html and reads these */
+const K = {meta: BLOCKS.map(b => ({refs: refsOf(b), diag: b.diag})), diag: DIAG}, N = BLOCKS.length, lang = 'en';
+const ALT = {J10: 'J13', J11: 'J14', J23: 'J24', SW3: 'SW2', C13: 'C16', C14: 'C15'};
+const UI = {top: 'Top side', bottom: 'Bottom side (mirrored)'};
+const T = k => UI[k];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)) } catch (e) { return null } };
+const parse = r => { const [ref, mode] = r.split('@'); return {ref, mode: mode || ''} };
+const items = i => K.meta[i].refs.map(r => ({r, ...parse(r)})).filter(o => P[o.ref]);
+const allItems = () => K.meta.flatMap((m, i) => m.refs.map(r => ({i, r, ...parse(r)})));
+let cur = 0, phase = 's', chk = 0, round = -1, whole = false, view = 'F', vb = [0, 0, 100, 100], vbTarget = null, sayTimer = 0;
+const sideOf = () => view;
+const saved = store('neo-blocks') || {}, parts = saved.parts || {}, checks = saved.checks || {}; /* parts: ref -> 1, checks: "block.check" -> 1 */
+const save = () => store('neo-blocks', {parts, checks});
+const checksOf = i => [...(BLOCKS[i].before ? [BLOCKS[i].before] : []), ...BLOCKS[i].checks];
+const passed = i => checksOf(i).every((c, k) => checks[i + '.' + k]);
+const padAt = s => { const [r, n] = s.split('.'); return P[r].pads.find(d => String(d.n) === n) };
+labels = 'val';
+/* what the camera frames: a check's two probes, one round, or (null) the whole block */
+function focusPts(i) {
+  if (whole) { const [x, y, w, h] = D.box; return [[x, y], [x + w, y + h]] }
+  if (phase === 'c') { const c = checksOf(i)[chk]; if (c && c.r) return [padAt(c.r), padAt(c.b)].map(d => [d.x, d.y]) }
+  if (round >= 0 && BLOCKS[i].rounds) { const a = BLOCKS[i].rounds[round][1].split(' ').map(r => P[r]), q = a.filter(p => side === 'F' || p.side === 'B'); return (q.length ? q : a).flatMap(p => p.body) }
+  return null;
+}
+/* ---------- board camera ---------- */
+function frameFor(i) {
+  const fo = focusPts(i), its = fo || items(i).filter(o => side === 'F' || P[o.ref].side === 'B'); let pts = [];
+  if (!its.length) { const [bx, by, bw, bh] = D.box; pts = [[bx - 4, by - 4], [bx + bw + 4, by + bh + 4]] }
+  else if (fo) pts = fo.slice();
+  else its.forEach(o => P[o.ref].body.forEach(q => pts.push(q)));
+  if (sideOf(i) === 'B') pts = pts.map(q => [2 * cx - q[0], q[1]]);
+  let x0 = Math.min(...pts.map(q => q[0])), x1 = Math.max(...pts.map(q => q[0])), y0 = Math.min(...pts.map(q => q[1])), y1 = Math.max(...pts.map(q => q[1]));
+  const pad = its.length ? 6 : 0, mn = fo ? 24 : 30;
+  x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+  if (x1 - x0 < mn) { const m = (x0 + x1) / 2; x0 = m - mn / 2; x1 = m + mn / 2 }
+  if (y1 - y0 < mn) { const m = (y0 + y1) / 2; y0 = m - mn / 2; y1 = m + mn / 2 }
+  const st = $('stage'), W = st.clientWidth, H = st.clientHeight, top = 44, avail = Math.max(80, H - top - 10);
+  let w = x1 - x0, h = y1 - y0;
+  if (w / h > W / avail) { const nh = w * avail / W; y0 -= (nh - h) / 2; h = nh } else { const nw = h * W / avail; x0 -= (nw - w) / 2; w = nw }
+  const mm = h / avail;
+  return [x0, y0 - top * mm, w, H * mm];
+}
+function setVB(v) { vb = v; $('board').setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')) }
+function animateCam(target, ms) {
+  if (reduce || !ms) { vbTarget = target; setVB(target); return }
+  const from = vb.slice(), t0 = performance.now(), ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+  vbTarget = target;
+  const tick = now => { if (vbTarget !== target) return;
+    const t = Math.min(1, (now - t0) / ms), e = ease(t);
+    setVB(from.map((f, k) => f + (target[k] - f) * e)); if (t < 1) requestAnimationFrame(tick) };
+  requestAnimationFrame(tick);
+}
+function setSide(sd, animate) {
+  if (sd === side) return Promise.resolve();
+  const swap = () => { side = sd; worldF.style.display = sd === 'F' ? 'inline' : 'none'; worldB.style.display = sd === 'B' ? 'inline' : 'none'; $('sidel').textContent = T(sd === 'F' ? 'top' : 'bottom') };
+  if (!animate || reduce) { swap(); return Promise.resolve() }
+  const f = $('flip');
+  return new Promise(res => { f.style.transform = 'rotateY(90deg)';
+    setTimeout(() => { swap(); f.style.transition = 'transform .3s ease-out'; f.style.transform = 'rotateY(0deg)';
+      setTimeout(() => { f.style.transition = ''; res() }, 320) }, 290) });
+}
+
+/* ---------- parts on the board ---------- */
+function partGroup(o, now) {
+  const p = P[o.ref]; if (!p) return '';
+  const sh = o.mode === 'wire' || o.mode === 'socket' ? '' : `<polygon points="${p.body.map(q => (q[0] + .35).toFixed(2) + ',' + (q[1] + .55).toFixed(2)).join(' ')}" fill="#000" opacity=".35"/>`;
+  return `<g class="part" data-r="${esc(o.ref)}" data-k="${esc(o.r)}">${sh}${bodySvg(p, o.mode)}<polygon points="${p.body.map(q => q.join(',')).join(' ')}" fill="none"${now ? ' class="now"' : ''}/>${labelSvg(p, o.mode)}</g>`;
+}
+function markSvg(i) {
+  let h = '';
+  items(i).forEach(o => {
+    const p = P[o.ref]; if (!p.pin1 || o.mode || p.side !== sideOf(i)) return;
+    const k = kind(p.fp), [x, y] = centre(p), q = p.pin1, n = Math.hypot(q[0] - x, q[1] - y) || 1;
+    const gx = q[0] + (q[0] - x) / n * 1.3, gy = q[1] + (q[1] - y) / n * 1.3;
+    const g = ['ecap', 'rcap', 'bat'].includes(k) ? '+' : ['diode', 'led'].includes(k) ? 'K' : ['ic', 'pix', 'header', 'socket', 'jst'].includes(k) ? '1' : '';
+    if (!g) return;
+    const mir = sideOf(i) === 'B' ? ' scale(-1 1)' : '', fs = k === 'rcap' || k === 'bat' ? 3 : 1.3;
+    h += circ(q[0], q[1], .55, 'none', 'stroke="#ffd400" stroke-width=".25"') +
+      `<text transform="translate(${gx.toFixed(2)} ${gy.toFixed(2)})${mir}" font-size="${fs}" font-weight="700" text-anchor="middle" dominant-baseline="central" fill="#ffd400" stroke="#000a" stroke-width="${fs * .12}" paint-order="stroke">${g}</text>`;
+  });
+  return h;
+}
+function render(i, animate) {
+  ['F', 'B'].forEach(sd => { $('parts' + sd).innerHTML = ''; $('marks' + sd).innerHTML = ''; $('ghost' + sd).innerHTML = '' });
+  const all = allItems(), before = all.filter(o => o.i < i), now = all.filter(o => o.i === i);
+  const put = (o, isNow) => { const p = P[o.ref]; if (p) $('parts' + p.side).insertAdjacentHTML('beforeend', partGroup(o, isNow)) };
+  before.forEach(o => put(o, false));
+  Object.values(padEls).flat().forEach(g => g.classList.remove('sold'));
+  before.forEach(o => (padEls[o.ref] || []).forEach(g => g.classList.add('sold')));
+  now.forEach(o => put(o, true));
+  $('marks' + sideOf(i)).innerHTML = markSvg(i);
+  $('ghost' + sideOf(i)).innerHTML = items(i).filter(o => ALT[o.ref] && P[ALT[o.ref]]).map(o =>
+    `<polygon points="${P[ALT[o.ref]].body.map(q => q.join(',')).join(' ')}" fill="#38c8ff22" stroke="#38c8ff" stroke-width=".3" stroke-dasharray="1 .7"/>`).join('');
+  const els = now.map(o => $('parts' + (P[o.ref] ? P[o.ref].side : 'F')).querySelector(`[data-k="${CSS.escape(o.r)}"]`)).filter(Boolean);
+  const total = Math.min(1800, 70 * els.length + 400);
+  els.forEach((el, k) => {
+    const delay = (els.length > 1 ? k * (total - 450) / (els.length - 1) : 0) + 700;
+    const ref = el.dataset.r, mode = el.dataset.k.split('@')[1] || '';
+    const solder = () => { if (mode !== 'module' && mode !== 'cell') (padEls[ref] || []).forEach(g => g.classList.add('sold')) };
+    if (animate && !reduce) {
+      el.style.transformBox = 'fill-box'; el.style.transformOrigin = 'center';
+      el.animate([{transform: 'translateY(-14px) scale(1.8)', opacity: 0}, {transform: 'scale(1.08)', opacity: 1, offset: .7}, {transform: 'scale(1)', opacity: 1}],
+        {duration: 520, delay, easing: 'ease-out', fill: 'backwards'});
+      setTimeout(solder, delay + 650);
+    } else solder();
+  });
+}
+
+/* ---------- animated technique diagrams (viewBox 320 x 190) ---------- */
+const INK = '#1d1a2b', PAD = '#d6b45e', SOL = '#e4e8ec', RED = '#a8171f';
+const fm = o => ` data-m='${JSON.stringify(o)}'`;
+const only = (k, t) => fm(k ? {0: 'none', [k]: t, [k + 1]: 'none'} : {0: t, 1: 'none'});
+const iron = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M0 0L-4.5 -20H4.5Z" fill="#9aa1ad" stroke="${INK}" stroke-width="1.5"/><rect x="-3.5" y="-62" width="7" height="42" fill="#c4cad3" stroke="${INK}" stroke-width="1.5"/><rect x="-9" y="-122" width="18" height="62" rx="7" fill="#ff6b4a" stroke="${INK}" stroke-width="2.5"/><path d="M0 -122q0 -30 26 -44" fill="none" stroke="${INK}" stroke-width="3"/></g>`;
+const ok = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="17" fill="#2ec4a0" stroke="${INK}" stroke-width="3"/><path d="M-8 0l5 6 11-12" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const no = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><circle r="17" fill="#ff4d4d" stroke="${INK}" stroke-width="3"/><path d="M-6.5 -6.5l13 13M6.5 -6.5l-13 13" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></g>`;
+const star = (x, y) => `<path class="tw" d="M${x} ${y - 9}l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z" fill="#ffd400" stroke="${INK}" stroke-width="1.2"/>`;
+const bg = (fill = RED) => `<rect x="8" y="8" width="304" height="174" rx="12" fill="${fill}"/>`;
+const braid = `<defs><pattern id="braid" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="#c8732c"/><path d="M0 0V6" stroke="#8a4b14" stroke-width="2"/></pattern></defs>`;
+const tile = (k, x, y, w, h, icon) => `<g${only(k, 'scale(1.08)')}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#fff" stroke="${INK}" stroke-width="2.5"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#ffc93c" stroke="${INK}" stroke-width="2.5" data-f="${k}"/><text x="${x + 10}" y="${y + 18}" font-size="13" font-weight="800" fill="${INK}">${k + 1}</text><g transform="translate(${x + w / 2} ${y + h / 2 + 4})">${icon}</g></g>`;
+const thtLeg = (cx, cone) => `<rect x="${cx - 10}" y="118" width="20" height="22" fill="#2d3034"/><rect x="${cx - 22}" y="113" width="12" height="5" fill="${PAD}"/><rect x="${cx + 10}" y="113" width="12" height="5" fill="${PAD}"/><rect x="${cx - 3}" y="66" width="6" height="86" fill="#b9bec6" stroke="${INK}" stroke-width="1"/>` + (cone || '');
+const DG = {
+ tools: {n: 7, dur: 1700, svg: () => braid + [
+   `<g transform="rotate(40)"><path d="M0 -30q0 -14 14 -18" fill="none" stroke="${INK}" stroke-width="2.5"/><rect x="-6" y="-30" width="12" height="28" rx="5" fill="#ff6b4a" stroke="${INK}" stroke-width="2"/><rect x="-2.5" y="-2" width="5" height="16" fill="#c4cad3" stroke="${INK}" stroke-width="1.2"/><path d="M-2.5 14L0 24 2.5 14z" fill="#9aa1ad"/></g>`,
+   `<circle r="22" fill="#c4cad3" stroke="${INK}" stroke-width="2.5"/><circle r="15" fill="none" stroke="#8c95a0" stroke-width="7"/><circle r="6" fill="${INK}"/><path d="M14 14q8 6 10 14" fill="none" stroke="#8c95a0" stroke-width="3" stroke-linecap="round"/>`,
+   `<g transform="rotate(-30)"><rect x="-7" y="-28" width="14" height="40" rx="4" fill="#ffc93c" stroke="${INK}" stroke-width="2.5"/><rect x="-7" y="-28" width="14" height="10" rx="3" fill="${INK}"/><path d="M-4 12h8l-4 12z" fill="#3fa7f5" stroke="${INK}" stroke-width="1.5"/></g>`,
+   `<path d="M-3 -30L-11 28M3 -30L11 28" stroke="#8a929c" stroke-width="5" stroke-linecap="round"/><rect x="-6" y="-34" width="12" height="9" rx="3" fill="${INK}"/>`,
+   `<circle r="20" fill="#f5f0dc" stroke="${INK}" stroke-width="2.5"/><circle r="7" fill="${INK}"/><rect x="-24" y="12" width="48" height="12" rx="2" fill="url(#braid)" stroke="${INK}" stroke-width="1.5"/>`,
+   `<path d="M7 7L20 20" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><circle cx="-4" cy="-4" r="15" fill="#bfe8ff" stroke="${INK}" stroke-width="4"/><path d="M-12 -8q3 -7 9 -8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+   `<rect x="-16" y="-26" width="32" height="50" rx="6" fill="#ffc93c" stroke="${INK}" stroke-width="2.5"/><rect x="-11" y="-20" width="22" height="12" rx="2" fill="#2c3a2e"/><circle cy="8" r="8" fill="${INK}"/><path d="M0 8l4 -5" stroke="#fff" stroke-width="2"/>`
+ ].map((ic, k) => k < 4 ? tile(k, 12 + k * 76, 10, 66, 80, ic) : tile(k, 50 + (k - 4) * 76, 100, 66, 80, ic)).join('')},
+ safety: {n: 4, dur: 2000, svg: () => [
+   `<circle cx="-15" r="13" fill="#bfe8ff" stroke="${INK}" stroke-width="3"/><circle cx="15" r="13" fill="#bfe8ff" stroke="${INK}" stroke-width="3"/><path d="M-2 0q2 -4 4 0M-28 -2l-8 -6M28 -2l8 -6" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+   `<rect x="-26" y="26" width="52" height="8" rx="3" fill="${INK}"/><path d="M-4 26l-10 -18M4 26l10 -18" stroke="${INK}" stroke-width="3"/><path d="M-14 8q14 -12 28 0M-17 -2q17 -12 34 0M-20 -12q20 -12 40 0" fill="none" stroke="#8a929c" stroke-width="3"/><g transform="translate(0 -4) rotate(-50)"><rect x="-5" y="-36" width="10" height="26" rx="4" fill="#ff6b4a" stroke="${INK}" stroke-width="2"/><rect x="-2" y="-10" width="4" height="20" fill="#c4cad3"/></g>`,
+   `<rect x="-26" y="-30" width="34" height="58" rx="3" fill="#bfe8ff" stroke="${INK}" stroke-width="3"/><path d="M-9 -30v58M-26 -1h34" stroke="${INK}" stroke-width="2.5"/><path class="air" d="M12 -14q6 -5 12 0t12 0M12 0q6 -5 12 0t12 0M12 14q6 -5 12 0t12 0" fill="none" stroke="#3fa7f5" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6"/>`,
+   `<g><path class="drop" d="M-14 -34q4 6 4 9a4 4 0 0 1 -8 0q0 -3 4 -9z" fill="#3fa7f5"/><path class="drop" d="M0 -38q4 6 4 9a4 4 0 0 1 -8 0q0 -3 4 -9z" fill="#3fa7f5"/><path class="drop" d="M14 -34q4 6 4 9a4 4 0 0 1 -8 0q0 -3 4 -9z" fill="#3fa7f5"/></g><path d="M-26 30v-22q0 -10 8 -10h8l2 -6q4 -4 8 0l2 6h8q8 0 8 10v22z" fill="#f2c29b" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`
+ ].map((ic, k) => tile(k, 12 + k * 76, 30, 66, 130, ic)).join('')},
+ solder4: {n: 4, dur: 2300, svg: () => `${bg('#fffaf0')}
+   <rect x="20" y="118" width="128" height="20" fill="${RED}"/><rect x="172" y="118" width="128" height="20" fill="${RED}"/>
+   <rect x="126" y="113" width="24" height="5" fill="${PAD}"/><rect x="170" y="113" width="24" height="5" fill="${PAD}"/><rect x="126" y="138" width="24" height="5" fill="${PAD}"/><rect x="170" y="138" width="24" height="5" fill="${PAD}"/>
+   <rect x="148" y="113" width="3" height="30" fill="${PAD}"/><rect x="169" y="113" width="3" height="30" fill="${PAD}"/>
+   <rect x="136" y="148" width="48" height="30" rx="3" fill="${INK}"/><rect x="157" y="52" width="6" height="100" fill="#b9bec6" stroke="${INK}" stroke-width="1"/>
+   <path d="M124 114C146 112 153 98 156 72H164C167 98 174 112 196 114Z" fill="${SOL}" stroke="#8c95a0" stroke-width="1.2" style="transform-origin:50% 100%"${fm({0: 'scaleY(0)', 1: 'scaleY(.5)', 2: 'scaleY(1)'})}/>
+   <g data-f="3"><path d="M146 110C151 102 154 92 155.5 80" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>${star(186, 84)}</g>
+   <g class="smoke" data-f="1,2" fill="none" stroke="#a9a3b5" stroke-width="2.5" stroke-linecap="round"><path d="M150 96q-6 -8 0 -16t0 -16"/><path d="M162 96q6 -8 0 -16t0 -16"/><path d="M172 96q-6 -8 0 -16t0 -16"/></g>
+   <circle class="glow" cx="151" cy="112" r="13" fill="#ffb02e" opacity=".8" data-f="0,1,2"/>
+   <g${fm({0: 'none', 3: 'translate(-70px,-60px)'})}>${iron(151, 112, -42)}</g>
+   <g${fm({0: 'translate(50px,-40px)', 1: 'none', 2: 'translate(50px,-40px)'})}><path d="M310 26C262 34 206 64 170 106" fill="none" stroke="#a7afb9" stroke-width="7" stroke-linecap="round"/><path d="M310 24C262 32 206 62 170 104" fill="none" stroke="#fff" stroke-width="1.6" opacity=".7"/></g>
+   <g data-f="0"><circle cx="64" cy="54" r="24" fill="#fff" stroke="${INK}" stroke-width="2.5"/><circle class="k-timer" cx="64" cy="54" r="24" fill="none" stroke="#ff6b4a" stroke-width="5" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 64 54)"/><text x="64" y="60" text-anchor="middle" font-size="17" font-weight="800" fill="${INK}">2 s</text></g>
+   <g data-f="3" class="late">${ok(262, 54)}</g>`},
+ joints: {n: 3, dur: 2200, svg: () => [0, 1, 2].map(k => {
+   const c = 58 + k * 102;
+   let body;
+   if (k === 0) body = thtLeg(c, `<path d="M${c - 23} 114C${c - 8} 112 ${c - 4} 100 ${c - 3} 82H${c + 3}C${c + 4} 100 ${c + 8} 112 ${c + 23} 114Z" fill="${SOL}" stroke="#8c95a0" stroke-width="1.2"/><path d="M${c - 12} 110C${c - 7} 104 ${c - 5} 96 ${c - 4} 88" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/>`);
+   else if (k === 1) body = thtLeg(c, `<circle cx="${c}" cy="94" r="13" fill="#b4bac2" stroke="#7d858f" stroke-width="1.5"/><circle cx="${c - 4}" cy="90" r="3" fill="#d6dade"/>`);
+   else body = [c - 16, c + 16].map(x => `<rect x="${x - 7}" y="118" width="14" height="22" fill="#2d3034"/><rect x="${x - 14}" y="113" width="28" height="5" fill="${PAD}"/><rect x="${x - 2.5}" y="70" width="5" height="82" fill="#b9bec6" stroke="${INK}" stroke-width="1"/>`).join('') + `<ellipse cx="${c}" cy="104" rx="30" ry="12" fill="${SOL}" stroke="#8c95a0" stroke-width="1.2"/>`;
+   return `<g${only(k, 'scale(1.05)')}><rect x="${c - 49}" y="14" width="98" height="164" rx="14" fill="#fff0bf" stroke="#ffc93c" stroke-width="3" data-f="${k}"/><rect x="${c - 44}" y="118" width="88" height="22" fill="${RED}"/>${body}${k ? no(c, 44, .9) : ok(c, 44, .9)}</g>`;
+ }).join('')},
+ pin1: {n: 2, dur: 2600, svg: () => {
+   const xs = [...Array(8)].map((_, k) => 104 + k * 16);
+   return `${bg()}${xs.map(x => `<rect x="${x - 4}" y="42" width="8" height="18" rx="1.5" fill="${PAD}"/><rect x="${x - 4}" y="130" width="8" height="18" rx="1.5" fill="${PAD}"/>`).join('')}
+   <rect x="94" y="64" width="132" height="62" rx="3" fill="none" stroke="#f3f1ea" stroke-width="1.6"/>
+   <circle cx="88" cy="150" r="4.5" fill="#f3f1ea"/><circle class="ring" cx="88" cy="150" r="10" fill="none" stroke="#ffd400" stroke-width="3"/><text x="70" y="156" font-size="16" font-weight="800" fill="#ffd400">1</text>
+   <g${fm({0: 'rotate(180deg)', 1: 'none'})}>${xs.map(x => `<rect x="${x - 2.5}" y="50" width="5" height="18" fill="#c4cad3"/><rect x="${x - 2.5}" y="122" width="5" height="18" fill="#c4cad3"/>`).join('')}
+     <rect x="98" y="66" width="124" height="58" rx="4" fill="${INK}"/><circle cx="110" cy="112" r="5" fill="#4d4860" stroke="#6d6880"/><text x="160" y="100" text-anchor="middle" font-size="12" font-weight="700" fill="#8f8a9e">PCA9685</text></g>
+   <g data-f="0" class="late">${no(272, 40)}</g><g data-f="1" class="late">${ok(272, 40)}</g>`}},
+ bridge: {n: 3, dur: 2400, svg: () => {
+   const xs = [88, 124, 160, 196, 232];
+   return `${braid}${bg()}<rect x="56" y="8" width="208" height="54" fill="${INK}"/>
+   ${xs.map(x => `<rect x="${x - 9}" y="80" width="18" height="52" rx="2" fill="${PAD}"/><rect x="${x - 6}" y="56" width="12" height="54" fill="#b9bec6" stroke="${INK}" stroke-width="1"/><ellipse cx="${x}" cy="108" rx="9" ry="9" fill="${SOL}" stroke="#8c95a0"/>`).join('')}
+   <ellipse cx="142" cy="104" rx="27" ry="12" fill="${SOL}" stroke="#8c95a0" stroke-width="1.2" data-f="0,1"/>
+   <ellipse class="ring" cx="142" cy="104" rx="34" ry="18" fill="none" stroke="#ff4d4d" stroke-width="3.5" data-f="0"/>
+   <g data-f="1"${fm({0: 'translate(90px,40px)', 1: 'none', 2: 'translate(90px,40px)'})}><rect x="112" y="90" width="210" height="28" rx="3" fill="url(#braid)" stroke="${INK}" stroke-width="2"/></g>
+   <g data-f="1"><circle class="glow" cx="146" cy="100" r="12" fill="#ffb02e"/>${iron(146, 100, -38)}</g>
+   <g data-f="2" class="late"><rect x="210" y="138" width="96" height="26" rx="3" fill="url(#braid)" stroke="${INK}" stroke-width="2"/><rect x="210" y="138" width="26" height="26" rx="3" fill="${SOL}" stroke="${INK}" stroke-width="2"/>${ok(60, 150)}</g>`}},
+ smd: {n: 3, dur: 2400, svg: () => `${bg()}
+   <rect x="92" y="68" width="50" height="54" rx="4" fill="${PAD}"/><rect x="178" y="68" width="50" height="54" rx="4" fill="${PAD}"/>
+   <ellipse class="late" cx="114" cy="95" rx="17" ry="19" fill="${SOL}" stroke="#8c95a0" data-f="0,1,2"/>
+   <g data-f="1,2"${fm({0: 'translate(0,-90px)', 1: 'none'})}><rect x="110" y="78" width="100" height="34" rx="3" fill="${INK}"/><rect x="110" y="78" width="15" height="34" fill="#dfe3e7"/><rect x="195" y="78" width="15" height="34" fill="#dfe3e7"/><text x="160" y="101" text-anchor="middle" font-size="14" font-weight="700" fill="#f3f1ea">103</text></g>
+   <ellipse class="late" cx="112" cy="95" rx="12" ry="19" fill="${SOL}" stroke="#8c95a0" data-f="1,2"/>
+   <ellipse class="late" cx="210" cy="95" rx="12" ry="19" fill="${SOL}" stroke="#8c95a0" data-f="2"/>
+   <g data-f="1"${fm({0: 'translate(0,-90px)', 1: 'none'})}><path d="M148 -6L156 80M174 -6L164 80" stroke="#8a929c" stroke-width="5" stroke-linecap="round"/></g>
+   <path data-f="0" d="M24 186C60 150 90 130 118 104" fill="none" stroke="#a7afb9" stroke-width="7" stroke-linecap="round"/>
+   <path data-f="2" d="M300 186C262 150 236 130 212 104" fill="none" stroke="#a7afb9" stroke-width="7" stroke-linecap="round"/>
+   <g${fm({0: 'none', 2: 'translate(98px,0)'})}><circle class="glow" cx="110" cy="92" r="12" fill="#ffb02e"/>${iron(110, 92, -40)}</g>`},
+ polar: {n: 3, dur: 2500, svg: () => {
+   const c = [56, 160, 264], hl = k => `<rect x="${c[k] - 50}" y="14" width="100" height="162" rx="14" fill="#fff0bf" stroke="#ffc93c" stroke-width="3" data-f="${k}"/>`;
+   const pads = x => `<rect x="${x - 36}" y="80" width="18" height="30" rx="2" fill="${PAD}"/><rect x="${x + 18}" y="80" width="18" height="30" rx="2" fill="${PAD}"/>`;
+   const K_ = x => `<text x="${x - 40}" y="136" font-size="17" font-weight="800" fill="#ffd400" stroke="${INK}" stroke-width="3" paint-order="stroke">K</text>`;
+   return `${bg()}${hl(0)}${hl(1)}${hl(2)}
+   <g${only(0, 'scale(1.06)')}>${pads(c[0])}<path d="M${c[0] - 42} 74V116" stroke="#f3f1ea" stroke-width="3.5"/><rect x="${c[0] - 28}" y="83" width="56" height="24" rx="3" fill="${INK}"/><rect x="${c[0] - 23}" y="83" width="9" height="24" fill="#c4cad3"/>${K_(c[0])}<path class="arrow" d="M${c[0] - 18} 62q-12 -12 -24 4" fill="none" stroke="#ffd400" stroke-width="3" stroke-linecap="round"/></g>
+   <g${only(1, 'scale(1.06)')}>${pads(c[1])}<path d="M${c[1] - 42} 74V116" stroke="#f3f1ea" stroke-width="3.5"/><rect x="${c[1] - 26}" y="83" width="52" height="24" rx="3" fill="#f7f1da" stroke="#c9bf9c"/><ellipse class="lit" cx="${c[1]}" cy="95" rx="12" ry="8" fill="#ffd400" opacity=".9"/><rect x="${c[1] - 26}" y="83" width="7" height="24" fill="#2ec4a0"/>${K_(c[1])}</g>
+   <g${only(2, 'scale(1.06)')}><circle cx="${c[2]}" cy="84" r="34" fill="#2f5fb3" stroke="${INK}" stroke-width="2.5"/><path d="M${c[2] - 12} 52A34 34 0 0 0 ${c[2] - 12} 116A40 40 0 0 1 ${c[2] - 12} 52Z" fill="#d8dde4"/><text x="${c[2] - 25}" y="78" font-size="16" font-weight="800" fill="${INK}">−</text><text x="${c[2] - 25}" y="100" font-size="16" font-weight="800" fill="${INK}">−</text>
+     <circle cx="${c[2] - 16}" cy="146" r="8" fill="${PAD}"/><rect x="${c[2] + 8}" y="138" width="16" height="16" fill="${PAD}"/><text x="${c[2] + 30}" y="152" font-size="18" font-weight="800" fill="#ffd400" stroke="${INK}" stroke-width="3" paint-order="stroke">+</text><text x="${c[2] - 42}" y="152" font-size="18" font-weight="800" fill="#ffd400" stroke="${INK}" stroke-width="3" paint-order="stroke">−</text></g>`}},
+ rgb: {n: 3, dur: 2600, svg: () => {
+   const pxs = [40, 100, 160, 220, 280];
+   return `<g data-f="0">${bg(INK)}<polygon points="56,30 150,30 150,150 40,150 40,46" fill="#f7f4ea" stroke="#fff" stroke-width="2"/><circle cx="95" cy="90" r="40" fill="#e8e2d0"/>
+     <rect class="led" x="70" y="66" width="14" height="14" rx="2" fill="#ff4d4d"/><rect class="led" x="89" y="66" width="14" height="14" rx="2" fill="#2ec4a0"/><rect class="led" x="108" y="66" width="14" height="14" rx="2" fill="#3fa7f5"/><rect x="84" y="96" width="24" height="16" fill="${INK}"/>
+     <g style="mix-blend-mode:screen"><circle cx="212" cy="74" r="34" fill="#ff2a2a"/><circle cx="252" cy="74" r="34" fill="#22e06a"/><circle cx="232" cy="108" r="34" fill="#2a6bff"/></g></g>
+   <g data-f="1,2">${bg()}<path d="M22 95H300" stroke="${PAD}" stroke-width="4"/>
+     ${pxs.map((x, k) => `<rect x="${x - 18}" y="77" width="36" height="36" rx="4" fill="#f7f4ea" stroke="${INK}" stroke-width="2"/><circle class="px" cx="${x}" cy="95" r="12" fill="${['#ff4d4d', '#ffd400', '#2ec4a0', '#3fa7f5', '#7b5cff'][k]}" style="animation-delay:${k * .4}s"/>`).join('')}</g>
+   <circle class="run" data-f="1" cx="22" cy="95" r="6" fill="#ffd400" stroke="${INK}" stroke-width="2"/>
+   <g data-f="2"><circle class="run2" cx="22" cy="95" r="6" fill="#ffd400" stroke="${INK}" stroke-width="2"/><rect x="202" y="77" width="96" height="36" fill="${INK}" opacity=".78"/><path d="M186 82l8 8-6 4 8 8" fill="none" stroke="#ff4d4d" stroke-width="4" stroke-linecap="round"/>${no(190, 46, .8)}</g>`}},
+ meter: {n: 2, dur: 2600, svg: () => `${bg('#fffaf0')}
+   <rect x="18" y="18" width="98" height="154" rx="14" fill="#ffc93c" stroke="${INK}" stroke-width="2.5"/><rect x="30" y="32" width="74" height="38" rx="4" fill="#2c3a2e"/>
+   <text data-f="0" x="67" y="60" text-anchor="middle" font-size="22" font-weight="800" fill="#9dffb0" font-family="monospace">OL</text><text data-f="1" x="67" y="60" text-anchor="middle" font-size="20" font-weight="800" fill="#9dffb0" font-family="monospace">0.00</text>
+   <circle cx="67" cy="110" r="22" fill="${INK}"/><path d="M67 110l13 -12" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M84 88q5 5 0 10M89 84q8 9 0 18" fill="none" stroke="${INK}" stroke-width="2"/>
+   <circle cx="46" cy="152" r="6" fill="#ff4d4d" stroke="${INK}" stroke-width="2"/><circle cx="88" cy="152" r="6" fill="${INK}"/>
+   <path d="M46 158C60 186 150 186 196 74" fill="none" stroke="#ff4d4d" stroke-width="3.5"/><path d="M88 158C110 190 250 186 262 74" fill="none" stroke="${INK}" stroke-width="3.5"/>
+   <rect x="160" y="118" width="142" height="54" rx="6" fill="${RED}"/><rect x="182" y="126" width="30" height="16" fill="${PAD}"/><rect x="247" y="126" width="30" height="16" fill="${PAD}"/>
+   <text x="197" y="162" text-anchor="middle" font-size="12" font-weight="800" fill="#f3f1ea">VBUS</text><text x="262" y="162" text-anchor="middle" font-size="12" font-weight="800" fill="#f3f1ea">GND</text>
+   <rect x="191" y="62" width="12" height="46" rx="5" fill="#ff4d4d" stroke="${INK}" stroke-width="2"/><path d="M197 108v20" stroke="#8a929c" stroke-width="3"/>
+   <rect x="256" y="62" width="12" height="46" rx="5" fill="${INK}"/><path d="M262 108v20" stroke="#8a929c" stroke-width="3"/>
+   <ellipse data-f="1" cx="229" cy="134" rx="24" ry="6" fill="${SOL}" stroke="#8c95a0"/>
+   <g data-f="1"><path class="wave" d="M124 44q8 8 0 16" fill="none" stroke="#ff6b4a" stroke-width="3.5" stroke-linecap="round"/><path class="wave" d="M132 38q14 14 0 28" fill="none" stroke="#ff6b4a" stroke-width="3.5" stroke-linecap="round"/><path class="wave" d="M140 32q20 20 0 40" fill="none" stroke="#ff6b4a" stroke-width="3.5" stroke-linecap="round"/>${no(230, 36)}</g>
+   <g data-f="0">${ok(230, 36)}</g>`},
+ tht: {n: 3, dur: 2400, svg: () => `${bg('#fffaf0')}
+   <rect x="24" y="90" width="272" height="16" fill="${RED}"/><rect x="126" y="90" width="8" height="16" fill="#2d3034"/><rect x="186" y="90" width="8" height="16" fill="#2d3034"/>
+   <rect x="118" y="85" width="24" height="5" fill="${PAD}"/><rect x="178" y="85" width="24" height="5" fill="${PAD}"/><rect x="118" y="106" width="24" height="5" fill="${PAD}"/><rect x="178" y="106" width="24" height="5" fill="${PAD}"/>
+   <g class="ins"><path d="M122 44H130V124M198 44H190V124" fill="none" stroke="#b9bec6" stroke-width="4"/><rect x="118" y="30" width="84" height="28" rx="12" fill="#e8d3a6" stroke="${INK}" stroke-width="2"/><rect x="138" y="30" width="6" height="28" fill="#8b5a2b"/><rect x="152" y="30" width="6" height="28" fill="${INK}"/><rect x="166" y="30" width="6" height="28" fill="#ff6b4a"/><rect x="184" y="30" width="5" height="28" fill="#d6b45e"/>
+     <rect data-f="0,1" x="128" y="124" width="4" height="30" fill="#b9bec6"/><rect data-f="0,1" x="188" y="124" width="4" height="30" fill="#b9bec6"/></g>
+   <g data-f="2"><rect class="fly" x="128" y="124" width="4" height="30" fill="#b9bec6"/><rect class="fly2" x="188" y="124" width="4" height="30" fill="#b9bec6"/></g>
+   <g data-f="1,2" class="late"><path d="M117 111C126 112 128 117 128.5 124H131.5C132 117 134 112 143 111Z" fill="${SOL}" stroke="#8c95a0"/><path d="M177 111C186 112 188 117 188.5 124H191.5C192 117 194 112 203 111Z" fill="${SOL}" stroke="#8c95a0"/></g>
+   <path data-f="0" class="arrow" d="M250 30v36m-10 -12l10 12 10 -12" fill="none" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+   <g data-f="1"><circle class="glow" cx="128" cy="114" r="10" fill="#ffb02e"/>${iron(128, 114, -140)}</g>
+   <g data-f="2"><path d="M194 126L236 112L240 118L204 128Z" fill="#9aa1ad" stroke="${INK}" stroke-width="1.5"/><path d="M194 126L236 140L240 134L204 124Z" fill="#9aa1ad" stroke="${INK}" stroke-width="1.5"/><rect x="236" y="104" width="56" height="11" rx="5.5" fill="#ff6b4a" stroke="${INK}" stroke-width="2" transform="rotate(-10 236 110)"/><rect x="236" y="138" width="56" height="11" rx="5.5" fill="#ff6b4a" stroke="${INK}" stroke-width="2" transform="rotate(10 236 143)"/></g>`},
+ flip: {n: 2, dur: 2800, svg: () => `${bg('#fffaf0')}
+   <defs><pattern id="foam" width="10" height="10" patternUnits="userSpaceOnUse"><rect width="10" height="10" fill="#ffd76a"/><circle cx="3" cy="3" r="1.6" fill="#e9b949"/><circle cx="8" cy="7" r="1.2" fill="#e9b949"/></pattern></defs>
+   <rect data-f="1" x="40" y="146" width="240" height="30" rx="8" fill="url(#foam)" stroke="${INK}" stroke-width="2"/>
+   <g${fm({0: 'none', 1: 'translate(0,22px)'})}>
+    <g class="face-top"><rect x="70" y="24" width="180" height="96" rx="10" fill="${RED}" stroke="#5e0a10" stroke-width="3"/><rect x="96" y="44" width="30" height="22" rx="2" fill="${INK}"/><rect x="146" y="46" width="44" height="16" rx="2" fill="${INK}"/><rect x="204" y="44" width="26" height="26" rx="2" fill="${INK}"/><rect x="96" y="84" width="12" height="6" fill="#e7dcc0"/><rect x="116" y="84" width="12" height="6" fill="#e7dcc0"/><rect x="136" y="84" width="12" height="6" fill="#1d1a2b"/><circle cx="196" cy="94" r="12" fill="#2f5fb3" stroke="${INK}" stroke-width="2"/></g>
+    <g class="face-bot"><rect x="70" y="24" width="180" height="96" rx="10" fill="${RED}" stroke="#5e0a10" stroke-width="3"/>${[[92, 40], [214, 40], [92, 92], [214, 92]].map(([x, y]) => `<rect x="${x}" y="${y}" width="14" height="14" rx="2" fill="#f7f4ea" stroke="${INK}"/>`).join('')}<rect x="150" y="66" width="20" height="10" fill="${PAD}"/></g>
+   </g>
+   <path data-f="1" d="M262 40q28 34 0 70" fill="none" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round"/><path data-f="1" d="M252 104l10 8 4 -13" fill="none" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`},
+ plug: {n: 2, dur: 2600, svg: () => {
+   const xs = [...Array(8)].map((_, k) => 64 + k * 26);
+   return `${bg('#fffaf0')}<rect x="18" y="140" width="284" height="38" rx="6" fill="${RED}"/>
+   <g${fm({0: 'translate(0,-44px)', 1: 'none'})}>${xs.map(x => `<rect x="${x - 2}" y="82" width="4" height="46" fill="#c4cad3" stroke="${INK}" stroke-width=".8"/>`).join('')}<rect x="40" y="70" width="240" height="12" rx="2" fill="${INK}"/><rect x="70" y="46" width="120" height="24" rx="2" fill="#c4cad3" stroke="${INK}" stroke-width="2"/><text x="130" y="63" text-anchor="middle" font-size="12" font-weight="800" fill="${INK}">ESP32</text><rect x="208" y="44" width="44" height="26" rx="3" fill="#2b2f3a"/><rect x="220" y="34" width="20" height="10" rx="2" fill="#3fa7f5" stroke="${INK}"/></g>
+   <rect x="48" y="116" width="224" height="24" rx="2" fill="${INK}"/>${xs.map(x => `<rect x="${x - 4}" y="116" width="8" height="5" fill="#55506a"/>`).join('')}
+   <g data-f="0">${xs.map(x => `<path d="M${x} 84V114" stroke="#ffd400" stroke-width="2" stroke-dasharray="4 4"/>`).join('')}<path class="arrow" d="M296 26v34m-9 -11l9 11 9 -11" fill="none" stroke="#ff6b4a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>
+   <g data-f="1" class="late"><path d="M282 104l14 -8M284 118h16M282 132l14 8M38 104l-14 -8M36 118h-16M38 132l-14 8" stroke="#ff6b4a" stroke-width="3.5" stroke-linecap="round"/>${ok(294, 40)}</g>`}},
+ power: {n: 3, dur: 2600, svg: () => {
+   const cs = ['#ff4d4d', '#ffc93c', '#2ec4a0', '#3fa7f5', '#7b5cff', '#ff6bd6'];
+   return `${bg('#fffaf0')}<rect x="26" y="118" width="214" height="48" rx="8" fill="${INK}"/><path d="M34 128l8 6-8 6 8 6-8 6 8 6" fill="none" stroke="#c4cad3" stroke-width="2.5"/><rect x="230" y="128" width="5" height="28" fill="#c4cad3"/>
+   <text x="40" y="110" font-size="20" font-weight="800" fill="${INK}">−</text><text x="222" y="110" font-size="20" font-weight="800" fill="#ff6b4a">+</text>
+   <g class="bat"><rect x="46" y="124" width="174" height="36" rx="8" fill="#2ec4a0" stroke="${INK}" stroke-width="2.5"/><rect x="220" y="131" width="9" height="22" rx="2" fill="#c4cad3" stroke="${INK}" stroke-width="1.5"/><text x="128" y="148" text-anchor="middle" font-size="14" font-weight="800" fill="${INK}">18650</text><text x="204" y="149" font-size="16" font-weight="800" fill="${INK}">+</text></g>
+   <circle cx="280" cy="142" r="19" fill="#ff4d4d" stroke="${INK}" stroke-width="3"/><circle cx="280" cy="142" r="9" fill="#ff8f7a"/>
+   <g data-f="1"><g class="press"><path d="M272 84v34q0 8 8 8t8-8V84q0-8-8-8t-8 8z" fill="#f2c29b" stroke="${INK}" stroke-width="2.5"/></g></g>
+   ${cs.map((c, k) => `<circle cx="${50 + k * 38}" cy="52" r="12" fill="#5a5566" stroke="${INK}" stroke-width="2"/>`).join('')}
+   <g data-f="2" class="late">${cs.map((c, k) => `<circle class="lit" style="animation-delay:${k * .15}s" cx="${50 + k * 38}" cy="52" r="17" fill="${c}" opacity=".35"/><circle cx="${50 + k * 38}" cy="52" r="12" fill="${c}" stroke="${INK}" stroke-width="2"/>`).join('')}${star(292, 30)}</g>`}},
+};
+let cards = [];
+function setFrame(c, f) {
+  c.f = f; c.t0 = performance.now(); c.svg.dataset.cur = f;
+  c.svg.querySelectorAll('[data-f]').forEach(e => e.classList.toggle('on', e.dataset.f.split(',').includes(String(f))));
+  c.svg.querySelectorAll('[data-m]').forEach(e => { const m = JSON.parse(e.dataset.m); let t = 'none';
+    for (let k = f; k >= 0; k--) if (m[k] != null) { t = m[k]; break }
+    e.style.transform = t });
+  c.lis.forEach((li, k) => li.classList.toggle('on', k === f));
+}
+function diagrams(i) {
+  $('diags').innerHTML = (K.meta[i].diag || []).map(key => {
+    const [title, caps] = K.diag[key][lang];
+    return `<article class="card dc" data-k="${key}"><h3>${esc(title)}</h3><div class="vw"><svg class="dg" viewBox="0 0 320 190" role="img" aria-label="${esc(title)}">${DG[key].svg()}</svg></div><ol>${caps.map((t, k) => `<li data-i="${k}"><span>${k + 1}</span>${esc(t)}</li>`).join('')}</ol></article>`;
+  }).join('');
+  cards = [...$('diags').querySelectorAll('.dc')].map(el => ({el, key: el.dataset.k, svg: el.querySelector('svg'), lis: [...el.querySelectorAll('li')], hold: 0}));
+  cards.forEach(c => { setFrame(c, 0); c.lis.forEach((li, k) => li.onclick = () => { c.hold = performance.now() + 7000; setFrame(c, k) }) });
+}
+if (!reduce) setInterval(() => { const now = performance.now();
+  cards.forEach(c => { const d = DG[c.key]; if (now > c.hold && now - c.t0 > d.dur) setFrame(c, (c.f + 1) % d.n) }) }, 200);
+
+
+/* ---------- probes and meter ---------- */
+const KIND = {beep: ['BEEP', 'Meter on beep'], quiet: ['BEEP', 'Power off, meter on beep'], volt: ['VOLT', 'Meter on DC volts (20 V)'], look: ['LOOK', ''], pc: ['PC', ''], key: ['', '']};
+function probe(d, o, red) {
+  const a = Math.atan2(d.y - o.y, d.x - o.x), far = Math.hypot(d.x - o.x, d.y - o.y) > 6, ux = far ? (red ? .6 : -.6) : Math.cos(a), uy = far ? -.8 : Math.sin(a), c = red ? '#e0281e' : '#111';
+  const X = k => (d.x + ux * k).toFixed(2), Y = k => (d.y + uy * k).toFixed(2);
+  return `<circle class="probe" cx="${d.x}" cy="${d.y}" r="1.5" fill="none" stroke="#ffd400" stroke-width=".4"/><path d="M${d.x} ${d.y}L${X(3)} ${Y(3)}" stroke="#e8ebef" stroke-width=".45"/><path d="M${X(3)} ${Y(3)}L${X(8)} ${Y(8)}" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M${X(3)} ${Y(3)}L${X(8)} ${Y(8)}" stroke="${c}" stroke-width="1.5" stroke-linecap="round"/>`;
+}
+function draw(animate) {
+  if (!D) return;
+  render(cur, animate && phase === 's');
+  const m = $('meter'); m.hidden = true;
+  if (phase === 'c') {
+    document.querySelectorAll('#board .now').forEach(e => e.classList.remove('now'));
+    const c = checksOf(cur)[chk]; let h = '';
+    if (c && c.r) { const r = padAt(c.r), b = padAt(c.b);
+      h = c.k === 'pc' ? `<circle class="probe" cx="${r.x}" cy="${r.y}" r="1.4" fill="none" stroke="#ffd400" stroke-width=".5"/><circle class="probe" cx="${b.x}" cy="${b.y}" r="1.4" fill="none" stroke="#ffd400" stroke-width=".5"/><path d="M${r.x} ${r.y}Q${r.x - 5} ${(r.y + b.y) / 2} ${b.x} ${b.y}" fill="none" stroke="#ff9a1f" stroke-width=".8" stroke-linecap="round"/>` : probe(b, r, false) + probe(r, b, true) }
+    $('marksF').innerHTML = h;
+    if (c) { m.hidden = false; const mode = c.r && c.k === 'key' ? KIND.volt[1] : KIND[c.k][1];
+      m.innerHTML = (c.key ? `<span>Send <b>${esc(c.key)}</b></span>` : '') + (mode ? `<span>${mode}</span>` : '') + `<span>You want: <b>${esc(c.x)}</b></span>` }
+  } else if (round >= 0 && BLOCKS[cur].rounds) {
+    const on = BLOCKS[cur].rounds[round][1].split(' ');
+    document.querySelectorAll('#board .now').forEach(e => { if (!on.includes(e.parentNode.dataset.r)) e.classList.remove('now') });
+  }
+  animateCam(frameFor(cur), animate ? 700 : 0);
+}
+function say(text) {
+  clearInterval(sayTimer); const el = $('say'), ch = Array.from(text);
+  if (reduce) { el.textContent = text; return }
+  let n = 0; el.textContent = '';
+  sayTimer = setInterval(() => { n += 2; el.textContent = ch.slice(0, n).join(''); if (n >= ch.length) clearInterval(sayTimer) }, 22);
+}
+
+function confetti() {
+  if (reduce) return;
+  const box = $('confetti'), cs = ['#ff6b4a', '#ffc93c', '#2ec4a0', '#3fa7f5', '#7b5cff', '#ff6bd6'];
+  for (let k = 0; k < 90; k++) {
+    const i = document.createElement('i'); i.style.left = Math.random() * 100 + 'vw'; i.style.background = cs[k % cs.length];
+    box.appendChild(i);
+    i.animate([{transform: `translate(0,0) rotate(0)`}, {transform: `translate(${(Math.random() - .5) * 200}px,${innerHeight + 40}px) rotate(${Math.random() * 900}deg)`}],
+      {duration: 1800 + Math.random() * 1400, delay: Math.random() * 400, easing: 'cubic-bezier(.2,.6,.4,1)'}).onfinish = () => i.remove();
+  }
+}
+
+/* ---------- block card ---------- */
+const li = a => a.map(t => `<li>${esc(t)}</li>`).join('');
+function chip(r, val) { const o = parse(r); return `<button class="chip${parts[r] ? ' on' : ''}" data-r="${esc(r)}" aria-pressed="${!!parts[r]}">${esc(o.ref)}${val ? ` <small>${esc(val)}</small>` : ''}</button>` + (ALT[o.ref] ? `<span class="chip alt">not ${ALT[o.ref]}</span>` : '') }
+const valOf = r => { const o = parse(r), p = P[o.ref]; return o.mode === 'socket' ? 'ESP32-CAM sockets' : o.mode === 'module' ? 'ESP32-CAM' : o.mode === 'cell' ? '18650 battery' : o.mode === 'wire' ? 'Motor wires' : /N20/.test(p.fp) ? 'N20 motor' : /^Motor/.test(p.val) ? 'Motor pads' : p.val.replace(/ \(alt .*/, '') };
+function solderBody(b) {
+  let h = `<p class="rule">USB unplugged, battery out. Always, before you solder.</p><div class="blk"><h3>How to do it</h3><ol class="how">${li(b.how)}</ol></div>`;
+  if (D && refsOf(b).length) {
+    h += `<div class="blk"><h3>Parts, in this order</h3><p class="hint">Tap a part once it is soldered.${b.rounds ? ' Tap a round to zoom in on it.' : ''}</p>`;
+    if (b.rounds) h += b.rounds.map(([t, n], k) => `<div class="grp${k === round ? ' fo' : ''}"><button class="rb" data-round="${k}">${esc(t)}</button><div class="chips">${n.split(' ').map(r => chip(r, valOf(r) === 'XL-5050RGBC-2812B' ? (P[r].side === 'B' ? 'light, under' : 'light') : valOf(r))).join('')}</div></div>`).join('');
+    else { const g = []; b.n.split(' ').forEach(r => { const v = valOf(r), l = g.find(x => x[0] === v); l ? l[1].push(r) : g.push([v, [r]]) });
+      h += g.map(([v, rs]) => `<div class="grp"><b>${esc(v)}</b> <small>×${rs.length}</small><div class="chips">${rs.map(r => chip(r)).join('')}</div></div>`).join('') }
+    h += '</div>';
+  }
+  h += `<div class="blk box care"><h3>Be careful</h3><ul>${li(b.care)}</ul></div>` + (b.fact ? `<div class="blk box fact"><h3>Did you know?</h3><p>${esc(b.fact)}</p></div>` : '');
+  return h + `<div class="endrow"><button class="btn go" id="toC">${refsOf(b).length ? 'It’s soldered: check it' : 'I’m ready: check'} →</button></div>`;
+}
+function checkBody(b) {
+  const cs = checksOf(cur), left = cs.filter((c, k) => !checks[cur + '.' + k]).length;
+  let h = b.rounds ? '<p class="rule">Solder round 1, check it, then come back here after each round.</p>' : '';
+  h += cs.map((c, k) => {
+    const ok = checks[cur + '.' + k], open = k === chk;
+    return `<div class="ck${ok ? ' ok' : ''}${open ? ' cur' : ''}"><button class="ckh" data-c="${k}" aria-expanded="${open}"><span class="ic${c.key ? ' k' : ''}">${esc(c.key || KIND[c.k][0])}</span><b>${esc(c.t)}</b><span class="tk"></span></button>` + (open ? `<div class="ckb">` +
+      (c.d ? `<p>${esc(c.d)}</p>` : '') + (c.steps ? `<ol>${li(c.steps)}</ol>` : '') + (c.key ? `<p>Send ${c.key.split(' ').map(x => `<b>${esc(x)}</b>`).join(', then ')} in the Serial Monitor.</p>` : '') +
+      (c.r ? c.k === 'pc' ? `<p>Wire between hole ${c.r.split('.')[1]} and hole ${c.b.split('.')[1]} of the sockets.</p>` : `<p><span class="pr"><i></i>Red on ${esc(c.r.split('.')[0])}</span><span class="pr"><i class="bk"></i>Black on ${esc(c.b.split('.')[0])}</span></p>` : '') +
+      `<div class="exp">You want: <b>${esc(c.x)}</b></div><div class="row"><button class="btn ok" data-ok="${k}">${ok ? 'Undo' : 'Yes, it’s right'}</button><button class="btn ghost" data-no="${k}">No…</button></div><div class="fix" hidden><b>Unplug first.</b> ${esc(c.fix)}</div></div>` : '') + '</div>' }).join('');
+  return h + (left ? `<p class="gate">${left} check${left > 1 ? 's' : ''} to go before the next block.</p>` : `<div class="endrow">${cur < N - 1 ? `<button class="btn ok" id="toN">Block ${cur} works! Next: ${esc(BLOCKS[cur + 1].t)} →</button>` : '<p class="gate">NEO is alive. Well done!</p>'}</div>`);
+}
+function card() {
+  const b = BLOCKS[cur];
+  $('tabS').classList.toggle('on', phase === 's'); $('tabC').classList.toggle('on', phase === 'c');
+  $('tabS').setAttribute('aria-selected', phase === 's'); $('tabC').setAttribute('aria-selected', phase === 'c');
+  $('body').innerHTML = phase === 's' ? solderBody(b) : checkBody(b);
+}
+function progress() {
+  const n = BLOCKS.filter((b, i) => passed(i)).length;
+  $('ptxt').textContent = `${n} of ${N} blocks work`; $('pbar').style.width = 100 * n / N + '%';
+  $('map').innerHTML = BLOCKS.map((b, i) => `<button class="${passed(i) ? 'done' : ''}${i === cur ? ' cur' : ''}${b.adult ? ' adult' : ''}" data-i="${i}" title="${esc(b.t)}" aria-label="Block ${i}: ${esc(b.t)}"${i === cur ? ' aria-current="step"' : ''}>${i}</button>`).join('');
+  const c = $('map').querySelector('.cur'); if (c) $('map').scrollTo({left: c.offsetLeft - $('map').clientWidth / 2 + 23, behavior: reduce ? 'auto' : 'smooth'});
+  $('plan').innerHTML = BLOCKS.map((b, i) => `<tr class="${passed(i) ? 'd' : ''}"><td>${passed(i) ? '✓ ' : ''}${i}</td><td><button class="rb" data-i="${i}">${esc(b.t)}</button><br>${esc(b.s)}</td><td>${esc(b.works[0].toUpperCase() + b.works.slice(1))}</td></tr>`).join('');
+}
+async function go(i, ph = 's', animate = true) {
+  cur = Math.max(0, Math.min(N - 1, i)); phase = ph; round = -1; whole = false; view = 'F';
+  const cs = checksOf(cur); chk = Math.max(0, cs.findIndex((c, k) => !checks[cur + '.' + k]));
+  history.replaceState(null, '', `#block-${cur}` + (ph === 'c' ? '-check' : ''));
+  const b = BLOCKS[cur];
+  $('kick').textContent = `Block ${cur} of ${N - 1}`; $('mt').textContent = b.t; $('ms').textContent = b.s; $('mnum').textContent = cur;
+  $('lvl').innerHTML = 'Difficulty ' + [1, 2, 3].map(k => `<i class="${k <= b.level ? 'on' : ''}"></i>`).join(''); $('adult').hidden = !b.adult;
+  $('neo').classList.remove('happy'); say(b.say);
+  $('prev').disabled = cur === 0; $('next').disabled = cur === N - 1;
+  card(); progress(); diagrams(cur); $('pics').hidden = !b.diag.length;
+  if (D) { await setSide('F', animate); draw(animate) }
+}
+function setPhase(ph) { phase = ph; whole = false; if (view === 'B') { view = 'F'; setSide('F', false) } history.replaceState(null, '', `#block-${cur}` + (ph === 'c' ? '-check' : '')); card(); draw(true) }
+
+$('tabS').onclick = () => setPhase('s'); $('tabC').onclick = () => setPhase('c');
+$('prev').onclick = () => go(cur - 1); $('next').onclick = () => go(cur + 1);
+$('whole').onclick = () => { whole = !whole; animateCam(frameFor(cur), 600) };
+$('flipb').onclick = async () => { view = view === 'F' ? 'B' : 'F'; await setSide(view, true); draw(false) };
+$('printb').onclick = () => print();
+for (const id of ['map', 'plan']) $(id).addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) { go(+b.dataset.i); if (id === 'plan') document.querySelector('.grid').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}) } });
+$('body').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (b.id === 'toC') { setPhase('c'); $('kick').scrollIntoView({behavior: reduce ? 'auto' : 'smooth'}) }
+  else if (b.id === 'toN') go(cur + 1);
+  else if (d.r) { if (parts[d.r]) delete parts[d.r]; else parts[d.r] = 1; save(); b.classList.toggle('on', !!parts[d.r]); b.setAttribute('aria-pressed', !!parts[d.r]) }
+  else if (d.round) { round = round === +d.round ? -1 : +d.round; whole = false; card(); draw(false) }
+  else if (d.c) { chk = +d.c; whole = false; card(); draw(true) }
+  else if (d.no) { b.closest('.ckb').querySelector('.fix').hidden = false }
+  else if (d.ok) { const key = cur + '.' + d.ok, was = passed(cur);
+    if (checks[key]) delete checks[key]; else checks[key] = 1; save();
+    if (checks[key]) { const nx = checksOf(cur).findIndex((c, k) => !checks[cur + '.' + k]); if (nx >= 0) chk = nx }
+    card(); progress(); draw(true);
+    if (!was && passed(cur)) { confetti(); const n = $('neo'); n.classList.remove('happy'); void n.getBBox(); n.classList.add('happy'); say(BLOCKS[cur].party ? 'I’m alive! Thank you for building me.' : 'This block works. Well done! On to the next one.') } }
+});
+const hov = (r, on) => document.querySelectorAll(`#board .part[data-k="${CSS.escape(r)}"] polygon[fill="none"]`).forEach(x => x.classList.toggle('hov', on));
+for (const [ev, on] of [['mouseover', true], ['mouseout', false]]) $('body').addEventListener(ev, e => { const c = e.target.closest('.chip[data-r]'); if (c) hov(c.dataset.r, on) });
+addEventListener('resize', () => { if (D) setVB(frameFor(cur)) });
+const fromHash = () => { const m = /^#block-(\d+)(-check)?$/.exec(location.hash); return m ? [Math.min(N - 1, +m[1]), m[2] ? 'c' : 's'] : null };
+addEventListener('hashchange', () => { const h = fromHash(); if (h && (h[0] !== cur || h[1] !== phase)) go(...h) });
+
+/* ---------- paper checklist ---------- */
+$('print').innerHTML = '<h1>Build NEO block by block</h1><p>Solder one block, check it, then start the next. USB unplugged and battery out before you solder.</p>' + BLOCKS.map((b, i) => `<section><h2>${i}. ${esc(b.t)}${b.adult ? ' (with an adult)' : ''}</h2>` +
+  (b.n ? `<p>Parts: ${refsOf(b).map(r => r.split('@')[0]).join(', ')}</p>` : b.rounds ? b.rounds.map(r => `<p>${esc(r[0])}: ${r[1].split(' ').join(', ')}</p>`).join('') : '') +
+  `<ul>${checksOf(i).map(c => `<li>☐ ${esc(c.t)}${c.key ? ` (send ${esc(c.key)})` : ''}${c.r ? `, ${c.k === 'pc' ? 'holes' : 'red/black on'} ${c.r.replace('.', ' pad ')} / ${c.b.replace('.', ' pad ')}` : ''}: <b>${esc(c.x)}</b></li>`).join('')}</ul></section>`).join('') + '<p>powered by workshop-diy.org</p>';
+
+const first = BLOCKS.findIndex((b, i) => !passed(i));
+(function load() {
+  const start = fromHash() || [Math.max(0, first), 's'];
+  if (!window.BOARD) { $('load').textContent = 'Could not load the board: board.js must be next to this page.'; go(...start, false); return }
+  D = window.BOARD; D.parts.forEach(p => P[p.ref] = p); drawBoard(); $('load').remove(); side = 'F'; $('sidel').textContent = UI.top;
+  go(...start, false).then(() => draw(true));
+})();
+}
+</script>
+</body>
+</html>
