@@ -39,6 +39,8 @@ function padSvg(d, cls) {
   return `<rect class="${cls}" x="${-d.w / 2}" y="${-d.h / 2}" width="${d.w}" height="${d.h}" rx="${r}" transform="translate(${d.x} ${d.y}) rotate(${-d.a})"/>`;
 }
 
+/* XL-5050RGBC-2812B: the cut corner is pin 3 (GND), diagonally opposite pin 1 (datasheet, outline drawing) */
+const notch = p => { const d = p.pads.find(d => d.n === '3'); return [d.x, d.y] };
 /* ---------- part bodies ---------- */
 function bodySvg(p, mode) {
   const k = mode === 'module' ? 'esp-mod' : mode === 'cell' ? 'cell' : mode === 'wire' ? 'wire' : mode === 'socket' ? 'esp-sock' : kind(p.fp);
@@ -56,7 +58,7 @@ function bodySvg(p, mode) {
     case 'ic': { const b = clamp(across(p, pin), .14, .86), a = clamp(a1, .1, .9);
       const q = p.bw >= p.bh ? pt(c, a, b) : pt(c, b, a);
       s = leads() + poly(c, 0, 1, 0, 1, '#232325', 'stroke="#3b3b3f" stroke-width=".12"') + circ(q[0], q[1], Math.max(.18, m * .07), '#4a4a50'); break }
-    case 'pix': { const cn = c.reduce((b, q) => Math.hypot(q[0] - pin[0], q[1] - pin[1]) < Math.hypot(b[0] - pin[0], b[1] - pin[1]) ? q : b);
+    case 'pix': { const g3 = notch(p), cn = c.reduce((b, q) => Math.hypot(q[0] - g3[0], q[1] - g3[1]) < Math.hypot(b[0] - g3[0], b[1] - g3[1]) ? q : b);
       s = poly(c, 0, 1, 0, 1, '#f2f0e8', 'stroke="#cfc9b6" stroke-width=".15"') + circ(x, y, m * .36, '#fff9d6', 'class="lens" stroke="#d8cfa8" stroke-width=".15"') +
         `<polygon points="${cn[0]},${cn[1]} ${(cn[0] * .78 + x * .22).toFixed(2)},${cn[1]} ${cn[0]},${(cn[1] * .78 + y * .22).toFixed(2)}" fill="#8f8a78"/>`; break }
     case 'ecap': { const r = m * .46, sgn = a1 < .5 ? 1 : -1, L = p.bw >= p.bh ? [(c[1][0] - c[0][0]) / p.bw, (c[1][1] - c[0][1]) / p.bw] : [(c[3][0] - c[0][0]) / p.bh, (c[3][1] - c[0][1]) / p.bh];

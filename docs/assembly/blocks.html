@@ -402,7 +402,7 @@ const BLOCKS = [
  rounds: [['Front left', 'U11 C28 C29 C31 C38 R34 R35'], ['Front right', 'U10 C26 C27 C30 R32 R33'], ['Rear left', 'U14 C43 C44 C46 R39 R40'], ['Rear right', 'U13 C41 C42 C45 R36 R38']],
  say: 'Four drivers, one per wheel. You don’t need the motors yet: your multimeter plays the motor!',
  how: ['Solder one driver and its small parts. Dot on the pin-1 mark.', 'Check it, then do the next one.'],
- care: ['The four drivers don’t all point the same way.', 'Don’t trust the labels MOT FL, FR, RL and RR printed on the board: left and right are swapped. Use the J numbers.'],
+ care: ['The four drivers all point the same way: dot at the top left when the camera side is up.', 'Don’t trust the labels MOT FL, FR, RL and RR printed on the board: left and right are swapped. Use the J numbers.'],
  fact: 'To turn a motor backwards, the driver simply swaps + and −.',
  works: 'each output goes to + then to −',
  before: {k: 'quiet', t: 'Before every power-up: no short on VSYS', r: 'C8.1', b: 'C8.2', net: ['VSYS', 'GND'], x: 'No beep', fix: 'Look for a bridge on the last driver and its small capacitors.'},
@@ -415,8 +415,8 @@ const BLOCKS = [
 {t: 'The light rings', s: '24 NeoPixels, ring by ring', level: 2, adult: false, diag: ['rgb', 'polar', 'flip'],
  rounds: [['Ring 1: front left', 'C36 C37 C39 C40 D11 D12 D13 D17 D18 D19'], ['Ring 2: front right', 'C34 C35 C47 C52 D8 D9 D10 D14 D15 D16'], ['Ring 3: rear right', 'C32 C49 C50 C51 D20 D21 D22 D26 D27 D28'], ['Ring 4: rear left', 'C33 C48 C53 C54 D23 D24 D25 D29 D30 D31']],
  say: 'My favourite! The lights pass the message from one to the next, so we build them in that order.',
- how: ['Solder the ring’s small capacitors first, then its lights in the order of the list.', 'The cut corner goes on the pin-1 mark.', 'One light in each ring sits under the board: D19, D8, D28 and D23. Use the “Turn over” button to see it.'],
- care: ['Each light can face a different way. Check them one by one.', 'Touch each pad for 3 seconds at most: the lights are plastic.'],
+ how: ['Solder the ring’s small capacitors first, then its lights in the order of the list.', 'The cut corner goes to the GND pad, ringed in yellow in the picture. Nothing is printed on the board: check the pad with the beep mode first.', 'One light in each ring sits under the board: D19, D8, D28 and D23. Use the “Turn over” button to see it.'],
+ care: ['Each light can face a different way. Check them one by one.', 'Lower the iron to 300 °C for the lights: 3 seconds at most per pad, only once.'],
  fact: 'If one light is badly soldered, all the lights after it stay dark. The first dark one shows you where to look!',
  works: 'all 24 lights shine',
  before: {k: 'quiet', t: 'Before every power-up: no short on VSYS', r: 'C8.1', b: 'C8.2', net: ['VSYS', 'GND'], x: 'No beep', fix: 'A light is turned the wrong way or has a bridge in the last ring.'},
@@ -565,9 +565,9 @@ function markSvg(i) {
   let h = '';
   items(i).forEach(o => {
     const p = P[o.ref]; if (!p.pin1 || o.mode || p.side !== sideOf(i)) return;
-    const k = kind(p.fp), [x, y] = centre(p), q = p.pin1, n = Math.hypot(q[0] - x, q[1] - y) || 1;
+    const k = kind(p.fp), [x, y] = centre(p), q = k === 'pix' ? notch(p) : p.pin1, n = Math.hypot(q[0] - x, q[1] - y) || 1;
     const gx = q[0] + (q[0] - x) / n * 1.3, gy = q[1] + (q[1] - y) / n * 1.3;
-    const g = ['ecap', 'rcap', 'bat'].includes(k) ? '+' : ['diode', 'led'].includes(k) ? 'K' : ['ic', 'pix', 'header', 'socket', 'jst'].includes(k) ? '1' : '';
+    const g = ['ecap', 'rcap', 'bat'].includes(k) ? '+' : ['diode', 'led'].includes(k) ? 'K' : k === 'pix' ? 'GND' : ['ic', 'header', 'socket', 'jst'].includes(k) ? '1' : '';
     if (!g) return;
     const mir = sideOf(i) === 'B' ? ' scale(-1 1)' : '', fs = k === 'rcap' || k === 'bat' ? 3 : 1.3;
     h += circ(q[0], q[1], .55, 'none', 'stroke="#ffd400" stroke-width=".25"') +
