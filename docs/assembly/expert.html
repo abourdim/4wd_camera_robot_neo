@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NEO board: expert assembly sheet</title>
+<meta name="description" content="4WD camera robot NEO, board v1: build options, placement by value, orientation, shorts table, staged power-up and pin maps for experienced builders.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141312,#ece8e2);
+  --mut:light-dark(#5d5852,#a49d94);--line:light-dark(#d3cec6,#35312c);--brick:#c8371e;--brick2:light-dark(#b02f18,#ff7a5f);
+  --mat:#2d3034;--ok:light-dark(#2d7a3e,#6cc77f);--sel:light-dark(#fff1b8,#4a3d10)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+a{color:var(--brick2)}
+header{padding:18px max(16px,2.5vw) 12px;display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.08;margin:0;font-weight:700}
+header p{margin:4px 0 0;color:var(--mut)}
+header .links{margin-inline-start:auto;display:flex;flex-wrap:wrap;gap:4px 16px}
+main{display:grid;grid-template-columns:minmax(340px,5fr) minmax(0,7fr);gap:16px;padding:0 max(16px,2.5vw) 32px}
+.map{position:sticky;top:12px;align-self:start}
+#stage{position:relative;height:calc(100vh - 128px);min-height:360px;max-height:900px;background:var(--mat);border-radius:8px;overflow:hidden}
+#board{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#cfd2d6}
+#cap{position:absolute;left:10px;right:10px;bottom:10px;background:#141312e8;color:#f2eee8;border-radius:6px;padding:7px 12px;font-size:14px;max-height:45%;overflow:auto}
+#cap:empty{display:none}
+#cap b{color:#ffd400}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ctl button{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);cursor:pointer}
+.ctl button:hover{border-color:var(--ink)}
+.ctl input{flex:1 1 120px;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+:focus-visible{outline:3px solid #1f8fff;outline-offset:1px}
+section{background:var(--panel);border-radius:8px;padding:18px clamp(14px,1.8vw,24px) 20px;margin-bottom:12px}
+h2{font-size:21px;line-height:1.2;margin:0 0 4px}
+h3{font-size:15px;margin:18px 0 6px}
+section>p{margin:6px 0;max-width:72ch}
+.mut{color:var(--mut)}
+nav{display:flex;flex-wrap:wrap;gap:4px 16px;padding:0 max(16px,2.5vw) 12px}
+nav a{color:var(--ink);text-decoration-color:var(--mut);text-underline-offset:3px;padding:4px 0}
+.tw{overflow-x:auto;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:start;font-weight:500;color:var(--mut);padding:4px 10px 4px 0;border-bottom:1px solid var(--ink);vertical-align:bottom}
+td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child,th:first-child{padding-inline-start:6px}
+td b{font-weight:700}
+.nw{white-space:nowrap}
+tr[data-hl]{cursor:pointer}
+tr[data-hl]:hover td{background:color-mix(in srgb,var(--sel) 45%,transparent)}
+tr.on td{background:var(--sel)}
+tr.done td:not(:first-child){opacity:.45}
+td input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--ok);cursor:pointer}
+.go{all:unset;cursor:pointer;font-weight:700}
+.go:focus-visible{outline:3px solid #1f8fff;outline-offset:2px}
+ol.traps{margin:10px 0 0;padding:0;list-style:none;counter-reset:t}
+ol.traps li{counter-increment:t;display:grid;grid-template-columns:28px 1fr;padding:9px 0;border-top:1px solid var(--line)}
+ol.traps li::before{content:counter(t);font-weight:700;color:var(--brick2)}
+ol.traps p{margin:2px 0 0;max-width:72ch}
+code{font:13px/1.3 ui-monospace,"DejaVu Sans Mono",monospace;background:color-mix(in srgb,var(--line) 45%,transparent);padding:1px 4px;border-radius:3px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 28px}
+footer{padding:0 max(16px,2.5vw) 28px;color:var(--mut);font-size:14px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.map{top:0;z-index:2;background:var(--bg);padding-bottom:8px}#stage{height:38vh;min-height:240px}html{scroll-padding-top:calc(38vh + 120px)}header .links{margin-inline-start:0}}
+@media(max-width:900px) and (max-height:620px){.map{position:static}html{scroll-padding-top:12px}}
+@media print{:root{color-scheme:light}body{background:#fff;font-size:10.5px}.map,nav,header .links,.noprint{display:none!important}main{display:block;padding:0}header{padding:0 0 8px}section{padding:0;margin:0 0 14px;border-radius:0}h2{font-size:15px;break-after:avoid}h3{break-after:avoid;font-size:12px}table{font-size:10px}tr,li{break-inside:avoid}.tw{overflow:visible}td,th{padding:3px 8px 3px 0}footer{padding:0;font-size:10px}tr.done td:not(:first-child){opacity:1}a{color:inherit}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>NEO board: expert assembly sheet</h1>
+  <p>4WD camera robot, board v1. For builders who already solder 0.65 mm pitch.</p></div>
+  <div class="links"><a href="https://github.com/abourdim/4wd_camera_robot_neo/blob/master/kicad/outputs/4wd_camera_robot_neo_schematic.pdf">Schematic (PDF)</a><a href="https://github.com/abourdim/4wd_camera_robot_neo/tree/master/kicad/production">Gerbers, BOM, positions</a><a href="block_test/block_test.ino">Test program</a><a href="index.html">Animated guide</a></div>
+</header>
+<nav aria-label="Sections"><a href="#traps">Traps</a><a href="#options">Options</a><a href="#process">Process</a><a href="#place">Placement</a><a href="#orient">Orientation</a><a href="#shorts">Shorts</a><a href="#power">Power-up</a><a href="#func">Function test</a><a href="#maps">Pin maps</a></nav>
+<main>
+<div class="map">
+  <div id="stage"><svg id="board" role="img" aria-label="Board drawing from the KiCad file" preserveAspectRatio="xMidYMid meet"></svg><div id="load">Loading the board…</div><div id="cap" aria-live="polite"></div></div>
+  <div class="ctl"><input id="q" type="search" placeholder="Find a part, value or net" aria-label="Find a part, value or net" autocomplete="off" spellcheck="false"><button id="bside">Bottom side</button><button id="bpop">Bare board</button><button id="bfit">Whole board</button></div>
+</div>
+<div id="doc">
+
+<section id="traps"><h2>Traps on this board</h2>
+<ol class="traps">
+<li><div><b>The MOT labels are swapped left to right.</b><p>Printed MOT FL, FR, RL and RR, and the M_xx net names, are mirrored. Go by connector: front left J8, front right J6, rear left J17, rear right J15.</p></div></li>
+<li><div><b>NeoPixel cut corner = pad 3 (GND), not pin 1.</b><p>Pin 1 (VDD) is diagonally opposite. The board has no polarity print for the 24 LEDs, so use the orientation table. A rotated LED has its supply reversed.</p></div></li>
+<li><div><b>Fit SW3 or SW2, not both.</b><p>SW3 (slide) pulls the gate of Q1 low directly. With SW2 (push button) the board stays on only while firmware drives XL9535 P07 high. With SW3 fitted, never drive P07 high: the switch could no longer turn the board off.</p></div></li>
+<li><div><b>U3 needs solder under its belly.</b><p>The TP4056 thermal pad sits on one 1 mm plated hole. Feed solder from the bottom until it wets; paste alone drains into the hole.</p></div></li>
+<li><div><b>No auto-reset, and USB serial dies with the switch.</b><p>EN is not on the module header. Hold BOOT (SW1), switch on, release, upload, then power-cycle. The CH340C runs from +3V3, so the port disappears whenever the board is off.</p></div></li>
+<li><div><b>J1, J3 and BT1 are in parallel.</b><p>One cell at a time. On J1 the + is pin 1, on the left with the camera edge up. JST-PH pigtails come in both polarities, so meter yours first.</p></div></li>
+<li><div><b>The charger pulls 1 A.</b><p>R18 = 1.2 kΩ sets 1 A, and it all passes through one B5819W, a 1 A part, along with whatever the robot draws. Charge with the robot off, or fit 2 kΩ for about 580 mA. A plain computer port is not meant to supply 1 A.</p></div></li>
+</ol></section>
+
+<section id="options"><h2>Build options</h2>
+<p class="mut">Footprints that share a function. Click a row to see both.</p>
+<div class="tw"><table><thead><tr><th>Function</th><th>Default</th><th>Alternative</th><th>Note</th></tr></thead><tbody id="t-opt"></tbody></table></div></section>
+
+<section id="process"><h2>Process</h2>
+<div class="two"><div><h3>Reflow the top, iron the rest</h3>
+<p>Both paste layers are in the Gerber zip. The board has no fiducials. Pads are extended for hand soldering, so full-size apertures print extra paste: reduce them on the four TSSOPs or expect to wick a few bridges.</p>
+<p>The LEDs set the profile: 240 ±5 °C peak for 6 s, two reflow passes at most, less than 8 h apart. Keep the second pass in reserve and solder the four bottom LEDs with the iron.</p>
+<p>Leave for the iron: SW1, SW4, SW5, C12, the shells of J2 and J4, the belly of U3.</p></div>
+<div><h3>Iron only</h3>
+<p>Follow the placement table from top to bottom: it runs from finest pitch to tallest part. Use the LED limits below, they are stricter than your usual setting.</p>
+<h3>NeoPixel limits (datasheet)</h3>
+<p>Iron at 300 °C or less and under 30 W, 3 s per pad, one pass. MSL 5: solder within 24 h of opening the bag, otherwise bake at 60 ±5 °C for 24 h. Clean with alcohol only.</p></div></div>
+<h3>Pads tied straight to the ground plane</h3>
+<p>No thermal relief, so these need more heat or a preheated board. The LED pads among them still have the 300 °C limit: preheat for those.</p>
+<div class="tw"><table><tbody id="t-solid"></tbody></table></div></section>
+
+<section id="place"><h2>Placement</h2>
+<p class="mut"><span id="cnt"></span> Click a row to light the parts up on the board. Ticks stay in this browser.</p>
+<div class="tw"><table><thead><tr><th><span class="noprint">Done</span></th><th>Value</th><th>Qty</th><th>Package</th><th>LCSC</th><th>References</th></tr></thead><tbody id="t-place"></tbody></table></div></section>
+
+<section id="orient"><h2>Orientation</h2>
+<p>Directions are for the board lying with the camera edge up, read from the KiCad pads. For the bottom LEDs, they are as you see them with the board turned over left to right.</p>
+<div class="tw"><table><thead><tr><th>Parts</th><th>Mark on the part</th><th>Goes to</th></tr></thead><tbody id="t-or"></tbody></table></div>
+<p>SOT-23 and SOT-23-5 parts fit one way only, but mix easily: AO3401A (P) at Q1, Q2, Q6; AO3400A (N) at Q3, Q4, Q5. U2 (USBLC6-2SC6) and U4 (DW01A) share SOT-23-6; U7 (ADS7830) and U12 (PCA9546A) share TSSOP-16.</p></section>
+
+<section id="shorts"><h2>Shorts table</h2>
+<p>No power, no battery, modules out. Measure on the bare board, after the SMD parts, and before first power. Ohmmeter readings rise while the capacitors charge: wait for them to settle.</p>
+<div class="tw"><table><thead><tr><th>Rail</th><th>Probe +</th><th>Probe −</th><th>A low reading points to</th></tr></thead><tbody id="t-short"></tbody></table></div></section>
+
+<section id="power"><h2>Staged power-up</h2>
+<p>ESP32-CAM, OLEDs and sensors out, wheels off the bench. Values are calculated from the schematic and datasheets. <b>No NEO board has been measured yet</b>, so treat a small difference as a question and a large one as a stop.</p>
+<div id="t-pow"></div></section>
+
+<section id="func"><h2>Function test</h2>
+<p>Load <a href="block_test/block_test.ino">block_test.ino</a>: board “AI Thinker ESP32-CAM”, library Adafruit NeoPixel, Serial Monitor at 115200. It compiles, but has not run on a board yet. It never touches P07.</p>
+<div class="tw"><table><thead><tr><th>Send</th><th>Exercises</th><th>Pass</th></tr></thead><tbody>
+<tr data-hl="U7 U8 U9 U12 R3 R4"><td><code>s</code></td><td>I²C bus</td><td>0x20, 0x40, 0x48, 0x71, plus 0x70 (PCA9685 all-call). With modules: 0x68 and 0x29</td></tr>
+<tr data-hl="J8 J6 J17 J15 U10 U11 U13 U14"><td class="nw"><code>1</code> <code>2</code> <code>3</code> <code>4</code></td><td>Front left, front right, rear left, rear right</td><td>About +VSYS for 4 s, then −VSYS for 4 s, between pins 1 and 2 of J8, J6, J17, J15</td></tr>
+<tr data-hl="@pix R14"><td><code>n</code></td><td>NeoPixel chain</td><td>6 red, 6 green, 6 blue, 6 yellow. The first dark LED, or the DOUT of the one before it, is the fault</td></tr>
+<tr data-hl="SW4 SW5 SW6 SW7 SW8 SW9"><td><code>b</code></td><td>Buttons and bumpers</td><td>Six different names within 15 s</td></tr>
+<tr data-hl="R46 R7 R17 R25 R26 U7"><td><code>l</code></td><td>ADC</td><td>VSYS and battery within 0.2 V of the meter; light falls when R46 is covered</td></tr>
+<tr data-hl="BZ1"><td><code>z</code></td><td>Buzzer on IO2</td><td>Three notes</td></tr>
+<tr data-hl="J10 J11 U12"><td><code>e</code></td><td>Both OLEDs through the PCA9546A</td><td>Each panel fully lit for 3 s</td></tr>
+<tr data-hl="J24"><td><code>d</code></td><td>HC-SR04P, if fitted</td><td>Distance in cm</td></tr>
+<tr data-hl="J20 J19"><td><code>v</code></td><td>Servos M1, M2</td><td>1500, 1100, 1900, 1500 µs</td></tr>
+</tbody></table></div></section>
+
+<section id="maps"><h2>Pin maps</h2>
+<div class="two"><div><h3>I²C (IO14 SDA, IO15 SCL, 4.7 kΩ to 3.3 V)</h3><table><tbody>
+<tr data-hl="U9"><td>0x20</td><td>XL9535, U9, /INT on IO13</td></tr>
+<tr data-hl="U8"><td>0x40</td><td>PCA9685, U8, also answers 0x70</td></tr>
+<tr data-hl="U7"><td>0x48</td><td>ADS7830, U7</td></tr>
+<tr data-hl="U12"><td>0x71</td><td>PCA9546A, U12</td></tr>
+<tr data-hl="J10 J11"><td>0x3C ×2</td><td>OLEDs behind U12: write 0x01 for J10, 0x02 for J11</td></tr>
+<tr data-hl="J12"><td>0x68</td><td>GY-521, J12</td></tr>
+<tr data-hl="J23"><td>0x29</td><td>VL53L0X, J23, XSHUT on P11</td></tr></tbody></table></div>
+<div><h3>ESP32-CAM</h3><table><tbody>
+<tr data-hl="U1 R14 R13"><td>IO12</td><td>NeoPixel data. Boot strap: R13 must hold it low</td></tr>
+<tr data-hl="J24"><td>IO4</td><td>HC-SR04P ECHO, shared with the module’s flash LED</td></tr>
+<tr data-hl="BZ1 R6"><td>IO2</td><td>Buzzer</td></tr>
+<tr data-hl="SW1"><td>IO0</td><td>BOOT button</td></tr>
+<tr data-hl="U5"><td>U0R, U0T</td><td>CH340C</td></tr>
+<tr data-hl="JP1"><td>Pin 16</td><td>To GND only through JP1. Leave JP1 open</td></tr>
+<tr data-hl="U1"><td>SD card</td><td>Not usable: all its pins are taken</td></tr></tbody></table></div>
+<div><h3>PCA9685 channels, by real position</h3><table><tbody>
+<tr data-hl="U11 J8"><td>3 / 2</td><td>Front left, IA / IB</td></tr>
+<tr data-hl="U10 J6"><td>1 / 0</td><td>Front right, IA / IB</td></tr>
+<tr data-hl="U14 J17"><td>4 / 5</td><td>Rear left, IA / IB</td></tr>
+<tr data-hl="U13 J15"><td>6 / 7</td><td>Rear right, IA / IB</td></tr>
+<tr data-hl="J5"><td>8 to 11</td><td>J5 pins 1 to 4</td></tr>
+<tr data-hl="J21 J22"><td>12, 13</td><td>Spare servos J21, J22</td></tr>
+<tr data-hl="J20 J19"><td>14, 15</td><td>Servo M1 on J20, M2 on J19</td></tr></tbody></table></div>
+<div><h3>XL9535 ports</h3><table><tbody>
+<tr data-hl="J12"><td>P00</td><td>IMU interrupt</td></tr>
+<tr data-hl="SW8 SW9"><td>P01, P03</td><td>Bumpers rear left, rear right</td></tr>
+<tr data-hl="SW2 D4 R11"><td>P02</td><td>Power button sense (SW2)</td></tr>
+<tr data-hl="SW4 SW5"><td>P04, P14</td><td>USER1, USER2</td></tr>
+<tr data-hl="J24"><td>P05</td><td>HC-SR04P TRIG</td></tr>
+<tr data-hl="Q3 R19"><td>P07</td><td>Power hold, high = on</td></tr>
+<tr data-hl="J23"><td>P11</td><td>VL53L0X XSHUT</td></tr>
+<tr data-hl="SW6 SW7"><td>P16, P17</td><td>Bumpers front left, front right</td></tr>
+<tr><td>Free</td><td>P06, P10, P12, P13, P15</td></tr></tbody></table></div>
+<div><h3>ADS7830 (internal 2.5 V reference)</h3><table><tbody>
+<tr data-hl="R46 R47 C55"><td>CH5</td><td>Light: GL5528 to 3.3 V, 10 kΩ to GND</td></tr>
+<tr data-hl="R7 R17 C4"><td>CH6</td><td>BAT+ ÷ 2, full scale 5.0 V</td></tr>
+<tr data-hl="R25 R26"><td>CH7</td><td>VSYS ÷ 2, full scale 5.0 V</td></tr>
+<tr><td>Free</td><td>CH0 to CH4, not brought out</td></tr></tbody></table></div>
+<div><h3>NeoPixel chain (first to last)</h3><table><tbody id="t-neo"></tbody></table></div>
+</div>
+<h3>Limits for the firmware</h3>
+<p>+3V3 comes from an AP2112K, 600 mA at most. The NeoPixels draw 12 mA per colour, so about 0.9 A with all 24 at full white: cap the brightness. Their supply minimum is 3.5 V, so colours may go wrong on a nearly empty cell. Stop at about 3.3 V on CH7.</p></section>
+</div>
+</main>
+<footer>Board data from the KiCad file tagged TAG_JLCPCB_V1. NeoPixel limits from the <a href="https://www.lcsc.com/datasheet/C2843785.pdf">XINGLIGHT XL-5050RGBC datasheet</a>. Powered by <a href="https://workshop-diy.org">workshop-diy.org</a></footer>
+<script src="board.js"></script>
+<script src="board-render.js"></script>
+<script>
+D = window.BOARD; D.parts.forEach(p => P[p.ref] = p); labels = 'ref';
+const key = (a, b) => a.localeCompare(b, 'en', {numeric: true});
+const pix = D.parts.filter(p => kind(p.fp) === 'pix').map(p => p.ref).sort(key);
+const pad = s => { const [r, n] = s.split('.'); return {r, n, d: P[r].pads.find(d => d.n === n)} };
+const padTxt = s => s.replace('.', ' pad ');
+const expand = s => s.split(' ').flatMap(r => r === '@pix' ? pix : [r]);
+const row = (cells, hl, extra = '') => `<tr${hl ? ` data-hl="${esc(hl)}"` : ''}${extra}>` + cells.map(c => `<td>${c}</td>`).join('') + '</tr>';
+
+/* ---------- tables ---------- */
+const OPT = [
+ ['Power switch', 'SW3', 'SW2', 'See trap 3. SW2 needs firmware from the first minute'],
+ ['Bulk on VSYS', 'C13 C14', 'C15 C16', '4700 µF or 10000 µF. Shared holes, one per corner'],
+ ['OLED sockets', 'J10 J11', 'J13 J14', 'Upright or flat. Pin 1 is SDA: SDA, SCL, 3.3 V, GND. Some modules swap VCC and GND'],
+ ['Front sensor', 'J23', 'J24', 'VL53L0X or 3.3 V HC-SR04P, each on its riser. Never a 5 V HC-SR04'],
+ ['Battery', 'BT1', 'J1 J3', 'One at a time'],
+ ['Motor wires', 'J8 J6 J17 J15', 'J9 J7 J18 J16', 'Pads by the driver, or by the motor. Same nets'],
+ ['Module pin 16', 'JP1', '', 'Leave open']];
+$('t-opt').innerHTML = OPT.map(o => row([o[0], o[0] === 'Module pin 16' ? 'JP1 open' : o[1], o[2] || '–', o[3]], (o[1] + ' ' + o[2]).trim())).join('');
+
+const SOLID = [['Fine pitch', 'U7.9 U8.5 U8.14 U9.2 U9.3 U9.12 U9.21 U12.2 U12.13'], ['Other chips', 'U2.2 U3.1 U3.3 U3.9 U13.5 U13.8 U14.8'], ['NeoPixels', 'D12.3 D15.3 D17.3 D22.3'],
+ ['0805', 'C4.2 C17.2 C18.2 C24.2 C33.2 C34.2 C36.2 C39.2 C40.2 C41.2 C43.2 C44.2 C47.2 C48.2 C50.2 R2.2 R12.2 R26.2'], ['Connectors', 'J2.A12 J2.B12 J2.S1 J4.A1 J4.A12 J4.S1 J5.10 J11.4 SW6.3 SW9.3']];
+$('t-solid').innerHTML = SOLID.map(([t, l]) => `<tr data-pads="${l}"><td class="nw">${t}</td><td>${l.split(' ').map(s => s.replace('.', '<span class="mut">.') + '</span>').join(', ')}</td></tr>`).join('');
+
+const PLACE = [
+ ['U8'], ['U9'], ['U7'], ['U12'], ['U5'], ['U3'], ['U10 U11 U13 U14'], ['U2'], ['U4'], ['U6'], ['Q1 Q2 Q6'], ['Q3 Q4 Q5'], ['D1 D2 D7'], ['D3 D4'],
+ ['@10k'], ['@4.7k'], ['@5.1k'], ['@1k'], ['@100k'], ['@470k'], ['R18'], ['R21'], ['R14'], ['R24'], ['@100nF'], ['@10µF'], ['@22µF'], ['C24'], ['D5'], ['D6'],
+ ['@pixF'], ['J2'], ['J4'], ['SW1 SW4 SW5'], ['C12'], ['@pixB', 'bottom side'],
+ ['J5'], ['J19 J20 J21 J22'], ['J1'], ['J3'], ['U1', 'two 1×8 sockets'], ['J12'], ['J10 J11'], ['J23'], ['BZ1'], ['R46'], ['SW3'], ['SW6 SW7 SW8 SW9'], ['C13 C14'], ['BT1']];
+const PK = [[/^R_0805|^C_0805|^LED_0805/, '0805'], [/SOD-123/, 'SOD-123'], [/5050/, '5050'], [/(TSSOP-\d+)/, 0], [/(SOIC-16)/, 0], [/ESOP-8/, 'ESOP-8'], [/so-8/, 'SO-8'], [/(SOT-23-[56])/, 0], [/SOT-23/, 'SOT-23'],
+ [/CP_Elec/, 'SMD can 6.3 mm'], [/CP_Radial/, 'Radial 16 mm'], [/B3FS/, 'SMD tact'], [/USB_C/, 'SMD, THT shell']];
+const pk = f => { for (const [re, t] of PK) { const m = f.match(re); if (m) return t || m[1] } return 'THT' };
+const G = PLACE.map(([s, note]) => {
+  let refs = s.split(' ');
+  if (s === '@pixF' || s === '@pixB') refs = pix.filter(r => P[r].side === s.slice(-1));
+  else if (s[0] === '@') refs = D.parts.filter(p => /0805/.test(p.fp) && p.val === s.slice(1)).map(p => p.ref).sort(key);
+  const p = P[refs[0]]; return {refs, note, val: p.val, pk: pk(p.fp), lcsc: /^C\d+$/.test(p.lcsc) ? p.lcsc : ''};
+});
+const NAMES = {J2: 'USB-C, charge only', J4: 'USB-C, data', J5: 'Header 1×10', 'J19': 'Header 1×3', J1: 'JST-PH, 2 pins', J3: 'Screw terminal, 2 pins', U1: 'ESP32-CAM sockets', J12: 'GY-521 socket 1×8', J10: 'OLED socket 1×4, right angle', J23: 'VL53L0X socket 1×6', BZ1: 'Buzzer PS1240P02BT', R46: 'LDR GL5528', SW1: 'Tact switch B3FS', SW6: 'Bumper switch', BT1: '18650 holder', SW3: 'Slide switch SK12D07VG4', D5: 'LED red, CHG', D6: 'LED green, FULL'};
+let done = {}; try { done = JSON.parse(localStorage.getItem('neo-expert') || '{}') } catch (e) {}
+$('t-place').innerHTML = G.map((g, i) => { const k = g.refs[0], nm = NAMES[k] || g.val;
+  return row([`<input type="checkbox" data-k="${k}" aria-label="${esc(nm)} placed"${done[k] ? ' checked' : ''}>`, `<button class="go">${esc(nm)}</button>`, g.refs.length, `<span class="nw">${g.pk}</span>`, g.lcsc ? `<a href="https://www.lcsc.com/product-detail/${g.lcsc}.html">${g.lcsc}</a>` : '–', esc(g.refs.join(' ')) + (g.note ? ` <span class="mut">(${g.note})</span>` : '')], g.refs.join(' '), done[k] ? ' class="done"' : '') }).join('');
+function count() { const t = G.reduce((a, g) => a + g.refs.length, 0), n = G.reduce((a, g) => a + (done[g.refs[0]] ? g.refs.length : 0), 0); $('cnt').textContent = `${n} of ${t} parts placed.` }
+count();
+
+/* directions straight from the pads, so the table cannot disagree with the board */
+const dir = (p, q) => { const ps = p.pads.filter(d => d.n), x = ps.reduce((a, d) => a + d.x, 0) / ps.length, y = ps.reduce((a, d) => a + d.y, 0) / ps.length; let dx = q[0] - x, dy = q[1] - y; if (p.side === 'B') dx = -dx;
+  const v = dy < -.4 ? 'top' : dy > .4 ? 'bottom' : '', h = dx < -.4 ? 'left' : dx > .4 ? 'right' : ''; return [v, h].filter(Boolean).join(' ') };
+const byDir = (refs, f) => { const g = {}; refs.forEach(r => { const k = dir(P[r], f(P[r])); (g[k] = g[k] || []).push(r) }); return Object.entries(g) };
+const padOf = n => p => { const d = p.pads.find(d => d.n === n); return [d.x, d.y] };
+const orows = (refs, n, mark, suffix = '') => byDir(refs, n === 'notch' ? notch : padOf(n)).map(([k, l]) => row([l.join(' '), mark, `<b>${k}</b>${suffix}`], l.join(' ')));
+const ORI = [...orows(D.parts.filter(p => /^U([2-9]|1[0-4])$/.test(p.ref)).map(p => p.ref).sort(key), '1', 'Pin-1 dot'),
+ ...orows(pix.filter(r => P[r].side === 'F'), 'notch', 'Cut corner (GND)'), ...orows(pix.filter(r => P[r].side === 'B'), 'notch', 'Cut corner (GND)', ', seen from below'),
+ ...orows(['D1', 'D2', 'D3', 'D4', 'D7'], '1', 'Cathode band'), ...orows(['D5', 'D6'], '1', 'Cathode mark'),
+ ...orows(['C12', 'C13', 'C14'], '1', '+ (the stripe is −)'), ...orows(['BT1'], '1', '+ of the cell'), ...orows(['J1', 'J3'], '1', '+ wire')];
+$('t-or').innerHTML = ORI.join('');
+
+const SHORT = [['VBUS', 'C2.1', 'C2.2', 'J2, J4, U3, or D1/D2 reversed'], ['J4 VBUS, before D1', 'D1.2', 'C2.2', 'J4 pins, U2'], ['VIN', 'D7.1', 'C2.2', 'Q1, Q6, D7'], ['VSYS', 'C8.1', 'C8.2', 'A rotated NeoPixel, an L9110S, C12 to C14, U6'],
+ ['+3V3', 'C10.1', 'C10.2', 'A TSSOP bridge, U6, a module socket'], ['BAT+', 'C3.1', 'C3.2', 'U3, Q2, Q6'], ['Cell', 'BT1.1', 'BT1.2', 'Q2, U4, J1, J3'], ['USB D+ to D−', 'U5.5', 'U5.6', 'J4 middle pins, U2'], ['SDA to SCL', 'U8.27', 'U8.26', 'U7, U8, U9 or U12'], ['SDA to 3.3 V', 'U8.27', 'C10.1', 'Expect about 4.7 kΩ (R3)'], ['SCL to 3.3 V', 'U8.26', 'C10.1', 'Expect about 4.7 kΩ (R4)']];
+const prow = (c, a, b) => `<tr data-pads="${a} ${b}" data-pm="1">` + c.map(x => `<td>${x}</td>`).join('') + '</tr>';
+$('t-short').innerHTML = SHORT.map(([n, a, b, w]) => prow([`<button class="go">${n}</button>`, `<span class="nw">${padTxt(a)}</span>`, `<span class="nw">${padTxt(b)}</span>`, w], a, b)).join('');
+
+const POW = [
+ {t: 'A. USB path, switch off', how: 'Bench supply on C2 (VBUS), 5.0 V, 150 mA limit. Or J2 with a USB-C charger and an inline meter.', r: [
+  ['VBUS', 'C2.1', 'C2.2', '5.0 V', 'From a charger on J2: lower by one Schottky drop'],
+  ['VIN', 'D7.1', 'C2.2', '4.6 to 4.9 V', 'D7'],
+  ['VSYS', 'C8.1', 'C8.2', '0 V', 'Q1, Q3, or SW3 in the on position'],
+  ['BAT+, no cell', 'C3.1', 'C3.2', 'About 4.2 V', 'U3. Green on, red may flicker']]},
+ {t: 'B. Switch on', how: 'VSYS carries about 10 mF: the supply sits in current limit for roughly half a second, then must come out of it.', r: [
+  ['Q1 gate', 'Q1.1', 'C2.2', '0 V', 'SW3'],
+  ['VSYS', 'C8.1', 'C8.2', 'Within 50 mV of VIN', 'Q1 is an AO3400A, or badly soldered'],
+  ['+3V3', 'C10.1', 'C10.2', '3.25 to 3.35 V', 'U6. Above 3.4 V: stop'],
+  ['CH340C V3', 'R24.2', 'C10.2', 'Same as +3V3', 'R24 (0 Ω) missing'],
+  ['VSYS ÷ 2', 'R26.1', 'R26.2', 'Half of VSYS', 'R25, R26'],
+  ['PCA9546A reset', 'R45.2', 'C10.2', '+3V3', 'R45, U12']]},
+ {t: 'C. Cell path, USB and bench supply on C2 removed', how: 'Bench supply on J3 (BAT_RAW to BAT−), 4.0 V, 300 mA limit. The DW01A can start latched off: touch 5 V on VBUS for a moment to wake it.', r: [
+  ['BAT+', 'C3.1', 'C3.2', 'About 4.0 V', 'Q2, or U4/Q4/Q5 still off'],
+  ['VIN', 'D7.1', 'C2.2', 'Within 50 mV of BAT+', 'Q6, R22, R23'],
+  ['+3V3, switch on', 'C10.1', 'C10.2', '3.25 to 3.35 V', 'Follows the cell below about 3.5 V'],
+  ['BAT+ ÷ 2', 'R17.1', 'R17.2', 'Half of BAT+, a little less with a 10 MΩ meter', 'R7, R17 (470 kΩ)']]},
+ {t: 'D. Charging', how: 'Real cell in, switch off, USB on J2. The red LED lights. U3 gets hot; that is normal.', r: [
+  ['PROG', 'R18.1', 'R18.2', '1 V at full current', 'With 1.2 kΩ, volts on PROG read directly as amps of charge'],
+  ['Across D2', 'D2.2', 'D2.1', 'Below 0.6 V', 'Feel D2: it carries the full charge current']]},
+ {t: 'E. Logic', how: 'Power off, ESP32-CAM in with the camera to the front, then the function test. Add OLEDs and sensors one at a time, power off each time.', r: []}];
+$('t-pow').innerHTML = POW.map(s => `<h3>${s.t}</h3><p>${s.how}</p>` + (s.r.length ? `<div class="tw"><table><thead><tr><th>Point</th><th>Probe +</th><th>Probe −</th><th>Expect</th><th>If not, or note</th></tr></thead><tbody>` + s.r.map(([n, a, b, x, w]) => prow([`<button class="go">${n}</button>`, `<span class="nw">${padTxt(a)}</span>`, `<span class="nw">${padTxt(b)}</span>`, `<b>${x}</b>`, w], a, b)).join('') + '</tbody></table></div>' : '')).join('');
+
+/* NeoPixel chain, followed net by net */
+const chain = []; { let net = P.R14.pads.find(d => d.n === '2').net, p; while (p = D.parts.find(q => kind(q.fp) === 'pix' && q.pads.some(d => d.n === '4' && d.net === net))) { chain.push(p.ref); net = p.pads.find(d => d.n === '2').net } }
+$('t-neo').innerHTML = ['Front left', 'Front right', 'Rear right', 'Rear left'].map((t, i) => { const l = chain.slice(i * 6, i * 6 + 6); return row([`<span class="nw">${i * 6} to ${i * 6 + 5}</span>`, t + ': ' + l.map(r => r + (P[r].side === 'B' ? ' (bottom)' : '')).join(', ')], l.join(' ')) }).join('');
+
+/* ---------- board view ---------- */
+drawBoard(); $('load').remove();
+const svg = $('board'); let vb, pop = true, sel = null;
+const DNP = new Set(['SW2', 'C15', 'C16', 'J13', 'J14', 'J24', 'J7', 'J9', 'J16', 'J18', 'J6', 'J8', 'J15', 'J17', 'JP1', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'CST1', 'H1', 'G1', 'G2', 'BT1']);
+function parts() {
+  for (const sd of ['F', 'B']) $('parts' + sd).innerHTML = pop ? D.parts.filter(p => p.side === sd && !DNP.has(p.ref)).map(p => `<g>${bodySvg(p, p.ref === 'U1' ? 'socket' : '')}${labelSvg(p, p.ref === 'U1' ? 'socket' : '')}</g>`).join('') : '';
+}
+function setVB(v) { vb = v; svg.setAttribute('viewBox', v.map(n => n.toFixed(2)).join(' ')) }
+const full = () => { const [x, y, w, h] = D.box; return [x - 4, y - 4, w + 8, h + 8] };
+function setSide(s) { side = s; $('worldF').style.display = s === 'F' ? 'inline' : 'none'; $('worldB').style.display = s === 'B' ? 'inline' : 'none'; $('bside').textContent = s === 'F' ? 'Bottom side' : 'Top side'; parts(); marks() }
+const outline = p => `<polygon points="${p.body.map(q => q.join(',')).join(' ')}" fill="#ffd40033" stroke="#ffd400" stroke-width=".7" stroke-linejoin="round"/>`;
+function marks() {
+  for (const sd of ['F', 'B']) $('marks' + sd).innerHTML = '';
+  if (!sel) return;
+  const m = $('marks' + side);
+  if (sel.refs) m.innerHTML = sel.refs.filter(r => P[r].side === side || P[r].pads.some(d => d.d)).map(r => outline(P[r]) + (kind(P[r].fp) === 'pix' ? circ(...notch(P[r]), .8, '#ffd400', 'stroke="#141312" stroke-width=".3"') : '')).join('');
+  else m.innerHTML = sel.pads.filter(o => o.d.d || P[o.r].side === side).map((o, i) => { const c = !sel.pm ? '#ffd400' : i ? '#111' : '#e2281e';
+    return circ(o.d.x, o.d.y, Math.max(o.d.w, o.d.h) / 2 + .9, 'none', `stroke="${sel.pm ? '#fff' : '#ffd400'}" stroke-width="1.1"`) + circ(o.d.x, o.d.y, Math.max(o.d.w, o.d.h) / 2 + .9, 'none', `stroke="${c}" stroke-width=".6"`) }).join('');
+}
+function fitSel() {
+  let pts = sel.refs ? sel.refs.filter(r => P[r].side === side || P[r].pads.some(d => d.d)).flatMap(r => P[r].body) : sel.pads.map(o => [o.d.x, o.d.y]);
+  if (!pts.length) return; if (side === 'B') pts = pts.map(q => [2 * cx - q[0], q[1]]);
+  const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  const w = Math.max(34, (x1 - x0) * 1.25 + 8), h = Math.max(34, (y1 - y0) * 1.25 + 8), f = full();
+  setVB(w > f[2] * .8 || h > f[3] * .8 ? f : [(x0 + x1 - w) / 2, (y0 + y1 - h) / 2, w, h]);
+}
+function show(s, cap, tr) {
+  document.querySelectorAll('tr.on').forEach(e => e.classList.remove('on')); if (tr) tr.classList.add('on');
+  sel = s; const l = s.refs || s.pads.map(o => o.r), vis = sd => l.some(r => P[r].side === sd || P[r].pads.some(d => d.d));
+  if (!vis(side)) setSide(side === 'F' ? 'B' : 'F'); else marks();
+  fitSel(); $('cap').innerHTML = cap;
+}
+const netName = n => esc(n.replace(/^\//, ''));
+const capOf = r => { const g = {}; r.forEach(x => { const v = /^Motor/.test(P[x].val) ? 'motor pads' : P[x].val; (g[v] = g[v] || []).push(x) }); return Object.entries(g).map(([v, l]) => `<b>${l.join(' ')}</b> ${esc(v)}`).join(', ') + (r.every(x => kind(P[x].fp) === 'pix') ? '. Dot = cut corner (GND)' : '') };
+function pick(tr) {
+  if (tr.dataset.hl) { const r = expand(tr.dataset.hl); show({refs: r}, r.length > 8 ? `<b>${r.length} parts</b>` : capOf(r), tr) }
+  else { const o = tr.dataset.pads.split(' ').map(pad); show({pads: o, pm: !!tr.dataset.pm}, tr.dataset.pm ? `<b>+</b> ${o[0].r} pad ${o[0].n} (${netName(o[0].d.net)})   <b>−</b> ${o[1].r} pad ${o[1].n} (${netName(o[1].d.net)})` : `<b>${o.length} pads</b> tied straight to GND`, tr) }
+}
+$('doc').addEventListener('click', e => {
+  if (e.target.matches('input[type=checkbox]')) { const k = e.target.dataset.k; done[k] = e.target.checked ? 1 : 0; e.target.closest('tr').classList.toggle('done', e.target.checked); try { localStorage.setItem('neo-expert', JSON.stringify(done)) } catch (x) {} count(); return }
+  if (e.target.closest('a')) return;
+  const tr = e.target.closest('tr[data-hl],tr[data-pads]'); if (tr) pick(tr);
+});
+document.querySelectorAll('tr[data-pads]').forEach(t => t.style.cursor = 'pointer');
+$('q').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase(); if (!q) { clear(); return }
+  const ref = D.parts.find(p => p.ref.toLowerCase() === q);
+  if (ref) { show({refs: [ref.ref]}, `<b>${ref.ref}</b> ${esc(ref.val)}, ${esc(pk(ref.fp))}<br>` + ref.pads.filter(d => d.n).slice(0, 28).map(d => `${d.n} ${netName(d.net.replace(/^unconnected.*/, 'n.c.'))}`).join(' · ')); return }
+  const nets = [...new Set(D.parts.flatMap(p => p.pads.map(d => d.net)))].filter(Boolean), net = nets.find(n => n.toLowerCase().replace(/^\//, '') === q);
+  if (net) { const o = D.parts.flatMap(p => p.pads.filter(d => d.net === net).map(d => ({r: p.ref, n: d.n, d}))); show({pads: o}, `Net <b>${netName(net)}</b>, ${o.length} pads` + (o.length < 16 ? ': ' + o.map(x => x.r + '.' + x.n).join(' ') : '')); return }
+  const v = D.parts.filter(p => p.val.toLowerCase().replace(/\s/g, '').includes(q.replace(/\s/g, ''))).map(p => p.ref).sort(key);
+  if (v.length) show({refs: v}, `<b>${v.length} parts</b> ${v.length < 16 ? v.join(' ') : ''}`); else { clear(); $('cap').textContent = 'Nothing found. Try R18, 10k, VSYS or SDA.' }
+});
+function clear() { sel = null; marks(); setVB(full()); $('cap').textContent = ''; document.querySelectorAll('tr.on').forEach(e => e.classList.remove('on')) }
+$('bside').onclick = () => { setSide(side === 'F' ? 'B' : 'F') };
+$('bpop').onclick = () => { pop = !pop; $('bpop').textContent = pop ? 'Bare board' : 'Show parts'; parts() };
+$('bfit').onclick = () => setVB(full());
+/* pan and zoom */
+const toB = e => { const r = svg.getBoundingClientRect(), k = Math.max(vb[2] / r.width, vb[3] / r.height); return [vb[0] + vb[2] / 2 + (e.clientX - r.left - r.width / 2) * k, vb[1] + vb[3] / 2 + (e.clientY - r.top - r.height / 2) * k, k] };
+const zoom = (x, y, f) => { const w = clamp(vb[2] * f, 8, 400); f = w / vb[2]; setVB([x - (x - vb[0]) * f, y - (y - vb[1]) * f, w, vb[3] * f]) };
+svg.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = toB(e); zoom(x, y, e.deltaY > 0 ? 1.18 : .85) }, {passive: false});
+const ptr = new Map();
+svg.addEventListener('pointerdown', e => { ptr.set(e.pointerId, e); svg.setPointerCapture(e.pointerId) });
+svg.addEventListener('pointermove', e => { const a = ptr.get(e.pointerId); if (!a) return;
+  if (ptr.size === 1) { const k = toB(e)[2]; setVB([vb[0] - (e.clientX - a.clientX) * k, vb[1] - (e.clientY - a.clientY) * k, vb[2], vb[3]]) }
+  else { const b = [...ptr.values()].find(o => o.pointerId !== e.pointerId), d0 = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), d1 = Math.hypot(e.clientX - b.clientX, e.clientY - b.clientY); if (d1 > 5) { const [x, y] = toB({clientX: (e.clientX + b.clientX) / 2, clientY: (e.clientY + b.clientY) / 2}); zoom(x, y, d0 / d1) } }
+  ptr.set(e.pointerId, e) });
+['pointerup', 'pointercancel'].forEach(t => svg.addEventListener(t, e => ptr.delete(e.pointerId)));
+setVB(full()); parts();
+</script>
+</body>
+</html>
