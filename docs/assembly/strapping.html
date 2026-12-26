@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEO: ESP32-CAM strapping pins</title>
+<meta name="claude:search" content="The four ESP32-CAM strapping pins on the NEO robot board (IO12, IO0, IO2, IO15), in English, French and Arabic: a pin map of how each is wired, the level it needs at reset, a boot-log simulator, what to measure, and notes on the IO0 pull-up, uploads without auto-reset and JP1.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=Noto+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#211e1b);--ink:light-dark(#141312,#ece8e2);
+  --mut:light-dark(#5d5852,#a49d94);--line:light-dark(#d3cec6,#35312c);--brick:#c8371e;--brick2:light-dark(#b02f18,#ff7a5f);
+  --mat:#2d3034;--ok:light-dark(#2d7a3e,#6cc77f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk","Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+html[lang=ar] body{line-height:1.75}
+html[lang=ar] h1,html[lang=ar] h2{line-height:1.3}
+a{color:var(--brick2)}
+button{font:inherit;color:inherit}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:clamp(24px,2.8vw,32px);line-height:1.1;margin:0 0 10px}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:8px 0;max-width:72ch}
+code{font-size:.92em;background:var(--line);padding:0 4px;border-radius:3px;overflow-wrap:anywhere;direction:ltr;unicode-bidi:isolate}
+.band{padding:clamp(24px,3.5vw,52px) max(16px,4vw)}
+.band+.band{padding-top:0}
+.in{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:20px}
+header .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-start;justify-content:space-between}
+header .sub{color:var(--mut);margin-top:6px}
+header .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel);flex:none}
+.seg button{border:0;background:none;min-height:44px;min-width:52px;padding:0 12px;cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.grid{grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);align-items:start}}
+.mat{background:var(--mat);border-radius:10px;padding:10px;overflow-x:auto;direction:ltr}
+.mat svg{display:block;width:100%;min-width:620px;height:auto}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.hint{color:var(--mut);font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.btn{min-height:44px;padding:6px 12px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer}
+.btn[aria-pressed=true]{border-color:var(--brick);color:var(--brick2);font-weight:500}
+button:focus-visible,a:focus-visible{outline:3px solid var(--brick2);outline-offset:2px}
+.log{direction:ltr;text-align:left;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:#1d1f22;color:#e8e6e1;border-radius:8px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;min-height:3.2em}
+.res{margin:10px 0 0;font-weight:500}
+.res.bad{color:var(--brick2)}.res.ok{color:var(--ok)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:760px;background:var(--panel);border-radius:10px;overflow:hidden;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:start;vertical-align:top}
+th{background:var(--line);font-weight:500}
+td:first-child{font-weight:700;white-space:nowrap}
+ul.boot{list-style:none;padding:0;margin:0;display:grid;gap:8px;max-width:900px}
+ul.boot li{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+ul.boot code{display:inline-block;direction:ltr;margin-inline-end:6px}
+.notes{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.notes p{max-width:none;margin:0}
+footer{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="band"><div class="in">
+<div class="top">
+<h1 data-i="h1">ESP32-CAM strapping pins on the NEO board</h1>
+<div class="seg" id="lang" role="group" aria-label="Language" data-ia="lng"><button data-v="en" lang="en">EN</button><button data-v="fr" lang="fr">FR</button><button data-v="ar" lang="ar">عربي</button></div>
+</div>
+<p class="sub" data-i="sub">At reset the ESP32 reads four of its pins to decide how to start. This page shows how each one is wired on the board, the level it needs, and what happens when it is wrong. Parts and nets come from the schematic.</p>
+<div class="links"><a data-i="lk0" href="power.html">Power path</a><a data-i="lk1" href="https://github.com/abourdim/4wd_camera_robot_neo/blob/master/kicad/outputs/4wd_camera_robot_neo_schematic.pdf">Schematic (PDF)</a><a data-i="lk2" href="expert.html">Expert assembly sheet</a></div>
+</div></header>
+
+<section class="band" id="map"><div class="in">
+<h2 data-i="h2m">Pin map</h2>
+<div class="grid">
+<div>
+<div class="mat"><svg id="svg" viewBox="0 44 680 496" role="img" aria-label="ESP32-CAM pin map"></svg></div>
+<p class="hint" data-i="cap">Pins in the order printed on the module; not to scale. Green: the level the pin needs at reset. Red: a wrong level. Bold names are strapping pins.</p>
+</div>
+<div class="card">
+<h3 data-i="h3s">Simulate a fault</h3>
+<p class="hint" data-i="simp">Click a fault to see the boot log it gives. On a real board, read the log through J4 at 115200 baud: hold SW2 and press RST on the module.</p>
+<div class="btns" id="btns"><button class="btn" data-p="io12"></button><button class="btn" data-p="io0"></button><button class="btn" data-p="io2"></button><button class="btn" data-p="io15"></button><button class="btn" id="reset"></button></div>
+<p class="hint" data-i="logl" style="margin-bottom:4px">Boot log (simulated)</p>
+<div class="log" id="log" aria-live="polite"></div>
+<p class="res" id="res" aria-live="polite"></p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="measure"><div class="in">
+<h2 data-i="h2t">What to measure</h2>
+<p data-i="tp">Black probe on GND. With SW2 fitted, +3V3 is only there while SW2 is held, so hold it while you measure.</p>
+<div class="tw"><table id="tbl"></table></div>
+</div></section>
+
+<section class="band" id="bootlog"><div class="in">
+<h2 data-i="h2b">Reading the boot log</h2>
+<ul class="boot" id="boot"></ul>
+<p data-i="bits">The number after <code>boot:</code> holds the pins as bits: IO12 = 32, IO0 = 16, IO2 = 8, IO4 = 4, IO15 = 2, IO5 = 1. A normal start gives 16 + 2 + 1 = 19, written <code>0x13</code>.</p>
+</div></section>
+
+<section class="band" id="notes"><div class="in">
+<h2 data-i="h2n">Also around the socket</h2>
+<div class="notes">
+<div class="card"><p data-i="n1"><b>IO0 has no resistor of its own.</b> On v1 only SW1 is wired to it, so its level at reset rests on the ESP32’s internal pull-up of about 45 kΩ. Flux residue, damp or a leaky switch can pull it low. A 10 kΩ resistor from IO0 to +3V3 is listed in the <a href="../design/enhancements.html#5-fixes-for-the-next-board-revision">fixes for the next board revision</a>. On a v1 board that prints <code>boot:0x3</code> with SW1 released, solder one from SW1 pin 1 to a +3V3 pad.</p></div>
+<div class="card"><p data-i="n2"><b>No auto-reset for uploads.</b> The CH340C’s DTR and RTS are not connected, so an upload needs SW1: hold it, press RST on the module, release SW1, upload, then press RST again without SW1. Skip that last RST and the board stays in download mode.</p></div>
+<div class="card"><p data-i="n3"><b>JP1 stays open.</b> It joins module pin 16 (marked GND) to ground. It is open by default, because on some ESP32-CAM clones that pin is not a plain ground.</p></div>
+<div class="card"><p data-i="n4"><b>The module runs from the board’s 3.3 V.</b> Its 5V pin is not connected: U6 (AP2112K) feeds the 3V3 pin directly, bypassing the module’s own regulator.</p></div>
+</div>
+</div></section>
+
+<footer class="band" style="padding-top:0"><div class="in" data-i="foot">Parts and nets from <code>kicad/4wd_camera_robot_neo.kicad_sch</code>. Strapping levels from the ESP32 datasheet; the boot-log lines are the ROM’s usual messages. The simulator is a simplified model.</div></footer>
+
+<script>
+const DICT = {
+fr: {
+title: `NEO : broches de démarrage de l’ESP32-CAM`, lng: `Langue`,
+h1: `Broches de démarrage (strapping) de l’ESP32-CAM sur la carte NEO`,
+sub: `Au reset, l’ESP32 lit quatre de ses broches pour choisir comment démarrer. Cette page montre comment chacune est câblée sur la carte, le niveau qu’il lui faut, et ce qui se passe s’il est faux. Pièces et liaisons tirées du schéma.`,
+lk0: `Chemin d’alimentation`, lk1: `Schéma (PDF)`, lk2: `Fiche d’assemblage expert`,
+h2m: `Plan des broches`,
+cap: `Broches dans l’ordre imprimé sur le module ; pas à l’échelle. Vert : le niveau qu’il faut au reset. Rouge : un niveau faux. Les noms en gras sont les broches de démarrage.`,
+h3s: `Simuler une panne`,
+simp: `Cliquez une panne pour voir le journal de démarrage qu’elle donne. Sur une vraie carte, lisez le journal par J4 à 115200 bauds : maintenez SW2 et appuyez sur RST sur le module.`,
+logl: `Journal de démarrage (simulé)`,
+h2t: `Ce qu’il faut mesurer`,
+tp: `Pointe noire sur GND. Avec SW2, le +3V3 n’existe que tant que SW2 est maintenu : maintenez-le pendant la mesure.`,
+h2b: `Lire le journal de démarrage`,
+bits: `Le nombre après <code>boot:</code> contient les broches sous forme de bits : IO12 = 32, IO0 = 16, IO2 = 8, IO4 = 4, IO15 = 2, IO5 = 1. Un démarrage normal donne 16 + 2 + 1 = 19, écrit <code>0x13</code>.`,
+h2n: `Autour du support`,
+n1: `<b>IO0 n’a pas de résistance à lui.</b> Sur la v1, seul SW1 y est relié : son niveau au reset dépend du rappel interne de l’ESP32, environ 45 kΩ. Des résidus de flux, l’humidité ou un bouton qui fuit peuvent le tirer vers le bas. Une résistance de 10 kΩ de IO0 vers +3V3 figure dans les <a href="../design/enhancements.html#5-fixes-for-the-next-board-revision">corrections pour la prochaine version de la carte</a> (en anglais). Sur une carte v1 qui affiche <code>boot:0x3</code> SW1 relâché, soudez-en une entre la broche 1 de SW1 et une pastille +3V3.`,
+n2: `<b>Pas de reset automatique pour téléverser.</b> Les broches DTR et RTS du CH340C ne sont pas reliées : il faut SW1. Maintenez-le, appuyez sur RST sur le module, relâchez SW1, téléversez, puis appuyez de nouveau sur RST sans SW1. Sans ce dernier RST, la carte reste en mode téléchargement.`,
+n3: `<b>JP1 reste ouvert.</b> Il relie la broche 16 du module (marquée GND) à la masse. Il est ouvert par défaut, car sur certains clones d’ESP32-CAM cette broche n’est pas une simple masse.`,
+n4: `<b>Le module est alimenté par le 3,3 V de la carte.</b> Sa broche 5V n’est pas reliée : U6 (AP2112K) alimente directement la broche 3V3, sans passer par le régulateur du module.`,
+foot: `Pièces et liaisons tirées de <code>kicad/4wd_camera_robot_neo.kicad_sch</code>. Niveaux de démarrage selon la fiche technique de l’ESP32 ; les lignes du journal sont les messages habituels de la ROM. Le simulateur est un modèle simplifié.`
+},
+ar: {
+title: `NEO: أرجل ضبط الإقلاع في ESP32-CAM`, lng: `اللغة`,
+h1: `أرجل ضبط الإقلاع (strapping) في ESP32-CAM على لوحة NEO`,
+sub: `عند إعادة التشغيل يقرأ ESP32 أربعًا من أرجله ليقرر كيف يقلع. تبيّن هذه الصفحة كيف وُصلت كل رجل على اللوحة، والمستوى الذي تحتاجه، وما يحدث إن كان خاطئًا. القطع والوصلات مأخوذة من المخطط.`,
+lk0: `مسار التغذية`, lk1: `المخطط الكهربائي (PDF)`, lk2: `ورقة التجميع للخبراء`,
+h2m: `خريطة الأرجل`,
+cap: `الأرجل بالترتيب المطبوع على الوحدة، والرسم ليس بمقياس. الأخضر: المستوى المطلوب عند الإقلاع. الأحمر: مستوى خاطئ. الأسماء بخط عريض هي أرجل ضبط الإقلاع.`,
+h3s: `حاكِ عطلًا`,
+simp: `انقر عطلًا لترى سجل الإقلاع الذي يعطيه. على لوحة حقيقية اقرأ السجل عبر J4 بسرعة 115200 baud: اضغط SW2 باستمرار ثم اضغط RST على الوحدة.`,
+logl: `سجل الإقلاع (محاكاة)`,
+h2t: `ما يجب قياسه`,
+tp: `المجس الأسود على GND. مع الزر SW2 لا يوجد +3V3 إلا ما دام SW2 مضغوطًا، فاضغطه طوال القياس.`,
+h2b: `قراءة سجل الإقلاع`,
+bits: `الرقم بعد <code>boot:</code> يجمع الأرجل كبتات: IO12 = 32، IO0 = 16، IO2 = 8، IO4 = 4، IO15 = 2، IO5 = 1. الإقلاع العادي يعطي 16 + 2 + 1 = 19، ويُكتب <code>0x13</code>.`,
+h2n: `حول المقبس أيضًا`,
+n1: `<b>ليس للرجل IO0 مقاومة خاصة بها.</b> في الإصدار v1 لا يتصل بها إلا SW1، فيعتمد مستواها عند الإقلاع على مقاومة السحب الداخلية في ESP32، نحو 45 kΩ. بقايا الفلكس أو الرطوبة أو زر يسرّب التيار قد تخفضها. مقاومة 10 kΩ من IO0 إلى +3V3 مدرجة في <a href="../design/enhancements.html#5-fixes-for-the-next-board-revision">إصلاحات الإصدار القادم من اللوحة</a> (بالإنجليزية). على لوحة v1 تطبع <code>boot:0x3</code> والزر SW1 محرَّر، الحم مقاومة بين الرجل 1 من SW1 ونقطة +3V3.`,
+n2: `<b>لا إعادة تشغيل تلقائية عند رفع البرنامج.</b> الرجلان DTR وRTS في CH340C غير موصولتين، فيلزم الزر SW1: اضغطه باستمرار، ثم اضغط RST على الوحدة، وحرّر SW1، وارفع البرنامج، ثم اضغط RST مرة أخرى دون SW1. إن نسيت هذه الضغطة الأخيرة تبقى اللوحة في وضع التحميل.`,
+n3: `<b>يبقى JP1 مفتوحًا.</b> يصل الرجل 16 في الوحدة (المكتوب عليها GND) بالأرضي. هو مفتوح افتراضيًا لأن هذه الرجل في بعض نسخ ESP32-CAM ليست أرضيًا عاديًا.`,
+n4: `<b>تتغذى الوحدة من 3.3 V في اللوحة.</b> رجلها 5V غير موصولة: يغذي U6 (AP2112K) الرجل 3V3 مباشرة دون منظم الوحدة.`,
+foot: `القطع والوصلات من <code>kicad/4wd_camera_robot_neo.kicad_sch</code>. مستويات ضبط الإقلاع من ورقة بيانات ESP32، وأسطر السجل هي رسائل ROM المعتادة. المحاكي نموذج مبسّط.`
+}
+};
+</script>
+<script>
+{
+const $ = i => document.getElementById(i);
+const LANGS = ['en', 'fr', 'ar'];
+let LG = 'en', LI = 0;
+const RUN = /(?:[+−±\/][A-Za-z0-9½]|[A-Za-z0-9µ½])(?:[A-Za-z0-9µ½°Ω.,_\/±–−+*:²×÷=→ -]*[A-Za-z0-9Ωµ½°*+−²])?/g;
+const iso = h => String(h).split(/(<[^>]+>|&\w+;)/).map((x, i) => i % 2 ? x : x.replace(RUN, m => '\u2066' + m + '\u2069')).join('');
+const L = (en, fr, ar) => LI === 2 ? ar : LI === 1 ? fr : en;
+const P = a => Array.isArray(a) ? L(a[0], a[1], a[2]) : a;
+const A = s => LI === 2 ? iso(s) : s;
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const SV = t => esc(LI === 2 && /[\u0600-\u06ff]/.test(t) ? '\u2067' + iso(t) + '\u2069' : t);
+
+/* ---------- state ---------- */
+const OK = {io12: 0, io0: 1, io2: 0, io15: 1}, S = {...OK};
+
+/* ---------- drawing ---------- */
+const C = {txt: '#e8e6e1', mut: '#a9adb3', wire: '#8b929a', ok: '#6cc77f', okf: 'rgba(108,199,127,.14)', bad: '#ff7a5f', badf: 'rgba(255,122,95,.16)'};
+const NC = ['Not connected', 'Non connectée', 'غير موصولة'];
+const PL = ['5V', 'GND', 'IO12', 'IO13', 'IO15', 'IO14', 'IO2', 'IO4'];
+const PR = ['3V3', 'IO16', 'IO0', 'GND', 'VCC', 'U0R', 'U0T', 'GND'];
+const STRAP = {IO12: 'io12', IO15: 'io15', IO2: 'io2', IO0: 'io0'};
+const OUT_L = {0: [NC, 0], 1: ['GND', 1], 3: ['INT_N, XL9535', 1], 5: [['SDA, R3 4.7k', 'SDA, R3 4,7k', 'SDA, R3 4.7k'], 1], 7: [['SR04 echo (J24)', 'Écho SR04 (J24)', 'صدى SR04 (J24)'], 1]};
+const OUT_R = {0: [['+3V3 from U6 AP2112K', '+3V3 de U6 AP2112K', '+3V3 من U6 AP2112K'], 1], 1: [NC, 0], 3: ['GND', 1], 4: [NC, 0], 5: ['CH340C TXD (U5.2)', 1], 6: ['CH340C RXD (U5.3)', 1], 7: [['JP1, open', 'JP1, ouvert', 'JP1 مفتوح'], 1]};
+const BOX = {
+  io12: ['R13 10k → GND', 'R14 33 Ω → NeoPixel'],
+  io15: [['R4 4.7k → +3V3', 'R4 4,7k → +3V3', 'R4 4.7k → +3V3'], ['I²C clock (SCL)', 'Horloge I²C (SCL)', 'ساعة I²C (SCL)']],
+  io2: ['R6 10k → GND', ['BZ1 piezo buzzer', 'Buzzer piézo BZ1', 'الطنان BZ1']],
+  io0: ['SW1 BOOT → GND', ['Internal pull-up', 'Rappel interne', 'سحب داخلي']]
+};
+const LV = v => P(v ? ['HIGH', 'HAUT', 'مرتفع'] : ['LOW', 'BAS', 'منخفض']);
+const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" fill="${o.c || C.txt}" font-size="${o.fs || 14}"${o.b ? ' font-weight="700"' : ''}${o.a ? ` text-anchor="${o.a}"` : ''} dominant-baseline="central">${SV(s)}</text>`;
+const Y = i => 110 + 52 * i;
+
+function draw() {
+  let s = `<rect x="250" y="60" width="180" height="470" rx="8" fill="none" stroke="${C.wire}" stroke-width="1.5"/>`;
+  s += `<circle cx="340" cy="150" r="26" fill="none" stroke="${C.mut}"/><circle cx="340" cy="150" r="11" fill="none" stroke="${C.mut}"/>`;
+  s += T(340, 194, P(['Camera', 'Caméra', 'الكاميرا']), {c: C.mut, fs: 12, a: 'middle'});
+  s += `<rect x="305" y="232" width="70" height="196" rx="4" fill="#3a3e43" stroke="${C.wire}" stroke-width=".5"/>`;
+  s += T(340, 320, 'ESP32-S', {b: 1, a: 'middle'}) + T(340, 340, P(['has GPIO5', 'avec GPIO5', 'فيها GPIO5']), {c: C.mut, fs: 12, a: 'middle'});
+  s += `<rect x="270" y="492" width="140" height="26" rx="4" fill="none" stroke="${C.mut}" stroke-width=".7" stroke-dasharray="4 3"/>`;
+  s += T(340, 505, P(['PCB antenna', 'Antenne PCB', 'هوائي مطبوع']), {c: C.mut, fs: 12, a: 'middle'});
+  for (let i = 0; i < 8; i++) {
+    const y = Y(i), l = PL[i], r = PR[i];
+    s += `<rect x="246" y="${y - 4}" width="8" height="8" fill="${C.wire}"/><rect x="426" y="${y - 4}" width="8" height="8" fill="${C.wire}"/>`;
+    s += T(262, y, l, {b: !!STRAP[l], fs: STRAP[l] ? 14 : 12, c: STRAP[l] ? C.txt : C.mut});
+    s += T(418, y, r, {b: !!STRAP[r], fs: STRAP[r] ? 14 : 12, c: STRAP[r] ? C.txt : C.mut, a: 'end'});
+    if (OUT_L[i]) { const [t, w] = OUT_L[i]; if (w) s += `<line x1="200" y1="${y}" x2="246" y2="${y}" stroke="${C.wire}" stroke-width="1.5"/>`; s += T(192, y, P(t), {c: C.mut, fs: 12, a: 'end'}) }
+    if (OUT_R[i]) { const [t, w] = OUT_R[i]; if (w) s += `<line x1="434" y1="${y}" x2="480" y2="${y}" stroke="${C.wire}" stroke-width="1.5"/>`; s += T(488, y, P(t), {c: C.mut, fs: 12}) }
+  }
+  for (const [pin, p] of Object.entries(STRAP)) {
+    const right = pin === 'IO0', y = Y(right ? PR.indexOf(pin) : PL.indexOf(pin));
+    const bad = S[p] !== OK[p], st = bad ? C.bad : C.ok, fl = bad ? C.badf : C.okf;
+    const bx = right ? 490 : 36, px = right ? 437 : 193;
+    s += right
+      ? `<line x1="434" y1="${y}" x2="437" y2="${y}" stroke="${C.wire}" stroke-width="1.5"/><line x1="487" y1="${y}" x2="490" y2="${y}" stroke="${C.wire}" stroke-width="1.5"/>`
+      : `<line x1="190" y1="${y}" x2="193" y2="${y}" stroke="${C.wire}" stroke-width="1.5"/><line x1="243" y1="${y}" x2="246" y2="${y}" stroke="${C.wire}" stroke-width="1.5"/>`;
+    s += `<rect x="${bx}" y="${y - 22}" width="154" height="44" rx="5" fill="${fl}" stroke="${st}"/>`;
+    s += T(bx + 8, y - 9, P(BOX[p][0]), {b: 1, fs: 13}) + T(bx + 8, y + 10, P(BOX[p][1]), {c: C.mut, fs: 12});
+    s += `<rect x="${px}" y="${y - 10}" width="50" height="20" rx="10" fill="${fl}" stroke="${st}"/>`;
+    s += T(px + 25, y, LV(S[p]), {c: st, fs: 11, b: 1, a: 'middle'});
+  }
+  $('svg').innerHTML = s;
+  $('svg').setAttribute('aria-label', P(['ESP32-CAM pin map: IO12 low through R13, IO15 high through R4, IO2 low through R6, IO0 high with SW1 to GND', 'Plan des broches de l’ESP32-CAM : IO12 bas par R13, IO15 haut par R4, IO2 bas par R6, IO0 haut avec SW1 vers GND', 'خريطة أرجل ESP32-CAM: IO12 منخفض عبر R13، وIO15 مرتفع عبر R4، وIO2 منخفض عبر R6، وIO0 مرتفع مع SW1 إلى GND']));
+}
+
+/* ---------- simulator ---------- */
+const BTN = {io12: ['IO12 high', 'IO12 haut', 'IO12 مرتفع'], io0: ['IO0 low', 'IO0 bas', 'IO0 منخفض'], io2: ['IO2 high', 'IO2 haut', 'IO2 مرتفع'], io15: ['IO15 low', 'IO15 bas', 'IO15 منخفض']};
+function sim() {
+  document.querySelectorAll('[data-p]').forEach(b => { const p = b.dataset.p; b.textContent = A(P(BTN[p])); b.setAttribute('aria-pressed', String(S[p] !== OK[p])) });
+  $('reset').textContent = A(P(['All correct', 'Tout correct', 'الكل صحيح']));
+  const byte = (S.io12 << 5) | (S.io0 << 4) | (S.io2 << 3) | (S.io15 << 1) | 1;
+  const mode = S.io0 ? ' (SPI_FAST_FLASH_BOOT)' : S.io2 ? '' : ' (DOWNLOAD_BOOT(UART0/UART1/SDIO_REI_REO_V2))';
+  let log = 'rst:0x1 (POWERON_RESET),boot:0x' + byte.toString(16) + mode;
+  if (S.io0 && S.io12) log += '\nflash read err, 1000';
+  else if (!S.io0 && !S.io2) log += '\nwaiting for download';
+  if (!S.io15) log = P(['(nothing printed: IO15 low silences the boot log)', '(rien ne s’affiche : IO15 bas coupe le journal de démarrage)', '(لا يظهر شيء: IO15 منخفض يُسكت سجل الإقلاع)']);
+  $('log').textContent = log;
+  let r, ok = false;
+  if (!S.io0 && !S.io2) r = ['Download mode: the ESP32 waits for an upload and runs nothing. SW1 is pressed, stuck or bridged.', 'Mode téléchargement : l’ESP32 attend un téléversement et n’exécute rien. SW1 est appuyé, bloqué ou ponté.', 'وضع التحميل: ينتظر ESP32 رفع برنامج ولا يشغّل شيئًا. الزر SW1 مضغوط أو عالق أو موصول بقطرة لحام.'];
+  else if (!S.io0) r = ['IO0 low with IO2 high is not a valid boot mode: nothing runs.', 'IO0 bas avec IO2 haut n’est pas un mode de démarrage valide : rien ne tourne.', 'IO0 منخفض مع IO2 مرتفع ليس وضع إقلاع صالحًا: لا يعمل شيء.'];
+  else if (S.io12) r = ['The flash is set to 1.8 V and can’t be read, so the ESP32 keeps resetting. Check R13 and the first NeoPixel D11.', 'La flash est réglée sur 1,8 V et ne peut pas être lue : l’ESP32 redémarre sans fin. Vérifiez R13 et la première NeoPixel D11.', 'تُضبط الذاكرة flash على 1.8 V فلا تُقرأ، فيعيد ESP32 التشغيل بلا توقف. افحص R13 وأول NeoPixel وهو D11.'];
+  else if (!S.io15) r = ['Starts normally, but the serial monitor shows nothing. Look for a short on SCL or an I²C chip holding it low.', 'Démarre normalement, mais le moniteur série n’affiche rien. Cherchez un court-circuit sur SCL ou une puce I²C qui la tient à l’état bas.', 'يقلع طبيعيًا لكن شاشة المنفذ التسلسلي لا تعرض شيئًا. ابحث عن دارة قصيرة على SCL أو شريحة I²C تبقيه منخفضًا.'];
+  else if (S.io2) r = ['Starts normally. Only uploads would fail, because download mode needs IO2 low.', 'Démarre normalement. Seuls les téléversements échoueraient, car le mode téléchargement exige IO2 bas.', 'يقلع طبيعيًا. يفشل رفع البرامج فقط، لأن وضع التحميل يحتاج IO2 منخفضًا.'];
+  else { r = ['Normal start from flash. All four strapping pins are at the right level.', 'Démarrage normal depuis la flash. Les quatre broches de démarrage sont au bon niveau.', 'إقلاع طبيعي من الذاكرة flash. الأرجل الأربعة لضبط الإقلاع في المستوى الصحيح.']; ok = true }
+  let t = P(r);
+  if (!S.io15 && (S.io12 || !S.io0)) t += P([' The log is silent too, because IO15 is low.', ' Le journal est muet aussi, car IO15 est bas.', ' والسجل صامت أيضًا لأن IO15 منخفض.']);
+  $('res').textContent = A(t);
+  $('res').className = 'res ' + (ok ? 'ok' : 'bad');
+}
+
+/* ---------- tables ---------- */
+const HEAD = [['Pin', 'Broche', 'الرجل'], ['On the board', 'Sur la carte', 'على اللوحة'], ['Needed at reset', 'Niveau au reset', 'المستوى عند الإقلاع'], ['Reading', 'Lecture', 'القراءة'], ['If wrong', 'Si c’est faux', 'إن كانت خاطئة']];
+const ROWS = [
+  ['IO12', ['R13 10 kΩ to GND; R14 33 Ω to the first NeoPixel (D11 DIN)', 'R13 10 kΩ vers GND ; R14 33 Ω vers la première NeoPixel (DIN de D11)', 'R13 10 kΩ إلى GND، وR14 33 Ω إلى أول NeoPixel (مدخل DIN في D11)'],
+    ['Low: flash at 3.3 V', 'Bas : flash à 3,3 V', 'منخفض: الذاكرة flash على 3.3 V'], ['below 0.3 V', 'moins de 0,3 V', 'أقل من 0.3 V'],
+    ['The flash runs at 1.8 V and can’t be read: the ESP32 keeps resetting. Check R13, and that every NeoPixel has its cut corner on pin 3 (GND).', 'La flash passe à 1,8 V et ne se lit plus : l’ESP32 redémarre sans fin. Vérifiez R13, et que chaque NeoPixel a son coin coupé sur la broche 3 (GND).', 'تعمل الذاكرة flash على 1.8 V فلا تُقرأ، ويعيد ESP32 التشغيل بلا توقف. افحص R13، وتأكد أن الزاوية المقطوعة في كل NeoPixel على الرجل 3 (GND).']],
+  ['IO0', ['SW1 (BOOT) to GND; the ESP32’s own pull-up, about 45 kΩ', 'SW1 (BOOT) vers GND ; rappel interne de l’ESP32, environ 45 kΩ', 'SW1 (BOOT) إلى GND، ومقاومة السحب الداخلية في ESP32 نحو 45 kΩ'],
+    ['High: start from flash', 'Haut : démarrage sur la flash', 'مرتفع: الإقلاع من الذاكرة flash'], ['about 3.3 V', 'environ 3,3 V', 'نحو 3.3 V'],
+    ['Download mode: the robot looks dead. SW1 stuck or bridged. Power off, IO0 to GND must read open.', 'Mode téléchargement : le robot semble mort. SW1 bloqué ou ponté. Hors tension, IO0–GND doit être ouvert.', 'وضع التحميل: يبدو الروبوت ميتًا. الزر SW1 عالق أو موصول بلحام. والتغذية مفصولة يجب أن تكون المقاومة بين IO0 وGND مفتوحة.']],
+  ['IO2', ['R6 10 kΩ to GND; BZ1 piezo buzzer', 'R6 10 kΩ vers GND ; buzzer piézo BZ1', 'R6 10 kΩ إلى GND، والطنان BZ1'],
+    ['Low (only for uploads)', 'Bas (seulement pour téléverser)', 'منخفض (لرفع البرامج فقط)'], ['about 0 V', 'environ 0 V', 'نحو 0 V'],
+    ['Only uploads fail; a normal start is not affected.', 'Seul le téléversement échoue ; le démarrage normal n’est pas touché.', 'يفشل رفع البرامج فقط، ولا يتأثر الإقلاع العادي.']],
+  ['IO15', ['SCL, with R4 4.7 kΩ to +3V3', 'SCL, avec R4 4,7 kΩ vers +3V3', 'SCL، مع R4 4.7 kΩ إلى +3V3'],
+    ['High: boot log on', 'Haut : journal de démarrage actif', 'مرتفع: سجل الإقلاع يعمل'], ['about 3.3 V', 'environ 3,3 V', 'نحو 3.3 V'],
+    ['Starts, but prints nothing. SCL shorted, or an I²C part (U7, U8, U9, U12, J12, J23) holding it low.', 'Démarre mais n’affiche rien. SCL en court-circuit, ou une pièce I²C (U7, U8, U9, U12, J12, J23) qui la tient basse.', 'يقلع لكنه لا يطبع شيئًا. دارة قصيرة على SCL، أو قطعة I²C (U7, U8, U9, U12, J12, J23) تبقيه منخفضًا.']],
+  ['GPIO5', ['Inside the module (camera); not on the socket', 'Dans le module (caméra) ; pas sur le support', 'داخل الوحدة (الكاميرا)، وليست على المقبس'],
+    ['High', 'Haut', 'مرتفع'], ['—', '—', '—'], ['Can’t be measured on the board.', 'Impossible à mesurer sur la carte.', 'لا يمكن قياسها على اللوحة.']]
+];
+const BOOT = [
+  ['rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)', ['All four strapping pins are right: look at the power or the firmware.', 'Les quatre broches sont bonnes : cherchez du côté de l’alimentation ou du firmware.', 'الأرجل الأربعة صحيحة: ابحث في التغذية أو البرنامج الثابت (firmware).']],
+  ['boot:0x3 (DOWNLOAD_BOOT(UART0/UART1/SDIO_REI_REO_V2))', ['IO0 is low.', 'IO0 est bas.', 'IO0 منخفض.']],
+  ['boot:0x33 … flash read err, 1000', ['IO12 is high.', 'IO12 est haut.', 'IO12 مرتفع.']],
+  [null, ['Nothing at all: IO15 is low, +3V3 is missing, or the CH340C isn’t working.', 'Rien du tout : IO15 est bas, le +3V3 manque, ou le CH340C ne marche pas.', 'لا شيء إطلاقًا: IO15 منخفض، أو +3V3 غير موجود، أو CH340C لا يعمل.']]
+];
+function tables() {
+  $('tbl').innerHTML = '<thead><tr>' + HEAD.map(h => `<th>${A(esc(P(h)))}</th>`).join('') + '</tr></thead><tbody>' +
+    ROWS.map(r => '<tr>' + r.map(c => `<td>${A(esc(P(c)))}</td>`).join('') + '</tr>').join('') + '</tbody>';
+  $('boot').innerHTML = BOOT.map(([c, t]) => `<li>${c ? `<code>${esc(c)}</code>` : ''}${A(esc(P(t)))}</li>`).join('');
+}
+
+/* ---------- language ---------- */
+const EN = {}, ENA = {};
+document.querySelectorAll('[data-i]').forEach(e => EN[e.dataset.i] = e.innerHTML);
+document.querySelectorAll('[data-ia]').forEach(e => ENA[e.dataset.ia] = e.getAttribute('aria-label'));
+function applyDict() {
+  const d = DICT[LG] || {};
+  document.querySelectorAll('[data-i]').forEach(e => { const k = e.dataset.i, v = d[k]; e.innerHTML = v == null ? EN[k] : A(v) });
+  document.querySelectorAll('[data-ia]').forEach(e => { const k = e.dataset.ia, v = d[k]; e.setAttribute('aria-label', v == null ? ENA[k] : v) });
+  document.title = d.title || 'NEO: ESP32-CAM strapping pins';
+}
+function render() { draw(); sim(); tables() }
+function setLang(l) {
+  LG = LANGS.includes(l) ? l : 'en'; LI = LANGS.indexOf(LG);
+  const de = document.documentElement; de.lang = LG; de.dir = LG === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('#lang button').forEach(b => { const on = b.dataset.v === LG; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on) });
+  try { localStorage.setItem('neo-power-lang', LG) } catch (_) {}
+  applyDict(); render();
+}
+$('lang').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.v !== LG) setLang(b.dataset.v) });
+$('btns').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'reset') Object.assign(S, OK);
+  else { const p = b.dataset.p; S[p] = S[p] === OK[p] ? 1 - OK[p] : OK[p] }
+  draw(); sim();
+});
+
+let l0 = new URLSearchParams(location.search).get('lang');
+if (!LANGS.includes(l0)) { try { l0 = localStorage.getItem('neo-power-lang') } catch (_) { l0 = null } }
+if (!LANGS.includes(l0)) l0 = (navigator.language || 'en').slice(0, 2);
+setLang(LANGS.includes(l0) ? l0 : 'en');
+}
+</script>
+</body>
+</html>

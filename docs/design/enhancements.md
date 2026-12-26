@@ -91,7 +91,25 @@ ESP32-CAM-MB adapter and update over Wi-Fi afterwards. Saves about $1–2.
 | Battery level on the eyes and web page | firmware only | The board already measures the cell. |
 | Free expander pins for add-ons | none | XL9535 P05, P06, P10, P12, P13, P15 are free; floor sensors could come back on a small add-on board. |
 
-## 5. Studied and dropped
+## 5. Fixes for the next board revision
+
+Found while bringing up the first assembled v1 boards. Nothing is changed on the v1 board files yet.
+
+### IO0 pull-up (added 26 December 2026)
+
+Add a **10 kΩ resistor from IO0 to +3V3**, next to SW1 (BOOT). It is the same 0805 10 kΩ as R5, R6, R11 and
+R13, so no new part type.
+
+- **Why:** IO0 is a strapping pin: low at reset starts the ESP32 in download mode, and the robot looks dead. On v1
+  only SW1 is wired to it (the MMBT3904 auto-boot transistor was removed), so its level at reset rests on the
+  ESP32's internal pull-up of about 45 kΩ. Flux residue, a damp board or a leaky switch can pull that low. The
+  other strapping pins already have their own resistors: R13 on IO12, R6 on IO2, R4 on IO15.
+- **Cost:** less than a cent. It draws 0.33 mA only while SW1 is pressed. IO0 also carries the camera clock
+  (XCLK) inside the module; the ESP32 drives that line hard, so 10 kΩ makes no difference to it.
+- **On v1 boards:** not needed while IO0 reads 3.3 V at reset. If a board prints
+  `boot:0x3 (DOWNLOAD_BOOT…)` with SW1 released, solder a 10 kΩ from SW1 pin 1 to a +3V3 pad.
+
+## 6. Studied and dropped
 
 ### Rotary encoder (menu knob)
 

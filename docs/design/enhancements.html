@@ -200,7 +200,22 @@ ESP32-CAM-MB adapter and update over Wi-Fi afterwards. Saves about $1–2.</p>
 </tr>
 </tbody>
 </table>
-<h2 id="5-studied-and-dropped">5. Studied and dropped</h2>
+<h2 id="5-fixes-for-the-next-board-revision">5. Fixes for the next board revision</h2>
+<p>Found while bringing up the first assembled v1 boards. Nothing is changed on the v1 board files yet.</p>
+<h3 id="io0-pull-up-added-26-december-2026">IO0 pull-up (added 26 December 2026)</h3>
+<p>Add a <strong>10 kΩ resistor from IO0 to +3V3</strong>, next to SW1 (BOOT). It is the same 0805 10 kΩ as R5, R6, R11 and
+R13, so no new part type.</p>
+<ul>
+<li><strong>Why:</strong> IO0 is a strapping pin: low at reset starts the ESP32 in download mode, and the robot looks dead. On v1
+  only SW1 is wired to it (the MMBT3904 auto-boot transistor was removed), so its level at reset rests on the
+  ESP32's internal pull-up of about 45 kΩ. Flux residue, a damp board or a leaky switch can pull that low. The
+  other strapping pins already have their own resistors: R13 on IO12, R6 on IO2, R4 on IO15.</li>
+<li><strong>Cost:</strong> less than a cent. It draws 0.33 mA only while SW1 is pressed. IO0 also carries the camera clock
+  (XCLK) inside the module; the ESP32 drives that line hard, so 10 kΩ makes no difference to it.</li>
+<li><strong>On v1 boards:</strong> not needed while IO0 reads 3.3 V at reset. If a board prints
+  <code>boot:0x3 (DOWNLOAD_BOOT…)</code> with SW1 released, solder a 10 kΩ from SW1 pin 1 to a +3V3 pad.</li>
+</ul>
+<h2 id="6-studied-and-dropped">6. Studied and dropped</h2>
 <h3 id="rotary-encoder-menu-knob">Rotary encoder (menu knob)</h3>
 <p>Idea: an EC11 encoder with push button on the rear edge, push = power, turn = menu on the OLED eyes,
 A/B on free XL9535 pins. Dropped on 7 December 2026: it needs board rework and rerouting for little gain.</p>
