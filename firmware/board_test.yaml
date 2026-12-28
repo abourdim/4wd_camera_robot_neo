@@ -1,0 +1,175 @@
+# Board test for the 4WD camera robot neo: every block, one at a time, over the USB cable (J4).
+#
+#   ./launch.sh board          the menu of these tests (entry 1 runs them all)
+#   ./launch.sh board tour     all of them, one after the other, with a summary
+#   ./launch.sh board scan     one test (or motors, buttons, levels, buzzer, eyes, ...)
+#
+# No Wi-Fi, no secrets.yaml. Each test works even if the later blocks are not soldered yet.
+# Needs J4 and the CH340C (U5): the PC picks the test over the serial line.
+# The tests themselves are in board_test.h.
+#
+# The white LED (GPIO4) does not blink here: GPIO4 is the HC-SR04P ECHO input.
+
+esphome:
+  name: neo-board-test
+  includes:
+    - board_test.h
+  on_boot:
+    priority: -100
+    then:
+      - light.turn_on: { id: chain, effect: "Test", brightness: 100%, red: 100%, green: 100%, blue: 100% }
+      - lambda: "board_test::begin(id(bus_main), id(buzzer_out));"
+
+esp32:
+  board: esp32cam
+  toolchain: platformio
+  framework:
+    type: arduino
+
+psram:
+
+logger:
+  baud_rate: 115200
+  level: INFO
+  logs:
+    component: ERROR      # a test keeps the main loop busy for seconds: that is normal here
+
+i2c:
+  - id: bus_main
+    sda: GPIO14
+    scl: GPIO15
+    scan: false
+    frequency: 100kHz
+  - id: cam_i2c
+    sda: GPIO26
+    scl: GPIO27
+    scan: false
+
+output:
+  - platform: ledc
+    id: buzzer_out
+    channel: 6            # keeps away from channel 0, the camera clock
+    pin:
+      number: GPIO2
+      ignore_strapping_warning: true
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: chain
+    name: "NeoPixels"
+    pin: GPIO12           # ESPHome warns: strapping pin. OK here, R13 holds it low at boot
+    num_leds: 24
+    chipset: WS2812
+    rgb_order: GRB
+    gamma_correct: 1.0
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    effects:
+      - addressable_lambda:
+          name: "Test"
+          update_interval: 40ms
+          lambda: "board_test::neo_frame(it);"
+
+sensor:
+  - platform: vl53l0x
+    id: tof
+    name: "Distance"
+    i2c_id: bus_main
+    address: 0x29
+    update_interval: never  # only read during its test
+
+globals:
+  - { id: frames, type: int, initial_value: "0" }
+  - { id: frame_bytes, type: int, initial_value: "0" }
+  - { id: tof_reads, type: int, initial_value: "0" }
+  - { id: tof_good, type: int, initial_value: "0" }
+
+esp32_camera:
+  id: cam
+  name: "Camera"
+  external_clock:
+    pin: GPIO0
+    frequency: 20MHz
+  i2c_id: cam_i2c
+  data_pins: [GPIO5, GPIO18, GPIO19, GPIO21, GPIO36, GPIO39, GPIO34, GPIO35]
+  vsync_pin: GPIO25
+  href_pin: GPIO23
+  pixel_clock_pin: GPIO22
+  power_down_pin: GPIO32
+  resolution: 320x240
+  jpeg_quality: 12
+  max_framerate: 5 fps
+  idle_framerate: 0 fps
+  on_image:
+    - lambda: |-
+        id(frames)++;
+        id(frame_bytes) = (int) image.length;
+
+interval:
+  - interval: 20ms
+    then:
+      - lambda: "board_test::tick();"
+
+  # The tests that need ESPHome's main loop: NeoPixels, VL53L0X, camera
+  - interval: 100ms
+    then:
+      - lambda: |-
+          namespace bt = board_test;
+          static char running = 0;
+          static uint32_t last = 0;
+          if (bt::async_key == 0) { running = 0; return; }
+          const uint32_t now = millis(), t = now - bt::async_t0;
+          const bool first = running != bt::async_key;
+          running = bt::async_key;
+
+          if (running == 'n') {
+            if (first) ESP_LOGI("test", "One by one in white, then all red, green, blue, then one colour per ring");
+            if (bt::stop || t > bt::NEO_TOTAL + 200) bt::async_done(bt::LOOK);
+
+          } else if (running == 'f') {
+            if (first) {
+              id(tof_reads) = 0; id(tof_good) = 0; last = now;
+              if (id(tof).is_failed()) {
+                ESP_LOGI("test", "No VL53L0X was found at power-on. Plug it in J23 with the board OFF, then switch ON");
+                bt::async_done(bt::FAIL);
+                return;
+              }
+              ESP_LOGI("test", "Hold your hand 5 to 50 cm in front of the VL53L0X");
+              id(tof).update();
+              return;
+            }
+            if (bt::stop) { bt::async_done(bt::FAIL); return; }
+            if (now - last < 500) return;
+            last = now;
+            const float m = id(tof).state;
+            id(tof_reads)++;
+            if (std::isnan(m)) ESP_LOGI("test", "nothing in range");
+            else { id(tof_good)++; ESP_LOGI("test", "%.0f cm", m * 100); }
+            if (id(tof_reads) >= 10) { bt::async_done(id(tof_good) >= 5 ? bt::PASS : bt::FAIL); return; }
+            id(tof).update();
+
+          } else if (running == 'c') {
+            if (first) {
+              if (id(cam).is_failed()) {              // the OV2640 often misses its first init at power-on
+                ESP_LOGI("test", "The camera did not start at power-on: trying again");
+                esp_camera_deinit();
+                id(cam).reset_to_construction_state();
+                id(cam).call();
+                if (id(cam).is_failed()) {
+                  ESP_LOGI("test", "No camera: open the black latch, push the ribbon in straight, close the latch");
+                  bt::async_done(bt::FAIL);
+                  return;
+                }
+                id(cam).disable_loop();
+                id(cam).enable_loop();
+              }
+              id(frames) = 0;
+              ESP_LOGI("test", "Taking pictures for 5 s");
+              bt::async_t0 = millis();
+              return;
+            }
+            id(cam).request_image(camera::WEB_REQUESTER);
+            if (!bt::stop && t < 5000) return;
+            ESP_LOGI("test", "%d pictures, the last one %d bytes", id(frames), id(frame_bytes));
+            bt::async_done(id(frames) >= 3 && id(frame_bytes) > 1000 ? bt::PASS : bt::FAIL);
+          }

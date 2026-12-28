@@ -1,0 +1,97 @@
+# NeoPixel test for the 4WD camera robot neo, while the board is being soldered.
+#
+# Needs only: 3.3 V, the ESP32-CAM (U1), R13, R14 and the first LEDs of the chain.
+# No Wi-Fi, no I2C chips, no secrets.yaml. Same ESPHome (2026.7.3) as the 2WD robot.
+#
+#   ./launch.sh neo        (or: esphome run neopixel_test.yaml)
+#
+# The white LED of the ESP32-CAM module (GPIO4) blinks all the time, 1 s on, 1 s off:
+# it shows that the program runs, even if every NeoPixel stays dark. 20 % brightness.
+# Take the HC-SR04P off J24 first: its ECHO output is on GPIO4 too.
+#
+# The NeoPixels repeat for ever:
+#   1. COUNT   LEDs come on one by one, dim white
+#   2. RED     all red      3. GREEN  all green      4. BLUE  all blue
+#   5. ORDER   LED 1 red, 2 green, 3 blue, 4 yellow, 5 pink, then again from red
+#
+# Chain order on the board (from 4wd_camera_robot_neo.kicad_pcb):
+#    1-6   D11 D12 D13 D17 D18 D19
+#    7-12  D8  D9  D10 D14 D15 D16
+#   13-18  D20 D21 D22 D26 D27 D28
+#   19-24  D23 D24 D25 D29 D30 D31
+
+substitutions:
+  led_count: "24"        # LEDs soldered so far, counted along the chain (max 24)
+  level: "50"           # 0..255. 50 is about 7 mA per white LED; keep it low on USB
+
+esphome:
+  name: neo-neopixel-test
+  on_boot:
+    priority: -100
+    then:
+      - light.turn_on: { id: chain, effect: "Test", brightness: 100%, red: 100%, green: 100%, blue: 100% }
+
+esp32:
+  board: esp32cam
+  toolchain: platformio
+  framework:
+    type: arduino
+
+logger:
+  baud_rate: 115200     # shows the running step
+
+output:
+  - platform: ledc
+    id: flash_led
+    pin: GPIO4
+    max_power: 5%      # blink brightness of the white LED
+
+interval:
+  - interval: 2s
+    then:
+      - output.turn_on: flash_led
+      - delay: 1s
+      - output.turn_off: flash_led
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: chain
+    name: "NeoPixels"
+    pin: GPIO12         # ESPHome warns: strapping pin. OK here, R13 holds it low at boot
+    num_leds: ${led_count}
+    chipset: WS2812
+    rgb_order: GRB
+    gamma_correct: 1.0  # level is sent as it is (the default 2.8 would turn 50 into 3)
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    effects:
+      - addressable_lambda:
+          name: "Test"
+          update_interval: 50ms
+          lambda: |-
+            const uint8_t v = ${level};
+            const int n = it.size();
+            const uint32_t count_ms = n * 600 + 1500;          // one LED every 0.6 s, then hold
+            const uint32_t t = millis() % (count_ms + 3 * 1500 + 5000);
+            int step;                                          // 0 count, 1 R, 2 G, 3 B, 4 order
+            if (t < count_ms) step = 0;
+            else if (t < count_ms + 4500) step = 1 + (int) ((t - count_ms) / 1500);
+            else step = 4;
+
+            const Color red(v, 0, 0), green(0, v, 0), blue(0, 0, v), white(v, v, v);
+            const Color order[5] = {red, green, blue, Color(v, v, 0), Color(v, 0, v)};
+            for (int i = 0; i < n; i++) {
+              if (step == 0) it[i] = i <= (int) (t / 600) ? white : Color(0, 0, 0);
+              else if (step == 1) it[i] = red;
+              else if (step == 2) it[i] = green;
+              else if (step == 3) it[i] = blue;
+              else it[i] = order[i % 5];
+            }
+
+            static int shown = -1;
+            if (step != shown) {
+              shown = step;
+              static const char *const names[] = {"COUNT: one by one, white", "all RED", "all GREEN", "all BLUE",
+                                                  "ORDER: 1 red, 2 green, 3 blue, 4 yellow, 5 pink"};
+              ESP_LOGI("neopixel", "%s", names[step]);
+            }

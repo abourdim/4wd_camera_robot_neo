@@ -1,0 +1,44 @@
+# Blink test: is the ESP32-CAM running at all? Needs only the ESP32-CAM and 3.3 V.
+#
+#   ./launch.sh blink      (or: esphome run blink_test.yaml)
+#
+# For ever: 1 s on, 1 s off
+#   GPIO4   white flash LED on the ESP32-CAM module (20 % brightness)
+#   GPIO12  the NeoPixel data line, same rhythm, to follow with a multimeter:
+#           0 V / 3.3 V on both ends of R14 and on D11 pad 4 (DIN).
+#           The NeoPixels stay dark in this test.
+# Take the HC-SR04P off J24 first: its ECHO output is on GPIO4 too.
+
+esphome:
+  name: neo-blink-test
+
+esp32:
+  board: esp32cam
+  toolchain: platformio
+  framework:
+    type: arduino
+
+logger:
+  baud_rate: 115200
+
+output:
+  - platform: ledc
+    id: flash_led
+    pin: GPIO4
+    max_power: 5%      # blink brightness of the white LED
+  - platform: gpio
+    id: neo_line
+    pin:
+      number: GPIO12
+      ignore_strapping_warning: true   # R13 holds it low at boot
+
+interval:
+  - interval: 2s
+    then:
+      - output.turn_on: flash_led
+      - output.turn_on: neo_line
+      - logger.log: { level: INFO, tag: blink, format: "GPIO4 and GPIO12 ON" }
+      - delay: 1s
+      - output.turn_off: flash_led
+      - output.turn_off: neo_line
+      - logger.log: { level: INFO, tag: blink, format: "GPIO4 and GPIO12 OFF" }
