@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wake up NEO</title>
+<meta name="claude:search" content="An illustrated, interactive guide for young makers (about 13) to the firmware of the NEO 4WD camera robot: how the program wakes the robot, how to install it, the control web page, driving, demos, lights, eyes and safety. Bright cartoon drawings, animations, a drive simulator, a turtle programming playground, a Simon game and a battery simulator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff6e6;--ink:#1d1a2b;--card:#fff;--mut:#5e586b;--coral:#ff6b4a;--sun:#ffc93c;--mint:#2ec4a0;--sky:#3fa7f5;--grape:#7b5cff;--night:#1f1b33;--pcb:#1f7a4d;--sh:5px 5px 0 var(--ink)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Baloo Bhaijaan 2",Nunito,system-ui,sans-serif;line-height:1.08;margin:0;font-weight:800}
+h1{font-size:clamp(38px,5.4vw,62px)}
+h2{font-size:clamp(30px,3.8vw,46px);margin-bottom:6px}
+h3{font-size:22px;margin-bottom:4px}
+p{margin:10px 0;max-width:66ch}
+a{color:inherit;font-weight:800}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--grape);outline-offset:2px}
+code,kbd{font:600 .9em ui-monospace,Menlo,Consolas,monospace;background:#0001;border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+kbd{border:2px solid var(--ink);border-bottom-width:4px;background:var(--card)}
+.band{padding-block:clamp(36px,5vw,76px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.lead{font-size:19px;max-width:62ch}
+.mut{color:var(--mut)}
+.card{background:var(--card);border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--sh);padding:18px}
+.grid2{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid2{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center}.grid2.top{align-items:start}}
+.cards{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.btn{min-height:46px;padding:6px 18px;border-radius:12px;border:2.5px solid var(--ink);background:var(--card);cursor:pointer;font-weight:800;box-shadow:3px 3px 0 var(--ink);transition:transform .1s,box-shadow .1s;touch-action:manipulation}
+.btn:active,.btn.down{transform:translate(3px,3px);box-shadow:none}
+.btn.go{background:var(--coral);color:#fff}
+.btn.sun{background:var(--sun)}
+.btn.mint{background:var(--mint);color:#fff}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chip{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--ink);border-radius:999px;padding:1px 12px;font-weight:800;font-size:14px;background:var(--card)}
+.tip{border:2.5px dashed var(--ink);border-radius:14px;padding:10px 14px;background:#fff8}
+.tip b{color:var(--coral)}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+svg{display:block;max-width:100%;height:auto}
+.night{background:var(--night);color:#f4f0ff}
+.night .mut,.night figcaption{color:#bdb4d9}
+.night .card{background:#2b2647;border-color:#0d0b17;box-shadow:5px 5px 0 #0d0b17;color:#f4f0ff}
+.night code{background:#fff2}
+.sunb{background:var(--sun)}
+.skyb{background:#bfe3ff}
+.mintb{background:#c9f2e6}
+.grapeb{background:#e4dcff}
+.coralb{background:#ffd9cf}
+/* header and nav */
+.hero{background:var(--sun);border-bottom:2.5px solid var(--ink)}
+.hero .grid2{gap:12px 32px}
+.hero p.lead{margin-top:14px}
+.hero .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+nav.scroll{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);background:var(--ink);scrollbar-width:thin}
+nav.scroll a{flex:none;color:var(--bg);text-decoration:none;padding:6px 12px;border-radius:999px;font-size:15px}
+nav.scroll a:hover,nav.scroll a.on{background:var(--sun);color:var(--ink)}
+.kicker{display:inline-block;font:800 15px/1 "Baloo Bhaijaan 2",Nunito,sans-serif;background:var(--ink);color:var(--bg);border-radius:999px;padding:7px 14px 5px;margin-bottom:12px}
+.night .kicker{background:var(--sun);color:var(--ink)}
+/* stage for illustrations */
+.stage{border:2.5px solid var(--ink);border-radius:18px;box-shadow:var(--sh);overflow:hidden;background:var(--card)}
+.stage.dark{background:#2d3034}
+/* steps */
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+ol.steps>li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--coral);color:#fff;border:2.5px solid var(--ink);font:800 20px/1 "Baloo Bhaijaan 2",sans-serif}
+ol.steps>li.on::before{background:var(--sun);color:var(--ink)}
+ol.steps>li.done::before{background:var(--mint)}
+/* terminal */
+.term{background:#14121f;color:#e9e6f5;border-radius:14px;border:2.5px solid var(--ink);box-shadow:var(--sh);font:14px/1.55 ui-monospace,Menlo,Consolas,monospace;padding:14px 16px;min-height:300px;white-space:pre-wrap;overflow-wrap:anywhere}
+.term .y{color:#ffd166}.term .g{color:#6ee7b7}.term .c{color:#7dd3fc}.term .m{color:#f0abfc}.term .r{color:#fca5a5}.term .d{color:#9b95b5}
+.term .cur{display:inline-block;width:9px;height:1.1em;background:#e9e6f5;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* tables */
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:var(--card);border:2.5px solid var(--ink);border-radius:14px;overflow:hidden}
+th,td{padding:10px 12px;text-align:start;vertical-align:top;border-bottom:2px solid #0001}
+th{background:var(--ink);color:var(--bg);font-weight:800}
+footer{background:var(--ink);color:var(--bg)}
+footer a{color:var(--sun)}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:2px solid #0001}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;font-weight:800;white-space:normal}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+/* hero robot */
+.hero h1 span{color:var(--coral)}
+.bubble{position:relative;display:inline-block;background:var(--card);border:2.5px solid var(--ink);border-radius:16px;padding:6px 14px;font-weight:800;box-shadow:3px 3px 0 var(--ink)}
+.robot-eye{transition:transform .12s}
+.tread{animation:tread .6s linear infinite}
+@keyframes tread{to{transform:translateY(16px)}}
+.bob{animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+/* flow diagram */
+.flow{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:stretch}
+.flow .st{position:relative;text-align:center;padding:14px 10px}
+.flow .st .big{font-size:40px;line-height:1.1}
+.flow .st b{display:block;font-family:"Baloo Bhaijaan 2",Nunito,sans-serif;font-size:19px}
+.flow .st small{display:block;color:var(--mut);font-size:14px;line-height:1.35}
+.files{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:15px}
+.files li{display:grid;grid-template-columns:minmax(0,11.5em) minmax(0,1fr);gap:8px;align-items:baseline}
+.files code{background:var(--sun);border:2px solid var(--ink)}
+@media(max-width:520px){.files li{grid-template-columns:1fr}}
+/* chips */
+.chipmap{position:relative}
+.chipmap svg .pt{fill:#ffffff14;stroke:#ffffff30;stroke-width:.25}
+.chipmap svg .hot{cursor:pointer}
+.chipmap svg .hot rect,.chipmap svg .hot polygon{stroke:var(--ink);stroke-width:.5}
+.chipmap svg .hot text{font:800 3.1px Nunito,sans-serif;fill:var(--ink);pointer-events:none}
+.chipmap svg .hot.sel polygon{stroke:#fff;stroke-width:1.1}
+.chipmap svg .ring{fill:none;stroke:#fff;stroke-width:.8;animation:ping 1.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ping{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(1.7)}}
+.chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chiprow button{min-height:44px;border:2.5px solid var(--ink);border-radius:12px;padding:4px 12px;font-weight:800;cursor:pointer;background:var(--card);box-shadow:2px 2px 0 var(--ink)}
+.chiprow button[aria-pressed=true]{transform:translate(2px,2px);box-shadow:none;outline:3px solid var(--ink)}
+.fam-brain{background:#ffb39f!important}.fam-i2c{background:#bfe3ff!important}.fam-motor{background:#d6ccff!important}.fam-power{background:#ffe08a!important}.fam-usb{background:#b5ecdc!important}.fam-part{background:#fff!important}
+.chipcard h3{font-size:30px}
+.chipcard .nick{display:inline-block;font-weight:800;border:2px solid var(--ink);border-radius:999px;padding:0 10px;margin:4px 0 8px}
+.chipcard dl{display:grid;grid-template-columns:minmax(0,7.2em) minmax(0,1fr);gap:6px 12px;margin:10px 0 0}
+.chipcard dt{font-weight:800}
+.chipcard dd{margin:0}
+.chipcard .tags{display:flex;flex-wrap:wrap;gap:6px}
+.chipcard .tags button{font:800 14px Nunito,sans-serif;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;background:var(--card);cursor:pointer;min-height:32px}
+@media(max-width:520px){.chipcard dl{grid-template-columns:1fr}.chipcard dt{margin-top:6px}}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:14px;font-weight:700;margin-top:10px}
+.legend i{display:inline-block;width:16px;height:16px;border:2px solid var(--ink);border-radius:5px;vertical-align:-3px;margin-inline-end:5px}
+/* dependency tower */
+.tower-wrap{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1050px){.tower-wrap{grid-template-columns:minmax(0,1fr) 330px}}
+.tower{position:relative;padding:8px 6px}
+.tower-scroll{min-width:0}.swipe{display:none;margin:0 0 6px;font-weight:800;color:var(--sun)}
+@media(max-width:760px){.tower-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px}.tower{width:720px}.swipe{display:block}}
+.tower svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.tower .lv{position:relative;z-index:1;display:grid;grid-template-columns:5.4em minmax(0,1fr);gap:8px;align-items:center;margin-bottom:26px}
+.tower .lv:last-child{margin-bottom:0}
+.tower .lvname{font:800 13px/1.15 Nunito,sans-serif;color:#bdb4d9;text-transform:uppercase;letter-spacing:.04em}
+.tower .blocks{display:flex;flex-wrap:wrap;gap:8px 10px;justify-content:center}
+.blk{position:relative;min-height:46px;min-width:92px;max-width:150px;padding:5px 10px 4px;border:2.5px solid #0d0b17;border-radius:12px;box-shadow:3px 3px 0 #0d0b17;cursor:pointer;text-align:center;font:800 14px/1.15 Nunito,sans-serif;color:var(--ink);transition:opacity .25s,filter .25s,transform .2s}
+.blk small{display:block;font-weight:600;font-size:11.5px;opacity:.8}
+.blk .em{font-size:18px}
+.blk.dead{filter:grayscale(1);opacity:.42}
+.blk.dead::after{content:"😵";position:absolute;top:-12px;inset-inline-end:-8px;font-size:18px}
+.blk.pulled{opacity:.9;background:transparent!important;border-style:dashed;color:#f4f0ff;box-shadow:none;transform:rotate(-4deg) translateY(-4px)}
+.blk.pulled::after{content:"✋";position:absolute;top:-14px;inset-inline-end:-10px;font-size:20px}
+.blk.hl{outline:3px solid var(--sun);outline-offset:3px}
+.blk.up{outline:3px solid #7dd3fc;outline-offset:3px}
+.blk.down{outline:3px dashed #f0abfc;outline-offset:3px}
+.blk.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-4px) rotate(-2deg)}40%{transform:translateX(4px) rotate(2deg)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.wires path{fill:none;stroke-width:2.6;opacity:.85;transition:opacity .25s}
+.wires path.pw{stroke:#ff9f7d}.wires path.i2c{stroke:#7dd3fc}.wires path.sig{stroke:#c4b5fd}.wires path.usb{stroke:#6ee7b7}.wires path.guard{stroke:#6ee7b7;stroke-dasharray:2 5}
+.wires path.or{stroke-dasharray:7 5}
+.wires path.off{opacity:.12}
+.wires path.dim{opacity:.18}
+.wires path.lit{opacity:1;stroke-width:4}
+.wires path.flow{animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.wires path.hidden{display:none}
+.feat{max-height:640px;overflow:auto}
+.feat ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.feat li button{width:100%;display:grid;grid-template-columns:28px minmax(0,1fr) 24px;gap:6px;align-items:center;text-align:start;border:2px solid #0d0b17;border-radius:10px;background:#3a3460;color:#f4f0ff;padding:5px 8px;cursor:pointer;min-height:44px;font:700 14.5px/1.2 Nunito,sans-serif}
+.feat li button small{display:block;font-weight:600;color:#bdb4d9;font-size:12.5px}
+.feat li button.no{background:#4a2533}
+.feat li button.no small{color:#ffb4c0}
+.feat li button[aria-pressed=true]{outline:3px solid var(--sun)}
+.feat h3{font-size:19px;margin:12px 0 6px;color:var(--sun)}
+.feat h3:first-child{margin-top:0}
+.towerbar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.night .btn{background:#2b2647;color:#f4f0ff;border-color:#0d0b17;box-shadow:3px 3px 0 #0d0b17}
+.night .btn.sun{background:var(--sun);color:var(--ink)}
+.night .btn[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.saybox{min-height:3.2em;margin-top:6px;font-weight:700}
+/* boot */
+.bootgrid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.bootgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.boot-steps li{cursor:pointer;border-radius:12px;padding:4px 6px;transition:background .2s}
+.boot-steps li:hover{background:#0001}
+.boot-steps li b{display:block;font-size:17px}
+.boot-steps li span{font-size:15px;color:var(--mut)}
+.boot-steps li.on{background:var(--card);outline:2.5px solid var(--ink)}
+.boot-steps li.on span{color:var(--ink)}
+.log{min-height:170px;margin-top:12px}
+/* hands */
+.hands .st{text-align:start}
+.hands figure{background:#e9f7ff;border:2.5px solid var(--ink);border-radius:14px;padding:8px}
+/* phone */
+.phone{width:min(100%,360px);margin-inline:auto;background:#1d1a2b;border-radius:38px;padding:14px 12px;box-shadow:var(--sh);border:2.5px solid var(--ink)}
+.phone .scr{background:#f6f6f8;border-radius:26px;overflow:hidden;height:600px;display:flex;flex-direction:column;position:relative;color:#222}
+.phone .url{background:#e4e4ea;margin:10px 10px 6px;border-radius:12px;padding:6px 10px;font:600 14px Nunito,sans-serif;display:flex;gap:6px;align-items:center}
+.phone .pg{flex:1;overflow:auto;padding:4px 10px 70px}
+.phone .ttl{font:800 19px "Baloo Bhaijaan 2",sans-serif;margin:6px 2px}
+.phone .boardpic{border-radius:10px;background:#0f5132;height:92px;display:grid;place-items:center;color:#d1fae5;font-weight:800;margin-bottom:8px;position:relative;overflow:hidden}
+.phone .boardpic .bt{position:absolute;bottom:6px;inset-inline-end:6px;display:flex;gap:4px}
+.phone .boardpic .bt span{background:#ffffffd0;color:#14532d;border-radius:6px;padding:0 6px;font-size:12px}
+.grp{background:#fff;border-radius:10px;margin-bottom:6px;box-shadow:0 1px 2px #0002}
+.grp>button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;width:100%;padding:9px 12px;font-weight:800;cursor:pointer;min-height:44px;align-items:center}
+.grp>button:focus-visible{outline:3px solid var(--grape)}
+.grp .ent{padding:0 12px 10px;display:none;font-size:14px}
+.grp.open .ent{display:block}
+.grp.open>button span:last-child{transform:rotate(90deg)}
+.grp>button span:last-child{transition:transform .2s}
+.ent .e{display:flex;justify-content:space-between;gap:8px;align-items:center;border-top:1px solid #eee;padding:6px 0;min-height:36px}
+.ent .e span:first-child{flex:1}
+.ent .sw{width:38px;height:22px;border-radius:12px;background:#ccc;position:relative;flex:none;cursor:pointer;border:0;padding:0}
+.ent .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.ent .sw.on{background:#2e7dd7}.ent .sw.on::after{left:19px}
+.ent .pb{font:700 12.5px Nunito,sans-serif;border:1.5px solid #2e7dd7;color:#2e7dd7;background:#fff;border-radius:8px;padding:3px 8px;cursor:pointer}
+.ent .val{font-weight:700;color:#555;font-size:13px;text-align:end}
+.ent input[type=range]{width:110px}
+.padbtn{position:absolute;bottom:14px;inset-inline-end:14px;background:#2e7dd7;color:#fff;border:0;border-radius:999px;padding:10px 16px;font:800 15px Nunito,sans-serif;box-shadow:0 3px 8px #0004;cursor:pointer}
+/* wheel setup */
+.wheels{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:420px;margin-inline:auto}
+.wheel{border:2.5px solid var(--ink);border-radius:14px;background:var(--card);padding:10px;text-align:center;box-shadow:3px 3px 0 var(--ink)}
+.wheel svg{width:90px;margin:0 auto}
+.wheel .spin-f{animation:spinf .5s linear infinite}
+.wheel .spin-b{animation:spinb .5s linear infinite}
+@keyframes spinf{to{transform:translateY(-14px)}}
+@keyframes spinb{to{transform:translateY(14px)}}
+.wheel label{display:flex;gap:6px;justify-content:center;align-items:center;font-size:14px;font-weight:700;margin-top:6px;min-height:32px;cursor:pointer}
+.wheel input{width:20px;height:20px;accent-color:var(--grape)}
+.wheel .res{font-size:14px;font-weight:800;min-height:1.4em}
+/* drive sim */
+.sim{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.sim{grid-template-columns:minmax(0,1fr) 300px}}
+.arena{position:relative;border:2.5px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:var(--sh);background:#f2e8d5}
+.arena canvas{display:block;width:100%;height:auto;touch-action:none}
+.arena .hud{position:absolute;top:8px;inset-inline:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none;font:800 14px Nunito,sans-serif}
+.arena .hud span{background:#1d1a2bd9;color:#fff;border-radius:999px;padding:2px 10px}
+.arena .dbar{position:absolute;inset-inline:0;bottom:0;height:8px;background:#0002}
+.arena .dbar i{display:block;height:100%;width:0;transition:width .1s}
+.joy{width:200px;height:200px;border-radius:50%;background:#2b2647;border:2.5px solid var(--ink);position:relative;margin:4px auto;touch-action:none;cursor:grab;box-shadow:inset 0 0 0 10px #ffffff10}
+.joy .knob{position:absolute;width:76px;height:76px;border-radius:50%;background:var(--sky);border:2.5px solid var(--ink);left:62px;top:62px;box-shadow:0 4px 0 #0005}
+.joy .cross{position:absolute;inset:0;pointer-events:none}
+.ctl label{display:block;font-weight:800;font-size:15px;margin-top:10px}
+.ctl input[type=range]{width:100%;accent-color:var(--coral)}
+.ctl .tg{display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px;margin-top:8px;cursor:pointer;min-height:32px}
+.ctl .tg input{width:20px;height:20px;accent-color:var(--mint)}
+.readout{font:700 14px/1.5 ui-monospace,Menlo,monospace;background:#14121f;color:#e9e6f5;border-radius:10px;padding:8px 10px;margin-top:10px;white-space:pre-wrap}
+/* buttons section */
+.hw-btn{width:120px;height:120px;border-radius:24px;background:#2d3034;border:3px solid var(--ink);display:grid;place-items:center;margin:8px auto;cursor:pointer;box-shadow:0 7px 0 var(--ink);transition:transform .08s,box-shadow .08s;touch-action:none;user-select:none;-webkit-user-select:none}
+.hw-btn i{width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#bbb 60%,#888);border:3px solid #111;display:block}
+.hw-btn.down{transform:translateY(6px);box-shadow:0 1px 0 var(--ink)}
+.hw-btn:focus-visible{outline:4px solid var(--grape);outline-offset:4px}
+.holdbar{position:relative;height:34px;border:2.5px solid var(--ink);border-radius:10px;overflow:hidden;display:flex;margin-top:10px;font:800 11.5px/1.1 Nunito,sans-serif}
+.holdbar span{display:grid;place-items:center;text-align:center;border-inline-end:2px solid var(--ink);padding:0 2px}
+.holdbar span:last-of-type{border:0}
+.holdbar .needle{position:absolute;top:0;bottom:0;width:4px;background:var(--ink);left:0}
+.mini-oled{background:#05070c;color:#9ee7ff;border-radius:8px;border:2.5px solid var(--ink);font:700 15px/1.35 ui-monospace,Menlo,monospace;padding:8px 10px;min-height:76px;text-align:center;margin-top:10px;display:grid;place-items:center}
+/* demos */
+.demogrid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.demogrid{grid-template-columns:330px minmax(0,1fr)}}
+.demolist{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;align-content:start}
+.demolist button{display:flex;gap:8px;align-items:center;min-height:52px;border:2.5px solid var(--ink);border-radius:12px;background:var(--card);font:800 15px Nunito,sans-serif;cursor:pointer;padding:4px 10px;box-shadow:2px 2px 0 var(--ink);text-align:start}
+.demolist button .em{font-size:24px}
+.demolist button[aria-pressed=true]{background:var(--sun);transform:translate(2px,2px);box-shadow:none}
+.theatre{border:2.5px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:var(--sh);background:#f2e8d5;position:relative}
+.theatre canvas{display:block;width:100%;height:auto}
+.theatre .st{position:absolute;top:8px;inset-inline-start:8px;background:#1d1a2bd9;color:#fff;border-radius:999px;padding:2px 12px;font:800 14px Nunito,sans-serif}
+.needs{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.needs span{border:2px solid var(--ink);border-radius:999px;padding:0 10px;font-weight:800;font-size:14px;background:var(--card)}
+/* turtle */
+.tt{display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.tt{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}}
+.tt textarea{width:100%;min-height:120px;font:700 17px/1.5 ui-monospace,Menlo,monospace;border:2.5px solid var(--ink);border-radius:12px;padding:10px;background:#fffef8;resize:vertical}
+.tt select{min-height:44px;border:2.5px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800;background:var(--card)}
+.ttpaper{border:2.5px solid var(--ink);border-radius:16px;overflow:hidden;background:#fffef8;box-shadow:var(--sh)}
+.ttpaper canvas{display:block;width:100%;height:auto}
+.cmds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;margin-top:12px}
+.cmds div{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:6px 10px;font-size:14.5px}
+.cmds code{background:var(--sun)}
+/* simon */
+.simon{position:relative;width:min(100%,380px);aspect-ratio:1;margin:0 auto}
+.simon .pad{position:absolute;width:44%;height:44%;border:3px solid var(--ink);cursor:pointer;transition:filter .08s,transform .08s;filter:brightness(.55) saturate(.8);box-shadow:4px 4px 0 var(--ink)}
+.simon .pad.lit{filter:brightness(1.25) saturate(1.2);transform:scale(1.03)}
+.simon .pad:focus-visible{outline:4px solid var(--grape);outline-offset:3px}
+.simon .p0{left:0;top:0;background:#22c55e;border-radius:60% 12px 12px 12px}
+.simon .p1{right:0;top:0;background:#ef4444;border-radius:12px 60% 12px 12px}
+.simon .p2{right:0;bottom:0;background:#facc15;border-radius:12px 12px 60% 12px}
+.simon .p3{left:0;bottom:0;background:#3b82f6;border-radius:12px 12px 12px 60%}
+.simon .mid{position:absolute;left:31%;top:31%;width:38%;height:38%;border-radius:22px;background:#1f7a4d;border:3px solid var(--ink);display:grid;place-items:center;text-align:center;color:#fff;font:800 15px/1.2 Nunito,sans-serif;z-index:2;padding:6px}
+.simon .mid b{display:block;font:800 30px/1 "Baloo Bhaijaan 2",sans-serif}
+/* lights */
+.lightbox{background:#121019;border:2.5px solid var(--ink);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+.lightbox canvas{display:block;width:100%;height:auto}
+.meter{height:22px;border:2.5px solid var(--ink);border-radius:999px;background:var(--card);overflow:hidden;position:relative;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--mint);transition:width .2s,background .2s}
+.meter .lim{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--coral)}
+.radios{display:flex;flex-wrap:wrap;gap:6px}
+.radios label{border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-weight:700;font-size:14px;cursor:pointer;background:var(--card);min-height:34px;display:inline-flex;align-items:center;gap:4px}
+.radios input{accent-color:var(--grape)}
+.night select.big,.night .radios label{color:var(--ink)}
+.simon .pad{display:grid;padding:9%;font:800 30px/1 "Baloo Bhaijaan 2",sans-serif;color:#fff;text-shadow:0 2px 0 #0007}
+.simon .p0{place-items:start start}.simon .p1{place-items:start end}.simon .p2{place-items:end end}.simon .p3{place-items:end start}
+select.big{min-height:46px;border:2.5px solid var(--ink);border-radius:12px;padding:4px 10px;font-weight:800;background:var(--card);max-width:100%}
+/* eyes */
+.oleds{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.oled{background:#141821;border:3px solid var(--ink);border-radius:12px;padding:10px 8px 16px;box-shadow:var(--sh);position:relative}
+.oled::after{content:"";position:absolute;bottom:4px;left:50%;width:46px;height:6px;margin-left:-23px;border-radius:3px;background:#2a3140}
+.oled canvas{display:block;width:min(42vw,256px);height:auto;image-rendering:pixelated;background:#000}
+.moods{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+/* senses */
+.sense{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+.sense .card h3{display:flex;gap:8px;align-items:center}
+.sense canvas{width:100%;height:auto;display:block;border-radius:12px;border:2px solid var(--ink);background:#fffef8}
+.sense input[type=range]{width:100%;accent-color:var(--grape)}
+.bigread{font:800 30px/1.1 "Baloo Bhaijaan 2",sans-serif}
+/* safety */
+.rules{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.rules .card{padding:14px}
+.rules .n{font:800 34px/1 "Baloo Bhaijaan 2",sans-serif;color:var(--coral)}
+.rules .ic{font-size:30px;float:inline-end}
+/* trouble */
+details.tr{background:var(--card);border:2.5px solid var(--ink);border-radius:14px;margin-bottom:10px;box-shadow:3px 3px 0 var(--ink)}
+details.tr summary{cursor:pointer;padding:12px 14px;font-weight:800;list-style:none;display:flex;gap:10px;align-items:center;min-height:48px}
+details.tr summary::-webkit-details-marker{display:none}
+details.tr summary::before{content:"＋";display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--sun);border:2px solid var(--ink)}
+details.tr[open] summary::before{content:"－";background:var(--mint)}
+details.tr .body{padding:0 16px 12px 52px}
+details.tr .body ol,details.tr .body ul{margin:4px 0;padding-inline-start:20px}
+.cols2{columns:2 380px;column-gap:16px}
+.cols2>*{break-inside:avoid}
+/* glossary */
+dl.gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin:0}
+dl.gl div{background:var(--card);border:2.5px solid var(--ink);border-radius:14px;padding:10px 14px}
+dl.gl dt{font:800 19px "Baloo Bhaijaan 2",sans-serif}
+dl.gl dd{margin:2px 0 0;font-size:15.5px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-weight:800;z-index:50;transition:transform .25s}
+.toast.show{transform:translateX(-50%)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="hero band" id="top">
+ <div class="in grid2">
+  <div>
+   <span class="kicker">For makers aged 12 and up · NEO robot firmware</span>
+   <h1>Wake up <span>NEO</span></h1>
+   <p class="lead">NEO is a robot board full of chips, and on its own it does nothing. The <b>firmware</b> is the program that wakes it up. It drives the wheels, opens the eyes, plays tunes, lights 24 LEDs and sends what the camera sees to your phone.</p>
+   <div class="chips">
+    <span class="chip">🧠 ESP32-CAM brain</span><span class="chip">🛞 4 wheels</span><span class="chip">👀 2 screen eyes</span><span class="chip">🌈 24 LEDs</span><span class="chip">📷 camera</span><span class="chip">🎮 11 demos</span>
+   </div>
+   <div class="row" style="margin-top:18px">
+    <button class="btn go" id="heroTune">🎵 Play the wake-up tune</button>
+    <button class="btn" id="heroFace">😊 Change face</button>
+   </div>
+   <p class="tip" style="margin-top:18px"><b>Good to know:</b> this firmware builds without errors and passes its computer test, but nobody has tried it on a real NEO yet. You may be the first! Write down what works and what doesn't.</p>
+  </div>
+  <figure>
+   <div id="heroBotBox"></div>
+   <figcaption>NEO from the front. The two screens are its eyes, and the camera sits between them like a nose.</figcaption>
+  </figure>
+ </div>
+</header>
+<nav class="scroll" aria-label="Sections">
+ <a href="#fw">Firmware</a><a href="#chips">Chips</a><a href="#deps">Who needs whom</a><a href="#wake">Wake up</a><a href="#install">Install</a><a href="#page">Web page</a><a href="#wheels">Wheel setup</a><a href="#drive">Drive</a><a href="#buttons">Buttons</a><a href="#demos">Demos</a><a href="#turtle">Turtle</a><a href="#simon">Simon</a><a href="#lights">Lights</a><a href="#eyes">Eyes</a><a href="#senses">Senses</a><a href="#safety">Safety</a><a href="#help">Help</a><a href="#words">Words</a>
+ <a href="#" id="soundBtn" role="button" aria-pressed="true" style="margin-inline-start:auto">🔊 Sound on</a>
+</nav>
+<main>
+
+<section class="band" id="fw">
+ <div class="in">
+  <span class="kicker">Part 1</span>
+  <h2>What is firmware?</h2>
+  <p class="lead">Your body has muscles, eyes and a voice, and your brain tells them what to do. NEO is the same. The chips are its body, and the firmware is the list of instructions its brain follows. It is called <i>firm</i>ware because it stays inside the chip, even when the power is off.</p>
+  <div class="flow" style="margin-top:20px" id="flow">
+   <div class="card st"><div class="big">✍️</div><b>Someone writes it</b><small>A recipe file (<code>.yaml</code>) and helper files (<code>.h</code>), in plain text.</small></div>
+   <div class="card st"><div class="big">⚙️</div><b>ESPHome builds it</b><small>It turns the text into machine code: one file full of ones and zeros.</small></div>
+   <div class="card st"><div class="big">🔌</div><b>A cable copies it</b><small>Into the <b>flash memory</b> of the ESP32. Think of a USB stick inside the brain.</small></div>
+   <div class="card st"><div class="big">🤖</div><b>NEO runs it</b><small>Every time you switch it on, it starts again from the beginning.</small></div>
+  </div>
+  <div class="grid2 top" style="margin-top:26px">
+   <div class="card">
+    <h3>📁 What is in the <code>firmware</code> folder</h3>
+    <ul class="files" style="margin-top:10px">
+     <li><code>4wd_camera_robot_neo.yaml</code><span>The recipe: which chips, which pins, and every button on the web page.</span></li>
+     <li><code>neo_board.h</code><span>Talks to the chips: motors, servos, buttons, power, battery, gyro, sonar.</span></li>
+     <li><code>neo_robot.h</code><span>Driving, safety, the demos, and what the robot's buttons do.</span></li>
+     <li><code>neo_lights.h</code><span>The 24 LEDs.</span></li>
+     <li><code>neo_eyes.h</code> · <code>neo_ui.h</code><span>The eyes and the two screens.</span></li>
+     <li><code>neo_vision.h</code><span>The camera picture.</span></li>
+     <li><code>neo_games.h</code><span>Turtle, Morse and Simon.</span></li>
+     <li><code>drive.js</code><span>The 🎮 Drive pad on the web page.</span></li>
+     <li><code>launch.sh</code><span>Your helper. It installs the tools, builds the firmware, copies it onto NEO and opens the page.</span></li>
+    </ul>
+   </div>
+   <div class="card sunb">
+    <h3>🧩 A board that is only half soldered?</h3>
+    <p>No problem. When NEO starts, the firmware checks which chips are there. A missing chip only switches off <b>its own</b> jobs, and everything else still works. The web page lists what is missing, under 🧰 Test → <b>Missing parts</b>.</p>
+    <p>The firmware also keeps looking for missing chips while it runs, one chip every 0.6 seconds. Solder in a chip later, restart NEO, and it gets found.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band skyb" id="chips">
+ <div class="in">
+  <span class="kicker">Part 2</span>
+  <h2>Meet the chip team</h2>
+  <p class="lead">Every black rectangle on the board is a chip with one job. Tap a chip on the map or a name below. You'll see what it does, why NEO needs it, and which other parts it depends on.</p>
+  <div class="grid2 top" style="margin-top:18px">
+   <figure>
+    <div class="stage chipmap" style="background:#174d33" id="chipMap"></div>
+    <figcaption>A simple map of the real board, seen from the top. The front, with the eyes, is at the top, and the USB sockets are at the back.</figcaption>
+    <div class="legend" id="famLegend"></div>
+   </figure>
+   <div class="card chipcard" id="chipCard" aria-live="polite"></div>
+  </div>
+  <div class="chiprow" id="chipRow"></div>
+
+  <div class="grid2 top" style="margin-top:34px">
+   <div>
+    <h3 style="font-size:28px">Two wires, many chips: the I²C bus</h3>
+    <p>The ESP32-CAM has very few free pins, because the camera uses most of them. So the brain talks to its helpers over just <b>two wires</b>: SDA, the data wire (IO14), and SCL, the clock wire (IO15). Every helper listens to every message, but each one has its own <b>address</b>, like a house number. Only the chip whose address is called answers.</p>
+    <p>Here's the tricky part. Both eye screens have the <b>same</b> address, 0x3C, so they would both answer at once. The PCA9546A fixes that: it is a switch that connects only one screen at a time. Call 0x3C first, then call it again after opening a channel.</p>
+    <div class="row" id="busBtns"></div>
+    <p class="saybox" id="busSay">Pick an address to call.</p>
+   </div>
+   <figure>
+    <div class="stage" id="busBox" style="background:#fffef8"></div>
+    <figcaption>The I²C bus: 2 wires, 6 chips, and 2 screens behind a switch.</figcaption>
+   </figure>
+  </div>
+ </div>
+</section>
+
+<section class="band night" id="deps">
+ <div class="in">
+  <span class="kicker">Part 3</span>
+  <h2>Who needs whom?</h2>
+  <p class="lead">The parts are stacked like a tower. Energy is at the bottom, the brain is in the middle, and the things you see and hear are at the top. Each block rests on the blocks below it. Pull one out and see what falls!</p>
+  <p class="mut" style="max-width:80ch">👆 Tap a block to <b>pull it out</b>, and tap it again to put it back. 🔍 Point at a block, or tab to it, to see what it <b style="color:#7dd3fc">needs</b> and who <b style="color:#f0abfc">needs it</b>. ✅ Tap something NEO can do, in the list, to light up every part it needs.</p>
+  <div class="towerbar" id="towerBar">
+   <button class="btn" data-pre="fw">No firmware</button>
+   <button class="btn" data-pre="cellonly">Cell only, no USB</button>
+   <button class="btn" data-pre="guard">Battery guard asleep</button>
+   <button class="btn" data-pre="xl">No XL9535</button>
+   <button class="btn" data-pre="sonar">Sonar only, no laser</button>
+   <button class="btn sun" data-pre="reset">↺ Put everything back</button>
+   <button class="btn" id="pwToggle" aria-pressed="false">⚡ Show all power wires</button>
+  </div>
+  <div class="legend" style="color:#f4f0ff">
+   <span><i style="background:#ff9f7d"></i>power</span><span><i style="background:#7dd3fc"></i>I²C bus (2 wires)</span><span><i style="background:#c4b5fd"></i>one signal wire</span><span><i style="background:#6ee7b7"></i>USB</span><span>- - - one of them is enough</span><span>· · · protects</span>
+  </div>
+  <p class="saybox" id="towerSay" aria-live="polite">Everything is in place. NEO can do everything on the list.</p>
+  <div class="tower-wrap">
+   <div class="tower-scroll"><p class="swipe">👉 Swipe sideways to see the whole tower.</p><div class="tower" id="tower"><svg class="wires" id="wires" aria-hidden="true"></svg></div></div>
+   <div class="card feat" id="feat"></div>
+  </div>
+  <div class="cards" style="margin-top:30px">
+   <div class="card"><h3>⚡ Power comes first</h3><p>Pull out the 3.3 V maker and almost every block falls. If a board looks dead, check the power before anything else. The <a href="https://abourdim.github.io/4wd_camera_robot_neo/assembly/power.html">power page</a> shows you how.</p></div>
+   <div class="card"><h3>🔁 Some parts have a stand-in</h3><p>There are two distance sensors, and one is enough. No light sensor? The camera can guess how bright it is. Dashed wires mean "any one of these".</p></div>
+   <div class="card"><h3>🛡️ Some chips are bodyguards</h3><p>Pull out the USBLC6 or the charger, and NEO still drives. Their job is to protect the USB port and fill the battery.</p></div>
+   <div class="card"><h3>✨ The firmware is a block too</h3><p>With no firmware, every chip has power, but nobody gives orders. On a board with the push button SW2, NEO also switches off as soon as you let go.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="wake">
+ <div class="in">
+  <span class="kicker">Part 4</span>
+  <h2>How NEO wakes up</h2>
+  <p class="lead">From your finger on the button to "Ready" takes a few seconds. Go through it one step at a time, or press Play.</p>
+  <div class="bootgrid" style="margin-top:16px">
+   <div>
+    <div class="stage" id="bootBotBox" style="background:#fffef8"></div>
+    <div class="term log" id="bootLog" aria-live="polite"></div>
+    <p class="mut" style="font-size:14px">The black box shows messages NEO sends over USB, shortened. You can watch them with <code>./launch.sh robot logs</code>. Lines starting with # are notes from us.</p>
+   </div>
+   <div>
+    <div class="row" style="margin-bottom:14px">
+     <button class="btn go" id="bootPlay">▶ Play</button>
+     <button class="btn" id="bootPrev">◀ Back</button>
+     <button class="btn" id="bootNext">Next ▶</button>
+    </div>
+    <ol class="steps boot-steps" id="bootSteps">
+     <li><div><b>Press SW2 and keep holding</b><span>The power switch Q1 opens. VSYS appears, the AP2112K makes 3.3 V from it, and every chip gets power.</span></div></li>
+     <li><div><b>The brain starts</b><span>The ESP32 checks its <a href="https://abourdim.github.io/4wd_camera_robot_neo/assembly/strapping.html">strapping pins</a>, then loads the firmware from its flash memory.</span></div></li>
+     <li><div><b>Motors off, first thing</b><span>The PCA9685 can remember old motor orders, so the firmware switches every motor output off before doing anything else.</span></div></li>
+     <li><div><b>Roll call on the I²C bus</b><span>The brain calls each helper by its address: 0x20, 0x71, 0x40, 0x48, 0x68 and so on. A chip that doesn't answer is marked missing, and called again later.</span></div></li>
+     <li><div><b>Hold on!</b><span>The XL9535 turns on pin P07, the power hold. From now on NEO keeps itself switched on. Keep pressing until the four notes, to be sure.</span></div></li>
+     <li><div><b>Four notes</b><span>C, E, G and high C. You can let go of SW2 now. The eyes open, happy for 5 seconds.</span></div></li>
+     <li><div><b>Battery gauge</b><span>For 6 seconds, the rings show how full the battery is, from red (empty) to green (full).</span></div></li>
+     <li><div><b>Wi-Fi and camera</b><span>The ring centres breathe blue while NEO looks for Wi-Fi and turn green once it's connected. If the camera missed its first start, NEO tries again, up to 3 times.</span></div></li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band mintb" id="install">
+ <div class="in">
+  <span class="kicker">Part 5</span>
+  <h2>Put the firmware on NEO</h2>
+  <p class="lead">The first time, you use a cable. After that, you can send updates over Wi-Fi.</p>
+  <div class="cards" style="margin-top:16px">
+   <div class="card"><h3>💻 A computer</h3><p>One with a bash terminal: Linux, macOS, or Windows with Git Bash. It needs internet the first time, to download the tools.</p></div>
+   <div class="card"><h3>🔌 A USB-C data cable</h3><p>Plug it into <b>J4</b>, not J2. J2 only charges. Watch out: some cables can only charge, too.</p></div>
+   <div class="card"><h3>📶 Wi-Fi name and password</h3><p>The Wi-Fi must be <b>2.4 GHz</b>. The ESP32 can't see 5 GHz networks.</p></div>
+   <div class="card"><h3>🍪 A snack</h3><p>The first build takes 5 to 15 minutes, while your computer downloads its tools.</p></div>
+  </div>
+  <div class="grid2 top" style="margin-top:26px">
+   <div>
+    <h3 style="font-size:26px">1 · Type one command</h3>
+    <p>Open a terminal in the <code>firmware</code> folder and type:</p>
+    <pre class="term" style="min-height:0"><span class="g">./launch.sh robot</span></pre>
+    <p>The helper asks for your Wi-Fi, checks the recipe, builds the firmware, and then asks you to get NEO ready. Here's what you'll see:</p>
+    <div class="row"><button class="btn" id="termReplay">↺ Replay</button><button class="btn" id="termSkip">⏩ Show all</button></div>
+   </div>
+   <div class="term" id="term" aria-label="What the terminal shows"></div>
+  </div>
+  <h3 style="font-size:26px;margin-top:34px">2 · The finger dance (boards with the push button SW2)</h3>
+  <p>Your board has no automatic reset, so the computer can't put NEO into "receive new firmware" mode on its own. Your fingers do it.</p>
+  <div class="grid2 top hands" style="margin-top:12px">
+   <figure>
+    <div id="danceBox"></div>
+    <figcaption>SW1 is the small BOOT button. SW2 is the big power button.</figcaption>
+   </figure>
+   <div>
+    <div class="row" style="margin-bottom:12px"><button class="btn go" id="dancePlay">▶ Play</button><button class="btn" id="dancePrev">◀ Back</button><button class="btn" id="danceNext">Next ▶</button></div>
+    <ol class="steps" id="danceSteps">
+     <li><div><b>Plug the cable into J4.</b></div></li>
+     <li><div><b>Hold BOOT (SW1) down.</b></div></li>
+     <li><div><b>Press SW2 and keep holding it.</b> NEO wakes up in download mode and waits for the new firmware.</div></li>
+     <li><div><b>Let go of BOOT, but keep holding SW2!</b></div></li>
+     <li><div><b>Press Enter on the computer.</b> Wait for ✅ Flashed! 🎉</div></li>
+     <li><div><b>Let go of SW2.</b> NEO switches off.</div></li>
+     <li><div><b>Press SW2 again, this time without BOOT,</b> and hold it until you hear the four notes.</div></li>
+    </ol>
+   </div>
+  </div>
+  <div class="cards" style="margin-top:22px">
+   <div class="card"><h3>🤔 Why hold SW2 the whole time?</h3><p>In download mode the firmware isn't running, so nothing holds the power on. The USB chip CH340C also runs from 3.3 V: no power, no USB port.</p></div>
+   <div class="card"><h3>🧭 Got the slide switch SW3 instead?</h3><p>Switch it OFF, hold BOOT, switch it ON, then let go of BOOT. Your hands are free after that.</p></div>
+   <div class="card"><h3>📡 Next time: over Wi-Fi</h3><p><code>./launch.sh robot ota</code> sends the new firmware through the air. Lift the wheels off the table first, because NEO stops and restarts.</p></div>
+  </div>
+  <details class="tr" style="margin-top:22px"><summary>The robot menu: <code>./launch.sh</code>, then 2</summary><div class="body">
+<pre class="term" style="min-height:0">🤖 Robot firmware
+ 1  🚀 First time: Wi-Fi, compile, flash over USB
+ 2  📡 Update over Wi-Fi
+ 3  🌐 Open the web page
+ 4  🎮 Start a demo
+ 5  📜 Watch the messages
+ 6  📶 Set Wi-Fi
+ 7  🧪 Check config
+ 8  🛠️  Compile
+ 9  🔌 Flash over USB
+ 0  ↩️  Back
+Pick a number: </pre></div></details>
+ </div>
+</section>
+
+<section class="band" id="page">
+ <div class="in">
+  <span class="kicker">Part 6</span>
+  <h2>NEO's own web page</h2>
+  <p class="lead">NEO makes its own web page. You don't need an app or the internet: your phone and NEO just have to be on the same Wi-Fi.</p>
+  <div class="grid2 top" style="margin-top:16px">
+   <figure>
+    <div class="phone"><div class="scr">
+     <div class="url">🔒 <span>neo-robot.local</span></div>
+     <div class="pg" id="phonePg"></div>
+     <button class="padbtn" id="padBtn">🎮 Drive pad</button>
+    </div></div>
+    <figcaption>This is a drawing of the page, not a screenshot, so on your phone it may look a little different. Tap a group to open it.</figcaption>
+   </figure>
+   <div>
+    <ol class="steps">
+     <li><div><b>Join the same Wi-Fi as NEO.</b></div></li>
+     <li><div><b>Open <code>neo-robot.local</code></b> in your browser, or run <code>./launch.sh robot open</code> on the computer.</div></li>
+     <li><div><b>Page not found?</b> Switch "Eyes" off: the screens then show NEO's IP address, a number like 192.168.1.57. Type that number instead.</div></li>
+     <li><div><b>NEO can't find your Wi-Fi?</b> After a while it makes its own network, called <b>neo-robot fallback</b>. Join that network and choose your Wi-Fi again.</div></li>
+     <li><div><b>Do the Wheel setup first</b>, just below.</div></li>
+    </ol>
+    <p class="tip" style="margin-top:16px"><b>⚠️ No password!</b> Anyone on the same Wi-Fi can drive NEO and watch its camera. Use it at home or in class, never on a public Wi-Fi.</p>
+    <div class="card" style="margin-top:16px">
+     <h3>📺 Camera only</h3>
+     <p><code>neo-robot.local:8080</code> shows live video, for one viewer at a time.<br><code>neo-robot.local:8081</code> shows a single photo.</p>
+     <p class="mut" style="font-size:15px">The Drive pad turns the video on only while the pad is open, so it doesn't steal the one viewer place from you.</p>
+    </div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band grapeb" id="wheels">
+ <div class="in">
+  <span class="kicker">Part 7</span>
+  <h2>Wheel setup: make all four go forward</h2>
+  <p class="lead">A motor can easily end up soldered "backwards". That's no problem, because the firmware can flip each one. Lift NEO so the wheels spin in the air, then press <b>Try</b> on each wheel. If it turns backwards, tick <b>reversed</b>.</p>
+  <div class="grid2" style="margin-top:16px">
+   <div class="wheels" id="wheelGame"></div>
+   <div>
+    <p class="bigread" id="wheelScore">0 / 4 wheels go forward</p>
+    <p>This pretend NEO has its motors wired at random. Fix it!</p>
+    <button class="btn" id="wheelNew">🔀 New robot</button>
+    <p class="tip" style="margin-top:16px"><b>On the real page:</b> 🛞 Wheel setup → "Try front left" spins that wheel at 60 % for 1 second, and "Front left reversed" flips it. If a wheel only hums, raise "Wheels start turning at" (22 % at first).</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="drive">
+ <div class="in">
+  <span class="kicker">Part 8</span>
+  <h2>Try the Drive pad</h2>
+  <p class="lead">This is a pretend arena. Drag the blue knob, or tap the arena and use the arrow keys (space = stop). Like the real one, this NEO brakes by itself before walls.</p>
+  <div class="sim" style="margin-top:16px">
+   <div>
+    <div class="arena" id="arena" tabindex="0" aria-label="Drive arena. Arrow keys drive, space stops.">
+     <canvas id="arenaCv" width="900" height="560"></canvas>
+     <div class="hud"><span id="hudStatus">Ready</span><span id="hudRead">📏 — cm 🔋 76 %</span></div>
+     <div class="dbar"><i id="dbar"></i></div>
+    </div>
+    <div class="readout" id="driveRead"></div>
+   </div>
+   <div class="card ctl">
+    <div class="joy" id="joy" aria-label="Joystick"><svg class="cross" viewBox="0 0 200 200"><path d="M100 18v164M18 100h164" stroke="#ffffff22" stroke-width="2"/></svg><div class="knob" id="knob"></div></div>
+    <label for="spd">Speed: <span id="spdV">60</span> %</label>
+    <input type="range" id="spd" min="20" max="100" step="5" value="60">
+    <div class="row" style="margin-top:6px"><button class="btn" data-sp="35">Slow 🐢</button><button class="btn" data-sp="60">Normal</button><button class="btn" data-sp="100">Turbo 🚀</button></div>
+    <label class="tg"><input type="checkbox" id="optBrake" checked> Brake for obstacles</label>
+    <label class="tg"><input type="checkbox" id="optBump" checked> Bumpers stop the robot</label>
+    <div class="row" style="margin-top:10px"><button class="btn" id="hornBtn">📣 Horn</button><button class="btn" id="lostBtn">📶 Wi-Fi drops</button><button class="btn" id="arenaReset">↺</button></div>
+   </div>
+  </div>
+  <div class="cards" style="margin-top:22px">
+   <div class="card"><h3>🛑 Slow, then stop</h3><p>Closer than <b>45 cm</b>, NEO slows down. Closer than <b>12 cm</b>, it won't go forward at all. This only applies to driving forward.</p></div>
+   <div class="card"><h3>💥 Bumpers</h3><p>A pressed bumper blocks only its own direction. Bump the front and you can still back away.</p></div>
+   <div class="card"><h3>⏱️ Let go = stop</h3><p>The Drive pad keeps sending your knob position up to 8 times a second. If no order arrives for <b>1 second</b>, NEO stops by itself.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band sunb" id="buttons">
+ <div class="in">
+  <span class="kicker">Part 9</span>
+  <h2>The buttons on NEO</h2>
+  <p class="lead">You don't always need a phone. Press and hold the grey buttons below, the same way you would on the robot.</p>
+  <div class="cards" style="margin-top:16px">
+   <div class="card">
+    <h3>USER1 · SW4</h3><p><b>Choose a demo.</b> Each press picks the next one, and it starts 2 seconds after your last press. Press it while a demo runs to stop.</p>
+    <div class="hw-btn" id="u1" tabindex="0" role="button" aria-label="USER1 button"><i></i></div>
+    <div class="mini-oled" id="u1scr">Ready</div>
+   </div>
+   <div class="card">
+    <h3>USER2 · SW5</h3><p><b>One button, four jobs.</b> What happens depends on how long you hold it.</p>
+    <div class="hw-btn" id="u2" tabindex="0" role="button" aria-label="USER2 button"><i></i></div>
+    <div class="holdbar" id="u2bar"><span style="width:7%;background:#ffd9cf">📣</span><span style="width:18%;background:#ffe08a">🌈</span><span style="width:75%;background:#c9f2e6">🧰 quick test</span><i class="needle" id="u2n"></i></div>
+    <p class="mut" style="font-size:13px;margin:4px 0 0">under 0.7 s · 0.7–2.5 s · 2.5–10 s (over 10 s: nothing)</p>
+    <p class="saybox" id="u2say">Press and hold…</p>
+   </div>
+   <div class="card">
+    <h3>POWER · SW2</h3><p><b>Hold for 2 seconds to switch off.</b> The press that switched NEO on doesn't count, so let go first.</p>
+    <div class="hw-btn" id="pw" tabindex="0" role="button" aria-label="Power button SW2"><i></i></div>
+    <div class="meter" style="margin-top:12px"><i id="pwbar" style="width:0"></i></div>
+    <p class="saybox" id="pwsay">NEO is on. Hold to switch off.</p>
+   </div>
+  </div>
+  <p class="tip" style="margin-top:18px"><b>And the others?</b> The four <b>bumpers</b> (SW6–SW9) tell NEO it hit something. <b>BOOT</b> (SW1) is only for putting new firmware on NEO.</p>
+ </div>
+</section>
+
+<section class="band" id="demos">
+ <div class="in">
+  <span class="kicker">Part 10</span>
+  <h2>Eleven demos</h2>
+  <p class="lead">Start a demo with USER1 or on the web page (🎮 Demo → Demo mode). Here you can watch a pretend version of each one.</p>
+  <div class="demogrid" style="margin-top:16px">
+   <div class="demolist" id="demoList"></div>
+   <div>
+    <div class="theatre"><canvas id="demoCv" width="900" height="500"></canvas><div class="st" id="demoSt">Pick a demo</div></div>
+    <div class="card" style="margin-top:16px" id="demoInfo"></div>
+   </div>
+  </div>
+  <h3 style="font-size:26px;margin-top:34px">More tricks</h3>
+  <div class="cards" style="margin-top:10px">
+   <div class="card"><h3>📸 Photo booth</h3><p>It counts down 3‑2‑1 on the rings and screens, flashes every LED white, then shows your photo in black and white on both eyes for 6 seconds.</p></div>
+   <div class="card"><h3>🙈 Peekaboo</h3><p>Cover the camera with your hand for a moment, then take your hand away. NEO looks surprised, then happy, and giggles.</p></div>
+   <div class="card"><h3>📟 Morse</h3><p>NEO can send a message in beeps and flashes ("SOS HELLO"), or read the dots and dashes you tap on USER2.</p></div>
+   <div class="card"><h3>🕐 Clock</h3><p>When nothing is happening, the eyes become a clock for 5 seconds out of every 30: hours on one screen, minutes on the other.</p></div>
+   <div class="card"><h3>🧰 Quick test</h3><p>It checks 10 things (buttons, motors, battery, gyro, distance, eyes, camera, memory, Wi-Fi, temperature), then shows PASS or FAIL.</p></div>
+   <div class="card"><h3>👀 Eyes follow you</h3><p>When NEO stands still, wave in front of the camera and its eyes follow your hand.</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band coralb" id="turtle">
+ <div class="in">
+  <span class="kicker">Part 11</span>
+  <h2>Turtle: program NEO's path</h2>
+  <p class="lead">Type commands, press Run, and watch the path appear. The real NEO understands exactly the same language (🐢 Turtle on the web page).</p>
+  <div class="tt" style="margin-top:16px">
+   <div>
+    <label for="ttProg" style="font-weight:800">Turtle program</label>
+    <textarea id="ttProg" spellcheck="false" maxlength="255">REPEAT 4 [F30 R90]</textarea>
+    <div class="row" style="margin-top:8px">
+     <select id="ttEx" aria-label="Examples"><option value="">Pick an example…</option></select>
+     <button class="btn go" id="ttRun">▶ Run</button>
+     <button class="btn" id="ttStop">■ Stop</button>
+     <label class="tg" style="display:flex;gap:6px;align-items:center;font-weight:700"><input type="checkbox" id="ttFast" checked> fast</label>
+    </div>
+    <p class="saybox" id="ttSay" aria-live="polite">Turtle status: ready</p>
+    <div class="cmds">
+     <div><code>F 30</code> forward 30 cm<br><small>also FD, FORWARD</small></div>
+     <div><code>B 20</code> back 20 cm<br><small>also BK, BACK</small></div>
+     <div><code>L 90</code> / <code>R 90</code> turn left/right 90°<br><small>also LT, LEFT, RT, RIGHT</small></div>
+     <div><code>W 500</code> wait 500 ms<br><small>also WAIT</small></div>
+     <div><code>BEEP</code> a short beep</div>
+     <div><code>SPEED 50</code> speed 20–100 %</div>
+     <div><code>REPEAT 4 [ … ]</code> do it 4 times<br><small>repeats can sit inside repeats</small></div>
+     <div><b>Limits:</b> 255 letters, 400 steps once the repeats are unrolled.</div>
+    </div>
+   </div>
+   <figure>
+    <div class="ttpaper"><canvas id="ttCv" width="800" height="600"></canvas></div>
+    <figcaption>One grid square = 10 cm. Without the gyro, NEO turns by timing, so the real path can come out a bit wonky.</figcaption>
+   </figure>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="simon">
+ <div class="in grid2">
+  <div>
+   <span class="kicker">Part 12</span>
+   <h2>Simon says… with bumpers</h2>
+   <p class="lead">In the Simon demo, the four rings flash a pattern and play notes. You repeat it by pressing the bumpers, and every round adds one more step.</p>
+   <ul>
+    <li>Each corner has its own colour and note: front left 🟢 1319 Hz, front right 🔴 1568 Hz, rear right 🟡 2093 Hz, rear left 🔵 2637 Hz.</li>
+    <li>The flashes speed up after 5 steps, then again after 10.</li>
+    <li>Press the wrong bumper, or wait more than 6 seconds, and you lose. You'll hear a low 220 Hz buzz.</li>
+   </ul>
+   <p>Here, tap the pads or use the keys <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>.</p>
+   <div class="row"><button class="btn go" id="simonGo">▶ Start</button><span class="chip" id="simonBest">Best: 0</span></div>
+  </div>
+  <div class="simon" id="simonBox">
+   <button class="pad p0" data-p="0" aria-label="Front left, green">1</button>
+   <button class="pad p1" data-p="1" aria-label="Front right, red">2</button>
+   <button class="pad p2" data-p="2" aria-label="Rear right, yellow">3</button>
+   <button class="pad p3" data-p="3" aria-label="Rear left, blue">4</button>
+   <div class="mid" id="simonMid"><div><b>SIMON</b>press Start</div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band night" id="lights">
+ <div class="in">
+  <span class="kicker">Part 13</span>
+  <h2>24 lights</h2>
+  <p class="lead">There are four groups of six LEDs, one at each wheel. Five are on top (centre, front, right, rear, left), and one is underneath to light the floor. Each LED has a tiny chip inside that passes the message on to the next one, so a single wire from IO12 controls all 24.</p>
+  <div class="grid2 top" style="margin-top:16px">
+   <figure>
+    <div class="lightbox"><canvas id="ledCv" width="760" height="760"></canvas></div>
+    <figcaption>The real LED positions, seen from the top. The front is at the top. The glow around each group is the LED underneath.</figcaption>
+   </figure>
+   <div class="card ctl">
+    <label for="ledMode">Lights</label>
+    <select id="ledMode" class="big"></select>
+    <div id="autoBox" style="margin-top:12px">
+     <p style="margin:0 0 6px;font-weight:800">What is NEO doing?</p>
+     <div class="radios" id="ledState"></div>
+     <label class="tg"><input type="checkbox" id="ledDark"> It is dark</label>
+     <label class="tg"><input type="checkbox" id="ledHead"> Headlights switch</label>
+    </div>
+    <div id="radarBox" style="display:none"><label for="ledDist">Distance: <span id="ledDistV">40</span> cm</label><input type="range" id="ledDist" min="0" max="100" value="40"></div>
+    <div id="colBox" style="display:none"><label for="ledCol">Colour</label><input type="color" id="ledCol" value="#ff5000" style="width:100%;height:44px;border:2.5px solid #0d0b17;border-radius:10px"></div>
+    <label for="ledBri">Brightness: <span id="ledBriV">40</span> %</label>
+    <input type="range" id="ledBri" min="5" max="100" step="5" value="40">
+    <p style="margin:10px 0 0;font-weight:800">Current (estimate): <span id="ledMa">0</span> mA</p>
+    <div class="meter"><i id="ledMeter"></i><span class="lim" style="left:50%"></span></div>
+    <p class="mut" style="font-size:14px">The red line is the 450 mA limit. Above it, the firmware dims everything. 24 LEDs at full white would pull about 0.9 A, which is too much next to the motors.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band skyb" id="eyes">
+ <div class="in">
+  <span class="kicker">Part 14</span>
+  <h2>Two screens, two eyes</h2>
+  <p class="lead">Each eye is a small screen of 128 × 64 dots (an SSD1306). The two eyes blink and look around together. Move your mouse or finger near them and they follow you, just like NEO's eyes follow movement in front of its camera.</p>
+  <div class="oleds" id="oledBox" style="margin-top:18px">
+   <div class="oled"><canvas id="eyeL" width="128" height="64" aria-label="Left eye screen"></canvas></div>
+   <div class="oled"><canvas id="eyeR" width="128" height="64" aria-label="Right eye screen"></canvas></div>
+  </div>
+  <div class="moods" id="moods"></div>
+  <div class="grid2 top" style="margin-top:26px">
+   <div class="card">
+    <h3>🎭 What decides the face?</h3>
+    <p>The firmware checks this list from the top, and the first match wins:</p>
+    <ol>
+     <li>Switching off → <b>Sleepy</b></li>
+     <li>A face you picked on the page ("Eyes mood")</li>
+     <li>Shaken 3 times, or fell over → <b>Dizzy</b></li>
+     <li>Guard dog alarm → <b>Angry</b></li>
+     <li>Bumper hit, peekaboo → <b>Surprised</b></li>
+     <li>Just started, horn, put back up, Simon round won → <b>Happy</b></li>
+     <li>Battery low, or Wi-Fi lost while driving → <b>Tired</b></li>
+     <li>The face of the running demo: Explorer 😊, Moth ❤️, Sumo 😠…</li>
+     <li>Nothing for 90 seconds → <b>Sleepy</b>. Otherwise → <b>Normal</b></li>
+    </ol>
+   </div>
+   <div class="card">
+    <h3>⚙️ Screen switches on the page</h3>
+    <p><b>Eyes</b> off → the screens show values instead: Wi-Fi, IP address, battery, distance, heading.</p>
+    <p><b>Screens upside down</b>: the screens stand on their pins, so the firmware turns the picture by 180° at first.</p>
+    <p><b>Swap left and right screen</b>, if the eyes come out swapped.</p>
+    <p><b>Camera on the screen</b> shows what the camera sees, in black and white.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="senses">
+ <div class="in">
+  <span class="kicker">Part 15</span>
+  <h2>How NEO feels the world</h2>
+  <p class="lead">Sensors are NEO's ears, eyes and sense of balance. Move the sliders and see what NEO measures.</p>
+  <div class="sense" style="margin-top:16px">
+   <div class="card">
+    <h3>🦇 Sonar · HC-SR04P</h3>
+    <canvas id="sonarCv" width="600" height="220"></canvas>
+    <label for="sonarD">Wall at <b id="sonarDV">60</b> cm</label>
+    <input type="range" id="sonarD" min="3" max="200" value="60">
+    <p>It sends a sound too high for you to hear and times the echo. <b>Echo time ÷ 58 = distance in cm.</b></p>
+    <p class="bigread" id="sonarRead"></p>
+   </div>
+   <div class="card">
+    <h3>🔦 Laser · VL53L0X</h3>
+    <p>It measures how long a flash of invisible light takes to bounce back. Light is so fast that 1 metre there and back takes only <b>6.7 billionths of a second</b>. The firmware stops counting past 1.9 m.</p>
+    <p>On the page, "Distance sensor" set to <b>Automatic</b> uses the laser if it works, and the sonar if it doesn't. You only need one of them.</p>
+    <p class="tip"><b>Used for:</b> braking before walls, Explorer, Keep distance, Sumo, Theremin.</p>
+   </div>
+   <div class="card">
+    <h3>🧭 Gyro · GY-521</h3>
+    <canvas id="gyroCv" width="600" height="220"></canvas>
+    <label for="gyroT">Tilt NEO: <b id="gyroTV">0</b>°</label>
+    <input type="range" id="gyroT" min="-90" max="90" value="0">
+    <p class="saybox" id="gyroSay"></p>
+    <p style="font-size:15px">Tilted more than 55° for 0.3 s → "Help! I fell over", motors stop, SOS. Back under 30° for 0.5 s → "Thank you!" The gyro also keeps NEO driving straight and makes Turtle turns exact.</p>
+   </div>
+   <div class="card">
+    <h3>🌗 Light sensor · GL5528</h3>
+    <canvas id="ldrCv" width="600" height="160"></canvas>
+    <label for="ldrL">Light: <b id="ldrLV">50</b></label>
+    <input type="range" id="ldrL" min="0" max="100" value="50">
+    <p class="saybox" id="ldrSay"></p>
+    <p style="font-size:15px">The more light hits it, the lower its resistance. Below 12 for 3 seconds counts as dark, and the lights come on. It only counts as light again above 17, so a passing shadow doesn't flick the lights on and off.</p>
+   </div>
+   <div class="card">
+    <h3>🔋 Battery · through the ADS7830</h3>
+    <canvas id="batCv" width="600" height="160"></canvas>
+    <label for="batV">Cell voltage: <b id="batVV">3.80</b> V</label>
+    <input type="range" id="batV" min="3.0" max="4.25" step="0.01" value="3.80">
+    <label class="tg" style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="batUsb"> USB cable plugged in</label>
+    <p class="saybox" id="batSay"></p>
+    <p style="font-size:15px">NEO measures only after the motors have rested for 1.5 s, because a working battery shows a lower voltage than a resting one.</p>
+   </div>
+   <div class="card">
+    <h3>📷 Seeing motion · camera</h3>
+    <canvas id="motCv" width="640" height="320" style="touch-action:none;cursor:crosshair"></canvas>
+    <p class="saybox" id="motSay">Wave your mouse or finger over the picture.</p>
+    <p style="font-size:15px">The firmware shrinks each camera picture to 32 × 16 squares and compares it with the last one. 3 or more changed squares, but less than half the picture, means "a hand!", and the eyes look at it.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band mintb" id="safety">
+ <div class="in">
+  <span class="kicker">Part 16</span>
+  <h2>Safety rules inside the firmware</h2>
+  <p class="lead">A robot should never run away or cook its own battery. These rules are built in.</p>
+  <div class="rules" style="margin-top:16px">
+   <div class="card"><span class="ic">🧊</span><div class="n">Off</div><p>Motors are off at start, and the demo is always "Off". NEO starts standing still.</p></div>
+   <div class="card"><span class="ic">⏱️</span><div class="n">1 s</div><p>No drive order for 1 second → stop. Lost the Wi-Fi while you were driving → stop and look tired.</p></div>
+   <div class="card"><span class="ic">🧱</span><div class="n">45 / 12 cm</div><p>Slow down from 45 cm and stop at 12 cm before a wall, when driving forward.</p></div>
+   <div class="card"><span class="ic">💥</span><div class="n">1 way</div><p>A pressed bumper blocks only its own direction, so you can always drive away.</p></div>
+   <div class="card"><span class="ic">🙃</span><div class="n">55°</div><p>Tilted more than 55° → motors stop, red SOS lights, dizzy eyes.</p></div>
+   <div class="card"><span class="ic">🪫</span><div class="n">3.4 V</div><p>Battery low for 5 seconds → motors stop and NEO beeps every 30 seconds.</p></div>
+   <div class="card"><span class="ic">😴</span><div class="n">3.25 V</div><p>Battery empty for 10 seconds → NEO switches itself off to protect the cell.</p></div>
+   <div class="card"><span class="ic">💤</span><div class="n">10 min</div><p>Nobody used NEO for 10 minutes → it switches off. This doesn't happen on USB.</p></div>
+   <div class="card"><span class="ic">💡</span><div class="n">450 mA</div><p>All 24 LEDs together stay under 450 mA.</p></div>
+   <div class="card"><span class="ic">🚀</span><div class="n">0.4 s</div><p>Speeding up is gentle: from 0 to full in about 0.4 s. Stopping is instant.</p></div>
+  </div>
+  <div class="grid2 top" style="margin-top:26px">
+   <div class="card">
+    <h3>🔧 The motor voltage limit</h3>
+    <p>NEO's motors are made for about 3 V, but a full cell gives more than 4 V. So the firmware switches the motors on and off very fast (PWM) and keeps the <b>average</b> at 3.4 V or less. Bonus: NEO goes the same speed with a full battery and a half-empty one.</p>
+    <label for="mvS">Speed: <b id="mvSV">100</b> %</label><input type="range" id="mvS" min="0" max="100" value="100" style="width:100%">
+    <label for="mvB">System voltage (VSYS): <b id="mvBV">4.10</b> V</label><input type="range" id="mvB" min="3.3" max="4.4" step="0.05" value="4.1" style="width:100%">
+    <canvas id="pwmCv" width="600" height="150" style="width:100%;border:2px solid var(--ink);border-radius:12px;background:#fffef8;margin-top:8px"></canvas>
+    <p class="saybox" id="mvSay"></p>
+   </div>
+   <div class="card coralb">
+    <h3>🔓 One thing it can't protect</h3>
+    <p>The web page has <b>no password</b>. Anyone on the same Wi-Fi can drive NEO, watch the camera and even send it new firmware. Keep NEO on a Wi-Fi you trust.</p>
+    <h3 style="margin-top:14px">🦾 Servos and motors share a clock</h3>
+    <p>All 16 outputs of the PCA9685 share one speed. Switching "Servos on" slows the motor signal from 1526 to 50 pulses a second, and the motors run a little rougher. Leave it off if you have no servos.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="help">
+ <div class="in">
+  <span class="kicker">Part 17</span>
+  <h2>Something is wrong?</h2>
+  <p class="lead">Open the problem that matches yours. Most of them have a quick fix.</p>
+  <div class="cols2" style="margin-top:16px" id="trouble"></div>
+ </div>
+</section>
+
+<section class="band sunb" id="words">
+ <div class="in">
+  <span class="kicker">Part 18</span>
+  <h2>Robot words</h2>
+  <dl class="gl" style="margin-top:16px" id="gloss"></dl>
+ </div>
+</section>
+</main>
+<footer class="band">
+ <div class="in">
+  <h3>More NEO pages</h3>
+  <p><a href="https://abourdim.github.io/4wd_camera_robot_neo/assembly/enfants.html">Build NEO's brain (assembly guide)</a> · <a href="https://abourdim.github.io/4wd_camera_robot_neo/assembly/power.html">The power path</a> · <a href="https://abourdim.github.io/4wd_camera_robot_neo/assembly/strapping.html">ESP32-CAM strapping pins</a> · <a href="https://github.com/abourdim/4wd_camera_robot_neo/tree/master/firmware">Firmware files and README</a></p>
+  <p class="mut" style="color:#bdb4d9;font-size:14px">The simulations on this page are simplified, so the real NEO may move a bit differently. Every number comes from the firmware code (December 2026).</p>
+ </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script>{
+const BOARD={"b":[65,6.9,199.9,164.8],"o":[[93.4,6.9],[94.1,7.1],[94.6,7.5],[94.9,7.9],[95.2,8.5],[95.2,13.1],[95.4,13.8],[95.7,14.4],[108.2,22],[107.8,21.2],[107.5,20.2],[107.5,18.6],[108.7,16.1],[109.9,15.1],[129.5,7.3],[133.6,7],[154.3,14.8],[155.8,15.7],[156.8,17.1],[157.4,18.7],[157.3,20.5],[156.8,21.8],[169.1,14.5],[169.5,13.9],[169.7,13.2],[169.7,8.5],[170,7.9],[170.4,7.4],[171,7.1],[171.7,6.9],[178.3,7],[178.9,7.3],[179.3,7.8],[179.6,8.5],[179.7,15],[179.5,15.7],[179.1,16.3],[178.6,16.7],[178,16.9],[172.8,17],[172.2,17.2],[164.4,24.8],[164.4,25.3],[164.5,28.5],[164.9,29.5],[165.5,30.3],[166.4,30.8],[167.4,31],[178.7,31.6],[183,34],[188.5,34.6],[189,33.3],[189.9,32.2],[191.2,31.4],[192.6,31.2],[194,31.4],[195.2,32.1],[196.1,33],[196.7,34.3],[198.9,35.4],[199.2,35.5],[199.5,35.7],[199.7,35.9],[199.9,36.3],[199.9,52.5],[199.8,52.9],[199.6,53.2],[199.3,53.3],[199,53.4],[196.8,54.5],[196.2,55.8],[195.3,56.8],[194.1,57.5],[192.7,57.7],[191.3,57.5],[190.1,56.9],[189.2,55.9],[188.6,54.7],[188.4,53],[184.3,53.7],[181.6,55.9],[179,57.4],[179.5,58.5],[179.6,59.7],[179.4,60.8],[178.8,61.8],[177.6,62.7],[175.9,63.1],[174.4,78.4],[174.6,79.4],[175.1,80.3],[175.9,81],[176.8,81.3],[179.6,81.4],[180.6,81.1],[181.4,80.5],[182,79.7],[182.3,78.7],[182.3,70.6],[182.6,70],[183,69.5],[183.6,69.1],[184.3,69],[186.9,67.7],[187.6,66.6],[188.5,65.7],[189.6,65.2],[190.9,65],[192.3,65.3],[193.4,66],[194.3,67.1],[194.7,68.4],[198.2,69],[198.8,69.2],[199.4,69.7],[199.7,70.2],[199.9,70.9],[199.8,104.7],[199.5,105.3],[199.1,105.8],[198.5,106.1],[195.1,106.2],[194.8,107.8],[194,108.9],[193,109.7],[191.7,110.2],[190.3,110.1],[189.1,109.7],[188.1,108.9],[187.4,107.8],[187.1,106.6],[183.9,106.2],[183.3,105.9],[182.7,105.5],[182.4,104.9],[182.3,104.2],[182.2,95.5],[181.7,94.6],[180.9,93.9],[180,93.5],[177.3,93.4],[176.3,93.6],[175.4,94.2],[174.8,95],[174.5,95.9],[174.9,112],[176,111.8],[177.5,112.1],[178.4,112.7],[179.2,113.6],[179.6,115.4],[179.2,117.2],[180.5,118.4],[183,120],[188.4,121],[188.8,119.6],[189.6,118.4],[190.8,117.6],[192.2,117.2],[193.6,117.3],[194.9,117.8],[195.9,118.7],[196.6,119.9],[196.9,121.2],[199.1,121.5],[199.4,121.6],[199.7,121.8],[199.8,122.1],[199.9,138.4],[199.8,138.8],[199.6,139.1],[199.4,139.3],[199.1,139.4],[196.8,140.1],[196.4,141.4],[195.5,142.6],[194.3,143.3],[193,143.7],[191.5,143.5],[190.3,143],[189.3,142.1],[188.7,141],[188.4,139.6],[185.1,138.7],[183.8,140.2],[182.3,141.4],[190.5,147.7],[193.3,147.9],[195.9,149],[197.9,150.8],[199.4,153.3],[199.9,156.2],[199.4,159],[198,161.5],[195.9,163.4],[193.1,164.5],[190.3,164.6],[187.6,163.8],[185.4,162.2],[183.7,159.9],[182.9,155.9],[184.1,151.8],[176.6,143.7],[176,147.7],[177.2,154.7],[177.9,154.9],[178.4,155.4],[178.8,155.9],[178.9,156.6],[178.9,163.2],[178.6,163.8],[178.1,164.3],[177.5,164.6],[170.9,164.7],[170.3,164.6],[169.7,164.2],[169.2,163.7],[169,163.1],[168.9,155.6],[169,155.3],[169.2,155],[169.5,154.8],[169.8,154.7],[166.3,143.9],[165.7,144.1],[165.1,144.4],[164.7,145],[164.5,145.6],[164.4,151.6],[164.3,151.9],[164.1,152.2],[163.8,152.4],[163.5,152.4],[101.2,152.4],[100.9,152.3],[100.6,152],[100.5,151.7],[100.4,145.9],[100.3,145.2],[100,144.7],[99.5,144.2],[98.8,144],[92.9,154.8],[95.2,154.8],[95.5,155],[95.8,155.2],[95.9,155.5],[95.9,162.9],[95.8,163.5],[95.4,164.1],[94.9,164.5],[94.2,164.7],[87.6,164.7],[87,164.5],[86.5,164.1],[86.1,163.5],[85.9,162.9],[86,156.3],[86.3,155.6],[86.7,155.1],[87.3,154.8],[88.9,154.8],[88,143.7],[79.4,150.2],[81.1,152.5],[81.9,155.2],[81.8,158],[80.8,160.7],[78.8,162.9],[76.3,164.3],[73.5,164.8],[70.8,164.3],[68.2,162.9],[66.3,160.7],[65.2,158.1],[65,155.3],[65.8,152.6],[67.3,150.5],[68.9,149.1],[72.6,147.8],[74.7,147.8],[80.8,139.9],[76.5,139.1],[76.2,141.1],[75.4,142.3],[74.2,143.2],[72.9,143.6],[71.4,143.6],[70.1,143.1],[69.1,142.3],[68.4,141.2],[68,139.8],[65.8,139.4],[65.5,139.3],[65.2,139.1],[65,138.8],[65,138.4],[65,122.1],[65.2,121.8],[65.4,121.6],[65.7,121.5],[68,121],[68.4,119.6],[69.2,118.4],[70.4,117.6],[71.8,117.2],[73.2,117.3],[74.5,117.8],[75.5,118.7],[76.2,119.9],[76.5,121.2],[82,119.9],[84.2,118.4],[85.9,117.4],[85.4,116.4],[85.2,115.2],[85.5,114.1],[86.1,113.1],[87.4,112.1],[89.2,111.9],[90.4,96.3],[90.2,95.3],[89.7,94.4],[88.8,93.8],[87.9,93.5],[85.1,93.5],[84.2,93.8],[83.4,94.4],[82.8,95.3],[82.6,96.3],[82.5,104.4],[82.3,105.1],[81.8,105.6],[81.2,105.9],[77.8,106],[77.5,107.5],[76.7,108.7],[75.7,109.5],[74.4,109.9],[73,109.9],[71.8,109.4],[70.8,108.6],[70.1,107.6],[69.8,106.3],[66.6,105.9],[66,105.7],[65.4,105.2],[65.1,104.6],[65,104],[65.1,70.2],[65.4,69.6],[65.9,69.1],[66.5,68.8],[70.2,68.3],[70.6,67],[71.4,65.9],[72.5,65.1],[73.8,64.8],[75.1,64.9],[76.3,65.4],[77.3,66.2],[77.9,67.3],[78.2,68.6],[81.1,68.8],[81.7,69.1],[82.2,69.6],[82.5,70.2],[82.6,78.4],[82.8,79.5],[83.3,80.3],[84.1,81],[85,81.4],[87.7,81.4],[88.7,81.2],[89.6,80.6],[90.1,79.7],[90.4,78.7],[89.7,62.9],[88.5,63],[87.4,62.7],[86.4,62.1],[85.7,61.2],[85.2,59.6],[85.6,57.9],[84.2,56.4],[81.5,54.5],[76.5,52.4],[76.3,54.6],[75.7,55.9],[74.7,57],[73.3,57.6],[71.9,57.7],[70.5,57.3],[69.4,56.6],[68.5,55.5],[68.1,54.3],[65.9,53.4],[65.6,53.4],[65.3,53.2],[65.1,52.9],[65,52.6],[65,36.3],[65.1,35.9],[65.4,35.7],[65.6,35.5],[66,35.5],[68.2,34],[69,32.7],[70.1,31.8],[71.4,31.3],[72.9,31.2],[74.2,31.7],[75.3,32.4],[76,33.5],[76.5,34.8],[81.8,34],[85.8,31.7],[90.4,31],[98.3,30.8],[99.2,30.4],[99.9,29.6],[100.3,28.7],[100.4,25.4],[100.5,24.8],[92.7,17.2],[92.1,17],[86.9,16.9],[86.3,16.7],[85.7,16.3],[85.4,15.7],[85.2,15],[85.3,8.5],[85.5,7.8],[86,7.3],[86.6,7],[93.2,6.9]],"p":[["D27","F",173.7,138.1,[[171.2,135.6],[176.2,135.6],[176.2,140.6],[171.2,140.6]]],["J8","F",92.1,59.7,[[90.8,58.5],[93.3,58.5],[93.3,63.6],[90.8,63.6]]],["D30","F",89.7,122.9,[[87.2,120.4],[92.2,120.4],[92.2,125.4],[87.2,125.4]]],["D21","F",166.1,130.5,[[163.6,133],[163.6,128],[168.6,128],[168.6,133]]],["D15","F",173.7,36.9,[[171.2,34.4],[176.2,34.4],[176.2,39.4],[171.2,39.4]]],["J10","F",122,34.9,[[123.3,24.9],[123.3,34.9],[113.2,34.9],[113.2,24.9]]],["U7","F",103.8,71.5,[[101.6,69],[106,69],[106,74],[101.6,74]]],["SW4","F",170.2,71.1,[[167,74.1],[167,68.1],[173.3,68.1],[173.3,74.1]]],["SW3","F",158.4,148.5,[[153.2,146.3],[163.6,146.3],[163.6,152.8],[153.2,152.8]]],["D29","F",82.1,130.5,[[79.6,133],[79.6,128],[84.6,128],[84.6,133]]],["U1","F",143.2,59.1,[[145.3,81.4],[118.3,81.4],[118.3,41.4],[145.3,41.4]]],["Q3","F",145,130.3,[[146.5,129.6],[146.5,131],[143.5,131],[143.5,129.6]]],["SW7","F",174.5,15.2,[[178.6,13.9],[170.4,13.9],[170.4,3],[178.6,3]]],["D11","F",89.7,44.5,[[87.2,42],[92.2,42],[92.2,47],[87.2,47]]],["D12","F",82.1,44.5,[[79.6,47],[79.6,42],[84.6,42],[84.6,47]]],["J6","F",172.3,59.8,[[171,58.5],[173.6,58.5],[173.6,63.6],[171,63.6]]],["U13","F",154.3,120.4,[[158.3,118.1],[158.3,122.6],[150.3,122.6],[150.3,118.1]]],["D17","F",97.3,44.5,[[94.8,47],[94.8,42],[99.8,42],[99.8,47]]],["U3","F",121.8,123.3,[[119.9,120.8],[123.8,120.8],[123.8,125.7],[119.9,125.7]]],["J18","F",76.6,129.1,[[75.3,127.8],[77.8,127.8],[77.8,132.9],[75.3,132.9]]],["BT1","F",132.3,105,[[93.5,95.2],[171.1,95.2],[171.1,114.9],[93.5,114.9]]],["D22","F",173.7,122.9,[[171.2,120.4],[176.2,120.4],[176.2,125.4],[171.2,125.4]]],["U4","F",134.2,124.5,[[133.3,122.9],[135.1,122.9],[135.1,126],[133.3,126]]],["U5","F",114.6,88.5,[[112.6,83.6],[116.6,83.6],[116.6,93.5],[112.6,93.5]]],["D9","F",181.3,44.5,[[178.8,47],[178.8,42],[183.8,42],[183.8,47]]],["J24","F",128.6,30.1,[[127.4,31.4],[127.4,28.9],[137.5,28.9],[137.5,31.4]]],["D31","F",89.7,130.5,[[87.2,128],[92.2,128],[92.2,133],[87.2,133]]],["U10","F",163.7,61.8,[[167.7,59.5],[167.7,64],[159.7,64],[159.7,59.5]]],["R46","F",151.5,56.5,[[150.7,54.4],[155.8,54.4],[155.8,58.6],[150.7,58.6]]],["U8","F",104.5,88.2,[[102.3,83.3],[106.7,83.3],[106.7,93],[102.3,93]]],["D18","F",89.7,52.1,[[87.2,49.6],[92.2,49.6],[92.2,54.6],[87.2,54.6]]],["J16","F",186.8,129.1,[[185.6,127.8],[188.1,127.8],[188.1,132.9],[185.6,132.9]]],["SW6","F",90.2,15.3,[[94.3,14.1],[86.1,14.1],[86.1,3.1],[94.3,3.1]]],["SW8","F",91.2,156.6,[[87.1,157.9],[95.3,157.9],[95.3,168.8],[87.1,168.8]]],["D20","F",173.7,130.5,[[171.2,128],[176.2,128],[176.2,133],[171.2,133]]],["BZ1","F",134.8,86.5,[[138.4,92.6],[126.2,92.6],[126.2,80.4],[138.4,80.4]]],["D25","F",89.7,138.1,[[87.2,135.6],[92.2,135.6],[92.2,140.6],[87.2,140.6]]],["U6","F",127.8,132.7,[[126.9,131.2],[128.7,131.2],[128.7,134.3],[126.9,134.3]]],["SW2","F",138.4,144,[[138.7,140.5],[150.7,140.5],[150.7,152.5],[138.7,152.5]]],["J21","F",176.1,85.1,[[174.9,83.8],[177.4,83.8],[177.4,91.4],[174.9,91.4]]],["D26","F",181.3,130.5,[[178.8,133],[178.8,128],[183.8,128],[183.8,133]]],["J22","F",180.3,85.1,[[179,83.8],[181.6,83.8],[181.6,91.4],[179,91.4]]],["J15","F",162.9,118.6,[[161.6,117.4],[164.2,117.4],[164.2,122.4],[161.6,122.4]]],["J12","F",171.6,80.6,[[172.9,79.3],[172.9,81.8],[152.6,81.8],[152.6,79.3]]],["D14","F",166.1,44.5,[[163.6,47],[163.6,42],[168.6,42],[168.6,47]]],["U14","F",110.4,121,[[114.4,118.7],[114.4,123.2],[106.4,123.2],[106.4,118.7]]],["SW1","F",153.7,70.9,[[150.6,73.9],[150.6,67.9],[156.9,67.9],[156.9,73.9]]],["J19","F",88.8,84.8,[[87.5,83.6],[90,83.6],[90,91.2],[87.5,91.2]]],["U11","F",100.7,61.4,[[104.7,59.1],[104.7,63.6],[96.7,63.6],[96.7,59.1]]],["D13","F",89.7,36.9,[[87.2,34.4],[92.2,34.4],[92.2,39.4],[87.2,39.4]]],["U9","F",160.3,88.7,[[158.1,84.8],[162.5,84.8],[162.5,92.6],[158.1,92.6]]],["U2","F",130.1,140.7,[[129.2,139.1],[131,139.1],[131,142.2],[129.2,142.2]]],["D10","F",173.7,52.1,[[171.2,49.6],[176.2,49.6],[176.2,54.6],[171.2,54.6]]],["SW5","F",162.1,71,[[159,74],[159,68],[165.3,68],[165.3,74]]],["J23","F",138.8,34.9,[[140,33.6],[140,36.1],[124.8,36.1],[124.8,33.6]]],["U12","F",131.9,60.9,[[129.7,58.4],[134.1,58.4],[134.1,63.4],[129.7,63.4]]],["D24","F",97.3,130.5,[[94.8,133],[94.8,128],[99.8,128],[99.8,133]]],["J11","F",150.4,34.9,[[151.7,24.9],[151.7,34.9],[141.6,34.9],[141.6,24.9]]],["J20","F",84.3,84.9,[[83,83.7],[85.5,83.7],[85.5,91.3],[83,91.3]]],["Q1","F",141.4,130.3,[[143,129.6],[143,131],[139.9,131],[139.9,129.6]]],["J4","F",130.2,148.6,[[125.7,144.9],[134.7,144.9],[134.7,152.2],[125.7,152.2]]],["J2","F",106.1,148.7,[[101.6,145.3],[110.5,145.3],[110.5,152.1],[101.6,152.1]]],["SW9","F",173.8,156.6,[[169.7,157.9],[177.9,157.9],[177.9,168.8],[169.7,168.8]]],["D16","F",173.7,44.5,[[171.2,42],[176.2,42],[176.2,47],[171.2,47]]],["J17","F",101.8,119.1,[[100.5,117.9],[103.1,117.9],[103.1,122.9],[100.5,122.9]]],["D8","B",173.6,44.5,[[176.1,47],[171.1,47],[171.1,42],[176.1,42]]],["D19","B",89.6,44.5,[[92.1,47],[87.1,47],[87.1,42],[92.1,42]]],["D23","B",89.6,130.5,[[92.1,133],[87.1,133],[87.1,128],[92.1,128]]],["D28","B",173.6,130.5,[[176.1,133],[171.1,133],[171.1,128],[176.1,128]]]]};
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const NS='http://www.w3.org/2000/svg';
+const sv=(tag,a={},p)=>{const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2400)}
+function rrect(c,x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+
+/* ---------- animation loops that run only while visible ---------- */
+const LOOPS=[];
+const vis=new IntersectionObserver(es=>es.forEach(e=>{for(const L of LOOPS)if(L.el===e.target)L.on=e.isIntersecting}),{rootMargin:'120px'});
+function addLoop(el,fn){const L={el,fn,on:false};LOOPS.push(L);vis.observe(el);return L}
+let lastT=performance.now();
+function frame(t){const dt=Math.min(80,t-lastT);lastT=t;for(const L of LOOPS)if(L.on)L.fn(t,dt);requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ---------- sound: square-wave notes like the piezo, RTTTL tunes like the firmware ---------- */
+let AC=null,MASTER=null,soundOn=true;
+function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();MASTER=AC.createGain();MASTER.gain.value=.05;MASTER.connect(AC.destination)}if(AC.state==='suspended')AC.resume();return AC}
+function tone(f,ms,at=0){if(!soundOn)return;const a=ac();if(!a)return;const t=a.currentTime+at/1000+.02,o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+.004);g.gain.setValueAtTime(1,t+Math.max(.01,ms/1000-.012));g.gain.linearRampToValueAtTime(0,t+ms/1000);o.connect(g);g.connect(MASTER);o.start(t);o.stop(t+ms/1000+.03)}
+const NOTE={c:0,d:2,e:4,f:5,g:7,a:9,b:11};
+function rtttl(str){const parts=str.split(':');let d=4,o=6,b=63;parts[1].split(',').forEach(kv=>{const[k,v]=kv.split('=');if(k==='d')d=+v;if(k==='o')o=+v;if(k==='b')b=+v});
+ let t=0;const whole=60000/b*4;parts[2].split(',').forEach(n=>{const m=n.trim().toLowerCase().match(/^(\d+)?([a-gp])(#)?(\.)?(\d)?(\.)?$/);if(!m)return;let dur=whole/(m[1]?+m[1]:d);if(m[4]||m[6])dur*=1.5;
+  if(m[2]!=='p'){const oc=m[5]?+m[5]:o,semi=NOTE[m[2]]+(m[3]?1:0);tone(440*Math.pow(2,(semi-9)/12+(oc-4)),dur*.92,t)}t+=dur});return t}
+const TUNES={boot:'boot:d=16,o=6,b=200:c,e,g,c7',horn:'horn:d=8,o=6,b=200:c,8p,4c',bye:'bye:d=8,o=6,b=180:g,e,c',stop:'stop:d=16,o=5,b=200:g,c',tick:'tick:d=32,o=7,b=200:c',show:'show:d=16,o=6,b=200:g,c7',lost:'lost:d=8,o=5,b=160:g,c',bump:'bump:d=16,o=5,b=200:c,c',done:'done:d=16,o=6,b=180:c,e,g,c7',err:'err:d=4,o=4,b=120:g,c',siren:'siren:d=8,o=6,b=180:c,g5,c,g5,c,g5,c,g5,c,g5',sumo:'sumo:d=4,o=5,b=60:c,c,c,2c6',win:'win:d=8,o=6,b=180:c,e,g,c7,p,g,c7',pass:'pass:d=8,o=6,b=180:c,e,g,c7',fail:'fail:d=4,o=4,b=120:g,c',sos:'sos:d=16,o=6,b=140:c,c,c,8p,8c,8c,8c,8p,c,c,c',thanks:'thanks:d=16,o=6,b=180:c,e,g,c7',giggle:'giggle:d=32,o=6,b=200:e,g,e,g,c7,p,e,g,c7',dance:'dance:d=8,o=6,b=250:c,e,g,e,c,e,g,e,d,f,a,f,d,f,a,f,c,e,g,e,c,e,g,e,g,f,e,d,4c,4c7',tb:'tb:d=16,o=6,b=200:c',simon:'simon:d=16,o=6,b=180:c,e,g,c7',low:'low:d=16,o=5,b=140:c,p,c',shutter:'shutter:d=32,o=7,b=250:c,p,g6',pt:'pt:d=16,o=6,b=200:c,e,g',dizzy:'dizzy:d=16,o=6,b=200:e,d#,e,d#,d,c#,c'};
+const play=k=>rtttl(TUNES[k]);
+$('#soundBtn').addEventListener('click',e=>{e.preventDefault();soundOn=!soundOn;e.currentTarget.textContent=soundOn?'🔊 Sound on':'🔇 Sound off';e.currentTarget.setAttribute('aria-pressed',soundOn)});
+
+/* ---------- the eyes: one drawing for every 128 x 64 screen on the page ---------- */
+const EYE='#bdf0ff';
+const MOODS=['Normal','Happy','Angry','Tired','Surprised','Love','Sleepy','Dizzy'];
+function drawEye(c,mood,side,lx,ly,blink,t,info){
+ c.fillStyle='#000';c.fillRect(0,0,128,64);if(mood==='off')return;c.fillStyle=EYE;c.strokeStyle=EYE;
+ if(info){c.font='bold 10px ui-monospace,Menlo,monospace';c.textBaseline='top';info.forEach((s,i)=>c.fillText(s,4,3+i*15));return}
+ const nose=side===0?1:-1,cx=64+lx*20,cy=32+ly*8;
+ if(mood==='Love'){const s=1+.12*Math.sin(t/140);c.beginPath();for(let k=0;k<=64;k++){const a=k/64*Math.PI*2,x=16*Math.pow(Math.sin(a),3),y=13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a);c.lineTo(cx+x*1.45*s,cy-y*1.45*s-2)}c.fill();return}
+ if(mood==='Sleepy'){const a=1.5+1.5*Math.sin(t/700);rrect(c,cx-28,cy-2-a,56,4+2*a,3);c.fill();if(side===1){c.font='bold 12px Nunito,sans-serif';const z=(t/45)%30;c.globalAlpha=1-z/30;c.fillText('z',100+z/4,22-z/2);c.font='bold 9px Nunito,sans-serif';c.fillText('z',110+z/5,12-z/3);c.globalAlpha=1}return}
+ if(mood==='Dizzy'){c.lineWidth=3.5;c.beginPath();const rot=t/260;for(let a=0;a<6*Math.PI;a+=.15){const r=a*1.45;c.lineTo(cx+r*Math.cos(a+rot),cy+r*Math.sin(a+rot)*.85)}c.stroke();return}
+ const big=mood==='Surprised',w=big?62:54,h0=big?54:44,h=Math.max(3,h0*(1-blink));
+ rrect(c,cx-w/2,cy-h/2,w,h,big?18:14);c.fill();
+ if(mood==='Happy'){c.fillStyle='#000';c.beginPath();c.ellipse(cx,cy+h0*.62,42,h0*.55,0,0,Math.PI*2);c.fill();return}
+ if(blink<.55){const pr=big?6:11,px=cx+lx*8,py=cy+ly*5;c.fillStyle='#000';c.beginPath();c.arc(px,py,pr,0,Math.PI*2);c.fill();c.fillStyle=EYE;c.beginPath();c.arc(px-pr*.38,py-pr*.38,big?2:3.4,0,Math.PI*2);c.fill()}
+ c.fillStyle='#000';
+ if(mood==='Angry'){c.beginPath();c.moveTo(cx-nose*36,cy-34);c.lineTo(cx+nose*36,cy-34);c.lineTo(cx+nose*36,cy-2);c.closePath();c.fill()}
+ if(mood==='Tired'){c.beginPath();c.moveTo(cx+nose*36,cy-34);c.lineTo(cx-nose*36,cy-34);c.lineTo(cx-nose*36,cy+3);c.closePath();c.fill()}
+}
+/* a pair of eyes that blink and look around by themselves */
+function eyePair(cL,cR){
+ const E={mood:'Normal',lx:0,ly:0,tx:0,ty:0,blink:0,nextBlink:performance.now()+2000,blinkT:-1,dbl:false,nextLook:0,follow:null,info:null,power:true};
+ E.draw=t=>{
+  if(E.follow){E.tx=E.follow[0];E.ty=E.follow[1]}else if(t>E.nextLook){const back=Math.random()<1/3;E.tx=back?0:rnd(-1,1);E.ty=back?0:rnd(-.8,.8);E.nextLook=t+(E.mood==='Sleepy'?rnd(3000,6000):rnd(800,3500))}
+  E.lx+=(E.tx-E.lx)*.18;E.ly+=(E.ty-E.ly)*.18;
+  if(t>E.nextBlink&&E.blinkT<0){E.blinkT=t}
+  if(E.blinkT>=0){const p=(t-E.blinkT)/260;E.blink=p<.5?p*2:Math.max(0,2-p*2);if(p>=1){E.blinkT=-1;E.blink=0;if(!E.dbl&&Math.random()<.2){E.dbl=true;E.nextBlink=t+340}else{E.dbl=false;E.nextBlink=t+(E.mood==='Angry'?rnd(4000,6000):rnd(1800,6000))}}}
+  const m=E.power?E.mood:'off';
+  drawEye(cL.getContext('2d'),m,0,E.lx,E.ly,E.blink,t,E.info&&E.info[0]);drawEye(cR.getContext('2d'),m,1,E.lx,E.ly,E.blink,t,E.info&&E.info[1]);
+ };
+ return E}
+
+/* ---------- NEO seen from the front ---------- */
+let botN=0;
+function makeBot(box){
+ const id='b'+(++botN),s=sv('svg',{viewBox:'0 0 520 380',role:'img','aria-label':'NEO seen from the front: two screen eyes, a camera between them, four wheels and glowing LEDs'});
+ const d=sv('defs',{},s);
+ const g=sv('radialGradient',{id:id+'g'},d);const s1=sv('stop',{offset:'0','stop-color':'#ffc93c','stop-opacity':'.9'},g);sv('stop',{offset:'1','stop-color':'#ffc93c','stop-opacity':'0'},g);
+ const f=sv('filter',{id:id+'f',x:'-1',y:'-1',width:'3',height:'3'},d);sv('feGaussianBlur',{stdDeviation:'7'},f);
+ const glow=sv('ellipse',{cx:260,cy:336,rx:210,ry:30,fill:`url(#${id}g)`},s);
+ sv('ellipse',{cx:260,cy:352,rx:220,ry:10,fill:'#0002'},s);
+ const treads=[];
+ for(const x of[30,408]){const cp=sv('clipPath',{id:id+'c'+x},d);sv('rect',{x,y:196,width:82,height:150,rx:28},cp);
+  sv('rect',{x,y:196,width:82,height:150,rx:28,fill:'#2b2b30',stroke:'#1d1a2b','stroke-width':4},s);
+  const gc=sv('g',{'clip-path':`url(#${id}c${x})`},s),tg=sv('g',{},gc);for(let i=0;i<12;i++)sv('rect',{x:x+7,y:180+i*16,width:68,height:7,rx:3,fill:'#44444d'},tg);treads.push(tg);
+  sv('rect',{x:x+10,y:206,width:8,height:128,rx:4,fill:'#ffffff14'},s)}
+ sv('rect',{x:96,y:262,width:328,height:30,rx:10,fill:'#1f7a4d',stroke:'#1d1a2b','stroke-width':4},s);
+ for(let i=0;i<14;i++)sv('rect',{x:120+i*21,y:270,width:9,height:5,rx:1,fill:'#d6b24a',opacity:.7},s);
+ const leds=[];for(const x of[132,388]){const h=sv('circle',{cx:x,cy:262,r:24,fill:'#ffc93c',opacity:.55,filter:`url(#${id}f)`},s);const c=sv('circle',{cx:x,cy:262,r:9,fill:'#ffc93c',stroke:'#1d1a2b','stroke-width':3},s);leds.push([h,c])}
+ const cvs=[];
+ for(const mx of[116,284]){sv('rect',{x:mx,y:122,width:120,height:110,rx:10,fill:'#1d3f8f',stroke:'#1d1a2b','stroke-width':4},s);
+  for(let j=0;j<4;j++)sv('rect',{x:mx+38+j*13,y:232,width:6,height:30,fill:'#d6b24a',stroke:'#1d1a2b','stroke-width':1.5},s);
+  for(const hx of[mx+12,mx+108])sv('circle',{cx:hx,cy:134,r:4,fill:'#0d1b40'},s);
+  sv('rect',{x:mx+7,y:146,width:106,height:60,rx:4,fill:'#000',stroke:'#0d1b40','stroke-width':2},s);
+  const fo=sv('foreignObject',{x:mx+10,y:149,width:100,height:54},s);const cv=document.createElement('canvas');cv.width=128;cv.height=64;cv.style.cssText='width:100%;height:100%;display:block;image-rendering:pixelated';fo.appendChild(cv);cvs.push(cv)}
+ sv('rect',{x:253,y:200,width:14,height:62,fill:'#3b3b44',stroke:'#1d1a2b','stroke-width':2},s);
+ sv('rect',{x:244,y:170,width:32,height:32,rx:6,fill:'#26262b',stroke:'#1d1a2b','stroke-width':3},s);
+ sv('circle',{cx:260,cy:186,r:10,fill:'#2d4a7a',stroke:'#111','stroke-width':3},s);sv('circle',{cx:256.5,cy:182.5,r:3,fill:'#fff'},s);
+ box.appendChild(s);
+ const E=eyePair(cvs[0],cvs[1]);
+ const B={E,svg:s,rings:'rainbow',gauge:.76,power:true,move:0,hue:0,ringT:0};
+ const col=(c)=>{leds.forEach(([h,k])=>{h.setAttribute('fill',c);k.setAttribute('fill',c)});s1.setAttribute('stop-color',c)};
+ B.tick=(t,dt)=>{
+  E.power=B.power;E.draw(t);
+  B.hue=(B.hue+dt*.015)%360;let c='#000',op=.9,gop=1;
+  if(!B.power){c='#333';gop=0}
+  else if(B.rings==='rainbow')c=`hsl(${B.hue},95%,60%)`;
+  else if(B.rings==='gauge'){c=`hsl(${B.gauge*120},90%,50%)`}
+  else if(B.rings==='blue'||B.rings==='green'){const k=.55+.45*Math.sin(t/500);c=B.rings==='blue'?`hsl(210,95%,${30+30*k}%)`:`hsl(140,80%,${28+28*k}%)`}
+  else if(B.rings==='amber')c='#ffb020';else if(B.rings==='purple')c='#a15cff';else if(B.rings==='off'){c='#333';gop=0}
+  col(c);glow.setAttribute('opacity',gop*op);
+  if(B.move&&!RM){B.tr=((B.tr||0)+dt*.05*B.move)%16;treads.forEach(g=>g.setAttribute('transform',`translate(0 ${B.tr})`))}
+ };
+ addLoop(box,B.tick);
+ return B}
+
+/* ---------- hero ---------- */
+const hero=makeBot($('#heroBotBox'));hero.move=RM?0:1;
+let heroMood=0;
+$('#heroTune').addEventListener('click',()=>{const ms=play('boot');hero.E.mood='Happy';clearTimeout(hero.h);hero.h=setTimeout(()=>hero.E.mood=MOODS[heroMood],Math.max(2500,ms))});
+$('#heroFace').addEventListener('click',()=>{heroMood=(heroMood+1)%MOODS.length;hero.E.mood=MOODS[heroMood];toast(MOODS[heroMood]+' face')});
+/* ---------- every part, its job, and what it needs (used by the chip map AND the tower) ---------- */
+const FAM={brain:['#ff9f7d','Brain'],i2c:['#7dd3fc','Helpers on the I²C bus'],motor:['#b9a6ff','Muscles'],power:['#ffd166','Power'],usb:['#6ee7b7','USB'],part:['#ffffff','Parts you see and hear']};
+const LEDS=[];for(let i=8;i<=31;i++)LEDS.push('D'+i);
+const NODES=[
+ {id:'wheels',row:1,em:'🛞',label:'Wheels',sub:'4 motors · J8 J6 J17 J15',fam:'part',refs:['J8','J6','J15','J16','J17','J18'],nick:'The legs',
+  what:'Four small gear motors, made for about 3 V.',why:'Driving, and almost every demo.',wires:'Each motor plugs into its own L9110S driver.',miss:'NEO can\'t move. The lights, eyes and camera still work.',needs:[['sig:l9110']]},
+ {id:'servo',row:1,em:'🦾',label:'Servos',sub:'4 plugs · J19–J22',fam:'part',refs:['J19','J20','J21','J22'],nick:'Extra arms (if you add them)',
+  what:'Plugs for up to 4 hobby servos, for example a pan-and-tilt head for the camera.',why:'Nod yes, shake no, and wiggle in the Dance demo.',wires:'Signal from the PCA9685 (channels 12–15). Power from VSYS.',miss:'Nothing changes, unless you added servos.',needs:[['sig:pca'],['pw:sw']]},
+ {id:'eyes',row:1,em:'👀',label:'Eyes',sub:'2 OLED screens · J10 J11',fam:'part',refs:['J10','J11'],nick:'The face',
+  what:'Two SSD1306 screens, 128 × 64 dots each. Both have the address 0x3C.',why:'Eyes with moods, the photo booth, the clock, the Simon score and info screens.',wires:'Each one sits behind its own door of the PCA9546A. Power: 3.3 V.',miss:'"OLED (restart after plugging in)". Only plug screens in while NEO is off.',needs:[['i2c:mux'],['pw:v33']]},
+ {id:'leds',row:1,em:'🌈',label:'Lights',sub:'24 NeoPixels · D8–D31',fam:'part',refs:LEDS,nick:'The mood lights',
+  what:'24 LEDs, each with a tiny chip inside. It keeps its own colour and passes the rest of the message on to the next LED.',why:'Light shows, car lights, the battery gauge, Simon colours and the photo flash.',wires:'One data wire from IO12, going from LED to LED. Power from VSYS.',miss:'No lights. If one LED is broken, every LED after it in the chain stays dark too.',needs:[['sig:esp'],['pw:sw']]},
+ {id:'buzz',row:1,em:'🎵',label:'Buzzer',sub:'BZ1',fam:'part',refs:['BZ1'],nick:'The voice',
+  what:'A piezo disc. It clicks very fast to make a note.',why:'Tunes, the horn, Simon, Theremin and Morse.',wires:'IO2 of the ESP32.',miss:'Silence. Everything else works.',needs:[['sig:esp']]},
+ {id:'cam',row:1,em:'📷',label:'Camera',sub:'OV2640, on the ESP32-CAM',fam:'part',refs:['U1'],nick:'The eye that really sees',
+  what:'A 2-megapixel camera on a ribbon cable. The firmware uses small 320 × 240 pictures, up to 15 a second.',why:'Video on your phone, the photo booth, Guard dog, Follow, peekaboo, and eyes that follow your hand.',wires:'A ribbon cable into the ESP32-CAM module itself.',miss:'"camera" in Missing parts. Try "Camera: try again" on the page, then check the ribbon cable.',needs:[['in:esp']]},
+ {id:'btn',row:1,em:'🔘',label:'Buttons & bumpers',sub:'SW4 SW5 · SW6–SW9',fam:'part',refs:['SW4','SW5','SW6','SW7','SW8','SW9'],nick:'The fingers',
+  what:'USER1 and USER2 on top, and 4 bumper switches at the corners.',why:'Choose demos without a phone, feel crashes, and play Simon.',wires:'All of them are read by the XL9535.',miss:'No buttons and no bumpers.',needs:[['sig:xl']]},
+ {id:'ldr',row:1,em:'🌗',label:'Light sensor',sub:'GL5528 · R46',fam:'part',refs:['R46'],nick:'The day-and-night sensor',
+  what:'A light-dependent resistor: the more light, the lower its resistance.',why:'Headlights in the dark, and the Moth demo.',wires:'Read by the ADS7830 (CH5), together with a 10 kΩ partner resistor.',miss:'The camera guesses the light instead.',needs:[['sig:adc']]},
+ {id:'laser',row:1,em:'🔦',label:'Laser distance',sub:'VL53L0X · J23',fam:'part',refs:['J23'],nick:'Time of flight · address 0x29',
+  what:'Measures distance with invisible light, up to about 1.9 m in this firmware.',why:'Braking before walls, and the demos that need a distance.',wires:'I²C bus. On/off pin from the XL9535 (P11). Power: 3.3 V.',miss:'Then the sonar is used, if it is fitted. If neither works: "distance sensor" in Missing parts.',needs:[['i2c:esp'],['pw:v33']]},
+ {id:'sonar',row:1,em:'🦇',label:'Sonar',sub:'HC-SR04P · J24',fam:'part',refs:['J24'],nick:'The bat ears',
+  what:'Sends an ultrasound "ping" and times the echo. The distance in cm is the time in µs ÷ 58.',why:'The same job as the laser. One of the two is enough.',wires:'Trigger from the XL9535 (P05), echo back to the ESP32 (IO4). Power: 3.3 V.',miss:'Then the laser is used. If neither works: "distance sensor" in Missing parts.',needs:[['sig:xl'],['sig:esp'],['pw:v33']]},
+ {id:'gyro',row:1,em:'🧭',label:'Gyro',sub:'GY-521 · J12',fam:'part',refs:['J12'],nick:'The sense of balance · address 0x68',
+  what:'A motion sensor (MPU-6050). It feels turning and tilting.',why:'Driving straight, exact Turtle turns, the fall alarm, the "shake me" dizzy face, and noticing when NEO is stuck.',wires:'I²C bus. Alert wire to the XL9535 (P00). Power: 3.3 V.',miss:'"GY-521 (gyro)". Turns are timed instead, so they are less exact.',needs:[['i2c:esp'],['pw:v33']]},
+ {id:'l9110',row:2,em:'💪',label:'Motor drivers',sub:'4 × L9110S',fam:'motor',refs:['U10','U11','U13','U14'],nick:'The muscles',
+  what:'An H-bridge: two small signals go in, and a big motor current comes out. IA on: forward. IB on: backward. Both on: brake. Both off: roll freely.',why:'A chip pin gives a few milliamps, but a motor needs hundreds. The L9110S takes that power straight from VSYS.',wires:'Inputs IA and IB from the PCA9685. Power from VSYS. Outputs to the motor plugs.',miss:'The wheel on that driver stays still.',needs:[['sig:pca'],['pw:sw']]},
+ {id:'mux',row:2,em:'🚦',label:'Screen switch',sub:'PCA9546A · U12',fam:'i2c',refs:['U12'],nick:'The traffic cop · address 0x71',
+  what:'An I²C switch with 4 doors. It connects the bus to only the doors it is told to open.',why:'Both eye screens have the same address (0x3C). With the switch, the brain talks to one eye at a time: door 0 is the left eye, door 1 the right eye.',wires:'Door 0 → J10 left eye. Door 1 → J11 right eye. Doors 2 and 3 are free.',miss:'"PCA9546A (eyes)". No eyes.',needs:[['i2c:esp'],['pw:v33']]},
+ {id:'pca',row:3,em:'🎛️',label:'Motor boss',sub:'PCA9685 · U8',fam:'i2c',refs:['U8'],nick:'The rhythm maker · address 0x40',
+  what:'Makes 16 PWM signals by itself: on, off, on, off, 1526 times a second. The longer the "on" part, the faster the motor.',why:'The brain only says "channel 3: 60 %", and the PCA9685 keeps the rhythm going. That leaves the ESP32 free for Wi-Fi and the camera.',wires:'Channels 0–7: the 4 motor drivers (2 channels each). Channels 12–15: the 4 servo plugs.',miss:'"PCA9685 (motors)". No wheels and no servos.',needs:[['i2c:esp'],['pw:v33']]},
+ {id:'xl',row:3,em:'🖐️',label:'Button reader',sub:'XL9535 · U9',fam:'i2c',refs:['U9'],nick:'Extra hands · address 0x20',
+  what:'An I/O expander: 16 extra pins that the brain controls over the I²C bus.',why:'The ESP32-CAM has almost no free pins. The XL9535 reads the buttons and bumpers. It also drives the power hold, the sonar trigger and the laser\'s on/off pin.',wires:'P04 USER1 · P14 USER2 · P16 P17 P01 P03 the 4 bumpers · P02 power button · P07 power hold · P05 sonar trigger · P11 laser on/off · P00 gyro alert.',miss:'"XL9535 (buttons)". No buttons, no bumpers, no sonar. And with SW2, NEO can\'t keep itself on.',needs:[['i2c:esp'],['pw:v33']]},
+ {id:'adc',row:3,em:'📐',label:'Voltmeter',sub:'ADS7830 · U7',fam:'i2c',refs:['U7'],nick:'The measurer · address 0x48',
+  what:'Turns a voltage into a number from 0 to 255, on 8 inputs.',why:'The ESP32-CAM\'s own measuring pins are busy with the camera and Wi-Fi. The ADS7830 measures the battery, the system voltage and the light sensor.',wires:'CH6: the battery (halved by two resistors). CH7: VSYS (halved). CH5: the light sensor.',miss:'"ADS7830 (battery)". No battery %, no low-battery stop. The camera still guesses the light.',needs:[['i2c:esp'],['pw:v33']]},
+ {id:'esp',row:4,em:'🧠',label:'Brain',sub:'ESP32-CAM · U1',fam:'brain',refs:['U1'],nick:'The boss of everything',
+  what:'A tiny computer with 2 processor cores, Wi-Fi, 4 MB of flash memory for the firmware, extra memory (PSRAM) for pictures, and a camera.',why:'It runs the firmware, makes the web page, sends the video, and gives orders to every other chip.',wires:'IO14 + IO15: the I²C bus. IO12: the 24 LEDs. IO2: buzzer. IO4: sonar echo. IO13: an "I have news" wire from the XL9535. IO1/IO3: the CH340C USB chip.',miss:'Nothing works. Every chip waits for orders from the brain.',needs:[['pw:v33']]},
+ {id:'fw',row:4,em:'✨',label:'Firmware',sub:'in the flash memory',fam:'brain',refs:['U1'],nick:'The thoughts',
+  what:'The program stored in the ESP32\'s flash memory. This whole page is about it!',why:'Without it, the chips have power, but nobody tells them what to do.',wires:'It gets there through J4 and the CH340C, or later over Wi-Fi.',miss:'Every chip has power but sits still. With the push button SW2, NEO switches off as soon as you let go.',needs:[['in:esp']]},
+ {id:'ch340',row:4,em:'🔤',label:'USB translator',sub:'CH340C · U5',fam:'usb',refs:['U5'],nick:'The translator',
+  what:'Turns USB from the computer into the simple serial language (UART) that the ESP32 speaks.',why:'To put new firmware on NEO through a cable, and to read its messages.',wires:'USB from J4. TX/RX to the ESP32 (IO1/IO3). It runs from 3.3 V, so NEO must be switched on.',miss:'No flashing through the cable. Updates over Wi-Fi still work once the firmware is on.',needs:[['usb:j4'],['pw:v33']]},
+ {id:'esd',row:4,em:'🛡️',label:'Zap guard',sub:'USBLC6 · U2',fam:'usb',refs:['U2'],nick:'The bodyguard',protects:'ch340',
+  what:'Catches sparks of static electricity on the USB data wires, before they reach the CH340C.',why:'Your finger can carry thousands of volts of static. This chip takes the hit.',wires:'Across the D+ and D− wires of J4.',miss:'Everything still works, but the USB chip is less protected.',needs:[]},
+ {id:'v33',row:5,em:'⚡',label:'3.3 V maker',sub:'AP2112K · U6',fam:'power',refs:['U6'],nick:'The steady hand',
+  what:'A regulator. It takes VSYS, which wobbles between 3.4 and 4.4 V, and gives a steady 3.3 V.',why:'The brain and all the helper chips need exactly 3.3 V.',wires:'In: VSYS. Out: +3V3, to the ESP32, the helpers, the screens and the sensors.',miss:'Almost everything goes dark.',needs:[['pw:sw']]},
+ {id:'sw',row:6,em:'🔛',label:'Power switch',sub:'Q1 + SW2 → VSYS',fam:'power',refs:['Q1','SW2','Q3'],nick:'The door',
+  what:'A transistor (Q1) that lets power through to VSYS while SW2 is pressed, or while the firmware holds it open with Q3.',why:'So NEO can be switched on and off, and can switch itself off when the battery is empty.',wires:'SW2 opens it. Q3, driven by XL9535 pin P07, keeps it open. VSYS comes out.',miss:'Nothing gets power.',needs:[['pw:j2','pw:j4','pw:dw']]},
+ {id:'tp',row:7,em:'⛽',label:'Charger',sub:'TP4056 · U3',fam:'power',refs:['U3'],nick:'The battery filler',
+  what:'Fills the 18650 cell from USB: first with a steady current, then gently, until 4.2 V.',why:'So you can charge NEO without taking the cell out.',wires:'In: USB (J2 or J4). Out: to the cell. Its LEDs: red = charging, green = full.',miss:'NEO still runs, but the cell never charges.',needs:[['pw:j2','pw:j4']]},
+ {id:'dw',row:7,em:'🛟',label:'Battery guard',sub:'DW01A · U4',fam:'power',refs:['U4'],nick:'The lifeguard',
+  what:'Watches the cell and opens two switches (Q4, Q5) if the cell is too empty, too full, or short-circuited.',why:'A lithium cell can get damaged or hot if it goes too low, too high, or gives too much current.',wires:'It sits in the cell\'s minus wire (BAT−).',miss:'The cell is cut off, so NEO only runs on USB. A brand-new guard can be "asleep": plug in USB for a second to wake it up.',needs:[['pw:cell']]},
+ {id:'j2',row:8,em:'🔌',label:'USB-C charge',sub:'J2',fam:'power',refs:['J2'],nick:'The charging port',
+  what:'A USB-C socket for a charger. Power only, no data.',why:'It charges the cell and runs NEO.',wires:'VBUS → diode → the charger and VSYS.',miss:'Use J4 or the cell instead.',needs:[]},
+ {id:'j4',row:8,em:'💻',label:'USB-C data',sub:'J4',fam:'usb',refs:['J4'],nick:'The computer port',
+  what:'A USB-C socket with data, for the computer.',why:'To put firmware on NEO and read its messages. It gives power too, just like J2.',wires:'D+ and D− → USBLC6 → CH340C. VBUS → diode → the charger and VSYS.',miss:'No flashing through the cable.',needs:[]},
+ {id:'cell',row:8,em:'🔋',label:'18650 cell',sub:'BT1',fam:'power',refs:['BT1'],nick:'The energy tank',
+  what:'One lithium-ion cell: 4.2 V when full, about 3.7 V when half empty, 3.3 V when empty.',why:'So NEO can drive without a cable.',wires:'Through the battery guard and the reverse-cell protection (Q2).',miss:'NEO only runs while a USB cable is plugged in.',needs:[]}
+];
+const ROWS={1:'Things you see and hear',2:'Go-betweens',3:'Helpers',4:'Brain',5:'3.3 V',6:'Switch',7:'Battery care',8:'Energy in'};
+const FEATS=[
+ {g:'Things NEO does',em:'⏻',name:'Wakes up while you hold SW2',needs:[['v33']]},
+ {g:'Things NEO does',em:'🔒',name:'Stays on when you let go of SW2',needs:[['fw'],['xl']]},
+ {g:'Things NEO does',em:'📱',name:'Web page on your phone',needs:[['fw']]},
+ {g:'Things NEO does',em:'🚗',name:'Drive',needs:[['fw'],['wheels']]},
+ {g:'Things NEO does',em:'📷',name:'Video',needs:[['fw'],['cam']]},
+ {g:'Things NEO does',em:'👀',name:'Eyes',needs:[['fw'],['eyes']]},
+ {g:'Things NEO does',em:'🌈',name:'Light shows',needs:[['fw'],['leds']]},
+ {g:'Things NEO does',em:'🎵',name:'Tunes and horn',needs:[['fw'],['buzz']]},
+ {g:'Things NEO does',em:'🔘',name:'USER1 / USER2 buttons',needs:[['fw'],['btn']]},
+ {g:'Things NEO does',em:'🛑',name:'Brake before walls',needs:[['fw'],['wheels'],['laser','sonar']]},
+ {g:'Things NEO does',em:'🔋',name:'Battery % and low-battery stop',needs:[['fw'],['adc']]},
+ {g:'Things NEO does',em:'🌙',name:'Lights on in the dark',needs:[['fw'],['leds'],['ldr','cam']]},
+ {g:'Things NEO does',em:'🧭',name:'Drive straight, fall alarm',needs:[['fw'],['gyro']]},
+ {g:'Things NEO does',em:'🦾',name:'Servos',needs:[['fw'],['servo']]},
+ {g:'Things NEO does',em:'💾',name:'New firmware through the cable',needs:[['esp'],['ch340']]},
+ {g:'Things NEO does',em:'⛽',name:'Charge the cell',needs:[['tp'],['cell']]},
+ {g:'Demos',em:'🤖',name:'Explorer',needs:[['fw'],['wheels'],['btn','laser','sonar']]},
+ {g:'Demos',em:'🦋',name:'Moth',needs:[['fw'],['wheels'],['ldr','cam']]},
+ {g:'Demos',em:'🚨',name:'Guard dog',needs:[['fw'],['cam']]},
+ {g:'Demos',em:'👋',name:'Follow',needs:[['fw'],['wheels'],['cam']]},
+ {g:'Demos',em:'📏',name:'Keep distance',needs:[['fw'],['wheels'],['laser','sonar']]},
+ {g:'Demos',em:'🐢',name:'Turtle',needs:[['fw'],['wheels']]},
+ {g:'Demos',em:'🥊',name:'Sumo',needs:[['fw'],['wheels'],['btn','laser','sonar']]},
+ {g:'Demos',em:'🎵',name:'Simon',needs:[['fw'],['btn'],['leds']]},
+ {g:'Demos',em:'🎶',name:'Theremin',needs:[['fw'],['buzz'],['laser','sonar']]},
+ {g:'Demos',em:'💃',name:'Dance',needs:[['fw'],['wheels']]},
+ {g:'Demos',em:'⚡',name:'Max power',needs:[['fw'],['wheels']]},
+ {g:'Demos',em:'📸',name:'Photo booth',needs:[['fw'],['cam'],['eyes']]},
+ {g:'Demos',em:'🙈',name:'Peekaboo',needs:[['fw'],['cam'],['eyes']]}
+];
+const N={};NODES.forEach(n=>{N[n.id]=n;n.groups=n.needs.map(g=>g.map(s=>{const[t,id]=s.split(':');return{t,id}}))});
+FEATS.forEach((f,i)=>{f.id='f'+i;f.groups=f.needs.map(g=>g.map(id=>({t:'',id})))});
+const nm=id=>N[id].label;
+/* who works, if these parts are pulled out */
+function solve(pulled){const ok={};NODES.forEach(n=>ok[n.id]=!pulled.has(n.id));
+ for(let k=0;k<12;k++){let ch=false;for(const n of NODES){const v=!pulled.has(n.id)&&n.groups.every(g=>g.some(m=>ok[m.id]));if(v!==ok[n.id]){ok[n.id]=v;ch=true}}if(!ch)break}
+ FEATS.forEach(f=>ok[f.id]=f.groups.every(g=>g.some(m=>ok[m.id])));return ok}
+function why(x,ok){const g=x.groups.find(g=>!g.some(m=>ok[m.id]));if(!g)return'';return'needs '+g.map(m=>N[m.id].label).join(' or ')}
+const dependents=id=>NODES.filter(n=>n.groups.some(g=>g.some(m=>m.id===id)));
+function brokenBy(id){const ok=solve(new Set([id]));return FEATS.filter(f=>!ok[f.id])}
+
+/* ---------- chip map: the real board, simplified ---------- */
+const REFOWN={};['esp',...NODES.map(n=>n.id)].forEach(id=>N[id].refs.forEach(r=>{if(!REFOWN[r])REFOWN[r]=id}));
+const mapSvg=(()=>{const[x0,y0,x1,y1]=BOARD.b,s=sv('svg',{viewBox:`${x0-3} ${y0-3} ${x1-x0+6} ${y1-y0+6}`,role:'img','aria-label':'Map of the NEO board with every chip'});
+ sv('path',{d:'M'+BOARD.o.map(p=>p.join(' ')).join('L')+'Z',fill:'#1f7a4d',stroke:'#0d3b24','stroke-width':1.2},s);
+ const g=sv('g',{},s);
+ BOARD.p.forEach(([ref,side,x,y,b])=>{if(side!=='F'||!b.length)return;const own=REFOWN[ref];
+  const pts=b.map(p=>p.join(',')).join(' ');
+  if(!own){sv('polygon',{points:pts,class:'pt'},g);return}
+  const isLed=/^D\d/.test(ref);const h=sv('g',{class:'hot','data-id':own,'data-ref':ref},g);
+  sv('polygon',{points:pts,fill:isLed?'#fff7d6':FAM[N[own].fam][0]},h);
+  if(!isLed&&!/^(Q|R46)/.test(ref)){const xs=b.map(p=>p[0]),ys=b.map(p=>p[1]),w=Math.max(...xs)-Math.min(...xs),hh=Math.max(...ys)-Math.min(...ys);
+   const t=sv('text',{x:(Math.max(...xs)+Math.min(...xs))/2,y:(Math.max(...ys)+Math.min(...ys))/2+1.1,'text-anchor':'middle'},h);t.textContent=ref;if(w<7&&hh<7)t.setAttribute('style','font-size:2.2px')}
+ });
+ $('#chipMap').appendChild(s);return s})();
+const ringG=sv('g',{},mapSvg);
+$('#famLegend').innerHTML=Object.values(FAM).map(([c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('');
+const ORDER=['esp','fw','cam','pca','l9110','wheels','servo','xl','btn','adc','ldr','mux','eyes','gyro','laser','sonar','leds','buzz','ch340','esd','j4','v33','sw','tp','dw','cell','j2'];
+$('#chipRow').innerHTML=ORDER.map(id=>`<button class="fam-${N[id].fam}" data-id="${id}" aria-pressed="false">${N[id].em} ${N[id].label}</button>`).join('');
+const tag=id=>`<button data-go="${id}">${N[id].em} ${N[id].label}</button>`;
+function selectChip(id,scroll){
+ const n=N[id];$$('#chipRow button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));
+ mapSvg.querySelectorAll('.hot').forEach(h=>h.classList.toggle('sel',h.dataset.id===id||(id==='fw'||id==='cam')&&h.dataset.id==='esp'));
+ ringG.innerHTML='';let xs=[],ys=[];BOARD.p.forEach(p=>{if(n.refs.includes(p[0])&&p[1]==='F')p[4].forEach(q=>{xs.push(q[0]);ys.push(q[1])})});
+ if(xs.length){const x=Math.min(...xs),y=Math.min(...ys),w=Math.max(...xs)-x,h=Math.max(...ys)-y;sv('rect',{x:x-2,y:y-2,width:w+4,height:h+4,rx:2,class:'ring'},ringG)}
+ const needs=n.groups.flat().map(m=>m.id),by=dependents(id).map(d=>d.id),broke=brokenBy(id);
+ $('#chipCard').innerHTML=`<h3>${n.em} ${n.label}</h3><div class="mut" style="font-weight:700">${n.sub}</div><span class="nick fam-${n.fam}">${n.nick}</span>
+ <dl><dt>What it does</dt><dd>${n.what}</dd><dt>Why NEO needs it</dt><dd>${n.why}</dd><dt>Wires</dt><dd>${n.wires}</dd>
+ <dt>It needs</dt><dd class="tags">${needs.length?needs.map(tag).join(''):'Nothing. It is where energy comes in.'}</dd>
+ <dt>Needed by</dt><dd class="tags">${by.length?by.map(d=>tag(d)).join(''):(n.protects?'Nobody needs it to work: it protects '+tag(n.protects):'The features below')}</dd>
+ <dt>Pull it out</dt><dd>${broke.length?broke.map(f=>f.em+' '+f.name).join(' · '):'Nothing stops working.'}<br><span class="mut">${n.miss}</span></dd></dl>
+ <button class="btn" style="margin-top:12px" data-tower="${id}">🏗️ Find it in the tower</button>`;
+ if(scroll)$('#chipCard').scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});
+}
+$('#chipRow').addEventListener('click',e=>{const b=e.target.closest('button');if(b)selectChip(b.dataset.id)});
+mapSvg.addEventListener('click',e=>{const h=e.target.closest('.hot');if(h)selectChip(h.dataset.id,true)});
+$('#chipCard').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go)selectChip(b.dataset.go);if(b.dataset.tower){$('#deps').scrollIntoView({behavior:RM?'auto':'smooth'});setTimeout(()=>towerFocus(b.dataset.tower),RM?0:600)}});
+selectChip('esp');
+
+/* ---------- the I²C bus: call an address, only that chip answers ---------- */
+const BUS=(()=>{const s=sv('svg',{viewBox:'0 0 600 330',role:'img','aria-label':'The I²C bus: the brain on the left, two wires, and the helper chips hanging on them'});
+ sv('rect',{x:8,y:118,width:92,height:94,rx:14,fill:'#ff9f7d',stroke:'#1d1a2b','stroke-width':3},s);
+ const tb=sv('text',{x:54,y:160,'text-anchor':'middle','font-weight':800,'font-size':17},s);tb.textContent='🧠 ESP32';const tb2=sv('text',{x:54,y:182,'text-anchor':'middle','font-size':12},s);tb2.textContent='IO14 · IO15';
+ sv('line',{x1:100,y1:150,x2:470,y2:150,stroke:'#1d6fb8','stroke-width':4},s);sv('line',{x1:100,y1:168,x2:470,y2:168,stroke:'#7b5cff','stroke-width':4},s);
+ const l1=sv('text',{x:108,y:143,'font-size':11,'font-weight':800,fill:'#1d6fb8'},s);l1.textContent='SDA data';const l2=sv('text',{x:108,y:184,'font-size':11,'font-weight':800,fill:'#7b5cff'},s);l2.textContent='SCL clock';
+ const chips=[['xl','XL9535','0x20',175,30],['pca','PCA9685','0x40',300,30],['gyro','GY-521','0x68',425,30],['laser','VL53L0X','0x29',175,222],['adc','ADS7830','0x48',300,222],['mux','PCA9546A','0x71',425,222]];
+ const C={};
+ chips.forEach(([id,name,addr,x,y])=>{const top=y<100;sv('line',{x1:x,y1:top?y+62:150,x2:x,y2:top?150:y,stroke:'#1d1a2b','stroke-width':2,'stroke-dasharray':'3 3'},s);
+  const r=sv('rect',{x:x-55,y,width:110,height:62,rx:12,fill:FAM[N[id].fam][0],stroke:'#1d1a2b','stroke-width':3},s);
+  const t=sv('text',{x,y:y+26,'text-anchor':'middle','font-weight':800,'font-size':15},s);t.textContent=N[id].em+' '+name;
+  const a=sv('text',{x,y:y+48,'text-anchor':'middle','font-size':14,'font-family':'ui-monospace,monospace','font-weight':700},s);a.textContent=addr;C[addr]={r,x,y,top};});
+ const doors=[];
+ [['Left eye',205],['Right eye',268]].forEach(([n,y],i)=>{const d=sv('path',{d:`M480 ${253+i*12} C 505 ${253+i*12}, 505 ${y+22}, 520 ${y+22}`,fill:'none',stroke:'#bbb','stroke-width':4},s);
+  const r=sv('rect',{x:520,y,width:74,height:44,rx:8,fill:'#141821',stroke:'#1d1a2b','stroke-width':3},s);const t=sv('text',{x:557,y:y+20,'text-anchor':'middle','font-size':11.5,'font-weight':800,fill:EYE},s);t.textContent=n;const t2=sv('text',{x:557,y:y+36,'text-anchor':'middle','font-size':11,'font-family':'ui-monospace,monospace',fill:EYE},s);t2.textContent='0x3C';doors.push({d,r})});
+ const pk=sv('circle',{cx:100,cy:150,r:9,fill:'#ffc93c',stroke:'#1d1a2b','stroke-width':2.5,opacity:0},s);
+ $('#busBox').appendChild(s);return{C,doors,pk,open:-1}})();
+const CALLS=[['0x20','XL9535 answers: "USER1 is pressed!"'],['0x29','VL53L0X answers: "Wall at 42 cm."'],['0x40','PCA9685 answers: "OK, front left motor at 60 %."'],['0x48','ADS7830 answers: "Battery: 3.87 V."'],['0x68','GY-521 answers: "Turning 12° per second."'],['0x71·0','PCA9546A: "Door 0 open. The left eye is on the bus now."'],['0x71·1','PCA9546A: "Door 1 open. The right eye is on the bus now."'],['0x3C','']];
+$('#busBtns').innerHTML=CALLS.map(([a])=>`<button class="btn" data-a="${a}">${a.startsWith('0x71·')?'0x71: open door '+a.slice(-1):'Call '+a}</button>`).join('');
+function busCall(a){
+ const isEye=a==='0x3C',key=a.startsWith('0x71')?'0x71':a,tgt=isEye?null:BUS.C[key];const tx=isEye?470:tgt.x,t0=performance.now(),dur=RM?1:650;
+ $('#busSay').textContent='The brain calls '+(isEye?'0x3C':key)+'… every chip listens.';
+ Object.values(BUS.C).forEach(c=>c.r.setAttribute('stroke-width',3));BUS.doors.forEach(d=>d.r.setAttribute('stroke','#1d1a2b'));
+ BUS.pk.setAttribute('opacity',1);
+ const step=t=>{const p=Math.min(1,(t-t0)/dur);BUS.pk.setAttribute('cx',100+(tx-100)*p);if(p<1)return requestAnimationFrame(step);
+  if(!isEye){tgt.r.setAttribute('stroke-width',7);if(a.startsWith('0x71')){BUS.open=+a.slice(-1);BUS.doors.forEach((d,i)=>d.d.setAttribute('stroke',i===BUS.open?'#2ec4a0':'#bbb'))}$('#busSay').textContent=CALLS.find(c=>c[0]===a)[1];tone(1568,60)}
+  else if(BUS.open<0){$('#busSay').textContent='Nobody answers! Both screens are behind the closed doors of the PCA9546A. Open a door first.';tone(220,250)}
+  else{BUS.doors[BUS.open].r.setAttribute('stroke','#ffc93c');$('#busSay').textContent=(BUS.open?'The right':'The left')+' eye answers, and only that one, because the other door is closed.';tone(1568,60)}
+  setTimeout(()=>BUS.pk.setAttribute('opacity',0),300)};requestAnimationFrame(step)}
+$('#busBtns').addEventListener('click',e=>{const b=e.target.closest('button');if(b)busCall(b.dataset.a)});
+/* ---------- the tower: pull a block out, see what falls ---------- */
+const TW={pulled:new Set(),ok:solve(new Set()),feat:null,hover:null,allPw:false,blk:{},edges:[]};
+(()=>{const tw=$('#tower');
+ for(let r=1;r<=8;r++){const lv=document.createElement('div');lv.className='lv';lv.innerHTML=`<div class="lvname">${ROWS[r]}</div><div class="blocks"></div>`;
+  NODES.filter(n=>n.row===r).forEach(n=>{const b=document.createElement('button');b.className='blk fam-'+n.fam;b.dataset.id=n.id;b.setAttribute('aria-pressed','false');
+   b.innerHTML=`<span class="em">${n.em}</span> ${n.label}<small>${n.sub}</small>`;lv.lastChild.appendChild(b);TW.blk[n.id]=b});tw.appendChild(lv)}
+ NODES.forEach(n=>{n.groups.forEach(g=>g.forEach(m=>TW.edges.push({from:m.id,to:n.id,t:m.t==='in'?'sig':m.t,or:g.length>1})));if(n.protects)TW.edges.push({from:n.id,to:n.protects,t:'guard'})});
+ const hideDefault=e=>e.t==='pw'&&((e.from==='v33'&&e.to!=='esp')||(e.from==='sw'&&e.to!=='v33'));
+ TW.edges.forEach(e=>{e.p=sv('path',{class:e.t+(e.or?' or':'')+(e.t==='pw'&&!e.or&&!RM?' flow':'')},$('#wires'));e.def=hideDefault(e)});
+ $('#feat').innerHTML=['Things NEO does','Demos'].map(g=>`<h3>${g==='Demos'?'🎮 Demos':'✅ Things NEO does'}</h3><ul>`+FEATS.filter(f=>f.g===g).map(f=>`<li><button data-f="${f.id}" aria-pressed="false"><span style="font-size:20px">${f.em}</span><span>${f.name}<small></small></span><span class="st"></span></button></li>`).join('')+'</ul>').join('');
+})();
+function towerDraw(){
+ const tw=$('#tower'),R=tw.getBoundingClientRect();const box=id=>{const r=TW.blk[id].getBoundingClientRect();return{x:r.left-R.left,y:r.top-R.top,w:r.width,h:r.height}};
+ TW.edges.forEach(e=>{const a=box(e.from),b=box(e.to);let d;
+  if(Math.abs(a.y-b.y)<a.h){const l=a.x<b.x,x1=l?a.x+a.w:a.x,x2=l?b.x:b.x+b.w,y1=a.y+a.h/2,y2=b.y+b.h/2;d=`M${x1} ${y1} C ${(x1+x2)/2} ${y1}, ${(x1+x2)/2} ${y2}, ${x2} ${y2}`}
+  else{const up=a.y>b.y,x1=a.x+a.w/2+clamp((b.x-a.x)*.12,-a.w/3,a.w/3),y1=up?a.y:a.y+a.h,x2=b.x+b.w/2+clamp((a.x-b.x)*.12,-b.w/3,b.w/3),y2=up?b.y+b.h:b.y,my=(y1+y2)/2;d=`M${x1} ${y1} C ${x1} ${my}, ${x2} ${my}, ${x2} ${y2}`}
+  e.p.setAttribute('d',d)})}
+function towerPaint(){
+ const ok=TW.ok,focus=TW.hover||null,fsel=TW.feat?FEATS.find(f=>f.id===TW.feat):null;
+ let chain=null;if(fsel){chain=new Set();const add=id=>{if(chain.has(id))return;chain.add(id);N[id].groups.forEach(g=>g.forEach(m=>add(m.id)))};fsel.groups.forEach(g=>g.forEach(m=>add(m.id)))}
+ const up=focus?new Set(N[focus].groups.flat().map(m=>m.id)):null,down=focus?new Set(dependents(focus).map(d=>d.id)):null;
+ NODES.forEach(n=>{const b=TW.blk[n.id],p=TW.pulled.has(n.id);b.classList.toggle('pulled',p);b.classList.toggle('dead',!p&&!ok[n.id]);b.setAttribute('aria-pressed',p);
+  b.setAttribute('aria-label',`${n.label}, ${n.sub}. ${p?'Pulled out':ok[n.id]?'Working':'Not working: '+why(n,ok)}`);
+  b.classList.toggle('hl',!!chain&&chain.has(n.id));b.classList.toggle('up',!!up&&up.has(n.id));b.classList.toggle('down',!!down&&down.has(n.id))});
+ TW.edges.forEach(e=>{const c=e.p.classList,live=ok[e.from]&&!TW.pulled.has(e.from);
+  const rel=focus?(e.from===focus||e.to===focus):chain?(chain.has(e.from)&&(chain.has(e.to))):false;
+  c.toggle('hidden',e.def&&!TW.allPw&&!rel);c.toggle('off',!live);c.toggle('lit',rel&&live);c.toggle('dim',(!!focus||!!chain)&&!rel)});
+ FEATS.forEach(f=>{const b=$(`#feat [data-f="${f.id}"]`);const w=ok[f.id];b.classList.toggle('no',!w);b.querySelector('small').textContent=w?'works':why(f,ok);b.querySelector('.st').textContent=w?'✅':'❌';b.setAttribute('aria-pressed',TW.feat===f.id)});
+}
+function towerSet(pulled,say){const before=TW.ok;TW.pulled=pulled;TW.ok=solve(pulled);
+ NODES.forEach(n=>{if(before[n.id]&&!TW.ok[n.id]&&!pulled.has(n.id)&&!RM){const b=TW.blk[n.id];b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake')}});
+ const lost=FEATS.filter(f=>!TW.ok[f.id]);
+ $('#towerSay').textContent=say+' '+(lost.length?`${lost.length} of ${FEATS.length} things stop: `+lost.slice(0,8).map(f=>f.em+' '+f.name).join(', ')+(lost.length>8?'…':''):'NEO can do everything on the list.');
+ towerPaint()}
+function towerFocus(id){TW.hover=id;towerPaint();TW.blk[id].focus({preventScroll:true});const n=N[id];
+ $('#towerSay').textContent=`${n.em} ${n.label} needs: ${n.groups.length?n.groups.map(g=>g.map(m=>N[m.id].label).join(' or ')).join(', '):'nothing'}. Needed by: ${dependents(id).map(d=>d.label).join(', ')||(n.protects?'nobody (it protects the '+N[n.protects].label+')':'the things on the list')}.`}
+$('#tower').addEventListener('click',e=>{const b=e.target.closest('.blk');if(!b)return;const id=b.dataset.id,p=new Set(TW.pulled);
+ if(p.has(id)){p.delete(id);towerSet(p,`You put the ${nm(id)} back.`)}else{p.add(id);towerSet(p,`You pulled out the ${nm(id)}.`)}play(p.has(id)?'bump':'tick')});
+['mouseover','focusin'].forEach(ev=>$('#tower').addEventListener(ev,e=>{const b=e.target.closest('.blk');if(b&&TW.hover!==b.dataset.id){TW.hover=b.dataset.id;towerPaint()}}));
+['mouseleave','focusout'].forEach(ev=>$('#tower').addEventListener(ev,e=>{if(ev==='focusout'&&$('#tower').contains(e.relatedTarget))return;TW.hover=null;towerPaint()}));
+$('#feat').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;TW.feat=TW.feat===b.dataset.f?null:b.dataset.f;const f=FEATS.find(x=>x.id===TW.feat);
+ if(f)$('#towerSay').textContent=`${f.em} ${f.name} ${TW.ok[f.id]?'works. It needs':'does not work: it '+why(f,TW.ok)+'. It needs'} everything lit up in yellow.`;towerPaint()});
+const PRE={fw:[['fw'],'No firmware: every chip has power, but nobody gives orders.'],cellonly:[['j2','j4'],'Only the cell is left. It goes through the battery guard, so NEO still runs.'],guard:[['dw','j2','j4'],'The battery guard is asleep and no USB is plugged in. This is a common reason a new board looks dead!'],xl:[['xl'],'No XL9535.'],sonar:[['laser'],'No laser, but the sonar takes over.'],reset:[[],'Everything is back in place.']};
+$('#towerBar').addEventListener('click',e=>{const b=e.target.closest('[data-pre]');if(!b)return;const[ids,say]=PRE[b.dataset.pre];TW.feat=null;towerSet(new Set(ids),say)});
+$('#pwToggle').addEventListener('click',e=>{TW.allPw=!TW.allPw;e.currentTarget.setAttribute('aria-pressed',TW.allPw);towerPaint()});
+new ResizeObserver(()=>towerDraw()).observe($('#tower'));
+document.fonts&&document.fonts.ready.then(towerDraw);
+towerDraw();towerPaint();
+/* ---------- how NEO wakes up ---------- */
+const boot=makeBot($('#bootBotBox'));boot.power=false;boot.rings='off';
+const bootBadge=document.createElement('div');bootBadge.className='chip';bootBadge.style.cssText='position:absolute;top:10px;left:10px';$('#bootBotBox').style.position='relative';$('#bootBotBox').appendChild(bootBadge);
+const BOOTLOG=[
+ [['d','# SW2 pressed: Q1 on → VSYS → AP2112K → 3.3 V']],
+ [['y','rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)'],['d','# 0x13 = strapping pins OK: start the firmware from flash']],
+ [['d','# all 16 PCA9685 outputs: off']],
+ [['g','XL9535 found, power: push button (held by the firmware)'],['d','# PCA9546A 0x71, PCA9685 0x40, ADS7830 0x48 … found'],['g','Motion sensor found: keep the robot still for a second']],
+ [['d','# XL9535 P07 = high → Q3 keeps the power switch open']],
+ [['m','♪ C  E  G  C'],['d','# eyes: happy for 5 s']],
+ [['d','# rings: battery gauge for 6 s']],
+ [['g','Gyro ready'],['d','# Wi-Fi joined: the ring centres turn from blue to green'],['g','Camera works: video on :8080, picture on :8081']]
+];
+let bootI=-1,bootTimer=null;
+function bootShow(i){bootI=i;const li=$$('#bootSteps li');li.forEach((l,k)=>{l.classList.toggle('on',k===i);l.classList.toggle('done',k<i)});
+ boot.power=i>=0;boot.move=0;
+ const eyesOn=i>=5;boot.E.power=eyesOn;boot.power=eyesOn;boot.rings=i>=7?'blue':i>=6?'gauge':eyesOn?'rainbow':'off';boot.E.mood=i===5||i===6?'Happy':'Normal';
+ if(i===7){clearTimeout(boot.wifi);boot.wifi=setTimeout(()=>{if(bootI===7)boot.rings='green'},RM?0:1800)}
+ bootBadge.textContent=i<0?'💤 off':i<5?'👆 holding SW2…':'✋ you can let go of SW2';
+ if(i===5)play('boot');
+ $('#bootLog').innerHTML=i<0?'<span class="d"># NEO is off. Press Play, or tap step 1.</span>':BOOTLOG.slice(0,i+1).flat().map(([c,t])=>`<span class="${c}">${esc(t)}</span>`).join('\n')+(i<7?'\n<span class="cur"></span>':'');
+ if(i>=0)$$('#bootSteps li')[i].setAttribute('aria-current','step');li.forEach((l,k)=>{if(k!==i)l.removeAttribute('aria-current')})}
+$('#bootSteps').addEventListener('click',e=>{const li=e.target.closest('li');if(li){stopBoot();bootShow($$('#bootSteps li').indexOf(li))}});
+$$('#bootSteps li').forEach(l=>{l.tabIndex=0;l.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();l.click()}})});
+function stopBoot(){clearTimeout(bootTimer);bootTimer=null;$('#bootPlay').textContent='▶ Play'}
+$('#bootNext').addEventListener('click',()=>{stopBoot();bootShow(Math.min(7,bootI+1))});
+$('#bootPrev').addEventListener('click',()=>{stopBoot();bootShow(Math.max(-1,bootI-1))});
+$('#bootPlay').addEventListener('click',()=>{if(bootTimer){stopBoot();return}$('#bootPlay').textContent='⏸ Pause';if(bootI>=7)bootShow(-1);const go=()=>{bootShow(bootI+1);if(bootI<7)bootTimer=setTimeout(go,bootI===5?2600:bootI===6?2400:1700);else stopBoot()};go()});
+bootShow(-1);
+
+/* ---------- install: the terminal, replayed ---------- */
+const TERM=[
+ ['$','./launch.sh robot'],
+ ['m','━━━ 📶 Set Wi-Fi ━━━'],['c','  👉 The ESP32 only works on 2.4 GHz Wi-Fi (not 5 GHz).'],['?','📶 Wi-Fi name: ','MyHomeWiFi'],['?','🔑 Wi-Fi password (hidden): ',''],['g','  ✅ Wi-Fi saved in secrets.yaml (git ignores this file)'],
+ ['m','━━━ 🧪 Check config ━━━'],['g','  ✅ The config is valid'],
+ ['c','  👉 No fresh firmware yet, compiling first.'],['m','━━━ 🛠️  Compile ━━━'],['c','  👉 The first time takes 5-15 minutes (PlatformIO downloads its tools). Time for a snack 🍪'],['d','  … building … (we skip the long part) …'],['g','  ✅ Firmware ready: .esphome/build/neo-robot/.pioenvs/neo-robot/firmware.factory.bin (… kB)'],
+ ['m','━━━ 🔌 Flash over USB ━━━'],['','Through J4, the data USB-C (U5 soldered):'],['',' 1. 🔌 ESP32-CAM on the board, USB cable in J4'],['',' 2. 🔘 Switch OFF, hold BOOT (SW1), switch ON, let go of BOOT'],['','    (push button SW2 instead of the slide switch: keep it pressed all the time)'],['?','  Press Enter when ready...','⏎'],
+ ['g','  ✅ Using /dev/ttyUSB0'],['d','  … writing the firmware … 100 %'],['g','  ✅ Flashed! 🎉'],['','Now switch OFF and ON again, without BOOT.'],
+ ['y','\n  What you should see:'],['','   1. Four notes, the rings show the battery, then breathe'],['','   2. The eyes open (if the OLEDs are fitted)'],['','   3. Ring centres: blue = looking for Wi-Fi, green = connected'],
+ ['c','\n  👉 Then: ./launch.sh robot open. First set up the wheels: group "Wheel setup" on the page.']
+];
+let termRun=0;
+function termPlay(all){const run=++termRun,box=$('#term');box.innerHTML='';let i=0;
+ const line=(cls,txt)=>{const s=document.createElement('span');if(cls)s.className=cls;s.textContent=txt;box.appendChild(s);box.appendChild(document.createTextNode('\n'));return s};
+ const next=()=>{if(run!==termRun)return;if(i>=TERM.length){box.insertAdjacentHTML('beforeend','<span class="g">$ </span><span class="cur"></span>');return}
+  const[k,a,b]=TERM[i++];
+  if(k==='$'||k==='?'){const s=line(k==='$'?'g':'',k==='$'?'$ ':a);const typed=k==='$'?a:b;let j=0;const ty=()=>{if(run!==termRun)return;if(j<typed.length&&!all){s.textContent+=typed[j++];setTimeout(ty,55)}else{if(all)s.textContent+=typed.slice(j);setTimeout(next,all?0:500)}};ty()}
+  else{line(k,a);setTimeout(next,all?0:(k==='d'?1100:k==='m'?500:260))}
+  box.scrollTop=box.scrollHeight};next()}
+$('#termReplay').addEventListener('click',()=>termPlay(false));$('#termSkip').addEventListener('click',()=>termPlay(true));
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){termPlay(RM);o.disconnect()}},{threshold:.3}).observe($('#term'));
+
+/* ---------- the finger dance for SW2 boards ---------- */
+const DANCE=(()=>{const s=sv('svg',{viewBox:'0 0 560 330',role:'img','aria-label':'The back of NEO with the BOOT button SW1, the power button SW2 and the J4 USB socket'});
+ sv('rect',{x:20,y:20,width:520,height:240,rx:22,fill:'#1f7a4d',stroke:'#1d1a2b','stroke-width':4},s);
+ const lab=(x,y,t,sz=15,c='#e8fff2')=>{const e=sv('text',{x,y,'text-anchor':'middle','font-weight':800,'font-size':sz,fill:c},s);e.textContent=t;return e};
+ sv('rect',{x:90,y:50,width:150,height:110,rx:8,fill:'#20242b',stroke:'#0d0b17','stroke-width':3},s);lab(165,112,'ESP32-CAM',15);
+ const led=sv('circle',{cx:225,cy:64,r:6,fill:'#333'},s);
+ sv('rect',{x:300,y:70,width:46,height:46,rx:8,fill:'#ddd',stroke:'#1d1a2b','stroke-width':3},s);const b1=sv('circle',{cx:323,cy:93,r:12,fill:'#555'},s);lab(323,138,'SW1 BOOT',13);
+ sv('rect',{x:396,y:150,width:96,height:96,rx:12,fill:'#ddd',stroke:'#1d1a2b','stroke-width':3},s);const b2=sv('circle',{cx:444,cy:198,r:30,fill:'#555'},s);lab(444,272,'SW2 POWER',13,'#1d1a2b');
+ sv('rect',{x:226,y:232,width:70,height:34,rx:10,fill:'#c8c8d0',stroke:'#1d1a2b','stroke-width':3},s);lab(261,254,'J4',14,'#1d1a2b');
+ const cable=sv('g',{},s);sv('rect',{x:244,y:266,width:34,height:34,rx:4,fill:'#444',stroke:'#1d1a2b','stroke-width':3},cable);sv('path',{d:'M261 300 C 261 330, 200 320, 180 330',stroke:'#444','stroke-width':10,fill:'none'},cable);
+ const f1=sv('text',{x:323,y:70,'text-anchor':'middle','font-size':54},s);f1.textContent='👇';
+ const f2=sv('text',{x:444,y:162,'text-anchor':'middle','font-size':64},s);f2.textContent='👇';
+ const say=sv('text',{x:165,y:200,'text-anchor':'middle','font-size':17,'font-weight':800,fill:'#ffc93c'},s);
+ $('#danceBox').appendChild(s);return{f1,f2,b1,b2,cable,led,say}})();
+const DSTATE=[{c:1},{c:1,f1:1},{c:1,f1:1,f2:1,on:1,say:'download mode'},{c:1,f2:1,on:1,say:'download mode'},{c:1,f2:1,on:1,say:'receiving… 📥'},{c:1,say:'off'},{c:1,f2:1,on:2,say:'♪ ♪ ♪ ♪'}];
+let danceI=0,danceT=null;
+function danceShow(i){danceI=i;const st=DSTATE[i],D=DANCE;
+ D.cable.setAttribute('opacity',st.c?1:0);D.f1.setAttribute('opacity',st.f1?1:0);D.f2.setAttribute('opacity',st.f2?1:0);
+ D.b1.setAttribute('fill',st.f1?'#ff6b4a':'#555');D.b2.setAttribute('fill',st.f2?'#ff6b4a':'#555');D.f1.setAttribute('y',st.f1?78:70);D.f2.setAttribute('y',st.f2?172:162);
+ D.led.setAttribute('fill',st.on?'#ff4040':'#333');D.say.textContent=st.say||'';
+ $$('#danceSteps li').forEach((l,k)=>{l.classList.toggle('on',k===i);l.classList.toggle('done',k<i)});if(i===6)play('boot')}
+const stopDance=()=>{clearInterval(danceT);danceT=null;$('#dancePlay').textContent='▶ Play'};
+$('#danceNext').addEventListener('click',()=>{stopDance();danceShow(Math.min(6,danceI+1))});
+$('#dancePrev').addEventListener('click',()=>{stopDance();danceShow(Math.max(0,danceI-1))});
+$('#dancePlay').addEventListener('click',()=>{if(danceT){stopDance();return}$('#dancePlay').textContent='⏸ Pause';danceShow(0);danceT=setInterval(()=>{if(danceI>=6)return stopDance();danceShow(danceI+1)},2000)});
+$('#danceSteps').addEventListener('click',e=>{const li=e.target.closest('li');if(li){stopDance();danceShow($$('#danceSteps li').indexOf(li))}});
+danceShow(0);
+/* ---------- the web page, drawn ---------- */
+const GROUPS=[
+ ['🚗 Drive',[['b','Forward'],['b','Back'],['b','Left'],['b','Right'],['b','Stop'],['b','Horn'],['r','Speed',60,'%',20,100],['v','Speed preset','Normal ▾'],['s','Brake for obstacles',1],['s','Bumpers stop the robot',1],['s','Drive straight (gyro)',1]]],
+ ['🎮 Demo',[['v','Demo mode','Off ▾'],['v','Status','Ready'],['r','Guard dog: motion threshold',15,'%',3,60],['r','Keep distance',25,'cm',10,60],['v','Camera motion','2 %'],['v','Simon best','0'],['v','Guard alarms','0'],['b','Photo booth']]],
+ ['🌈 Lights',[['v','Lights','Robot (automatic) ▾'],['s','Colour',0],['r','Brightness',40,'%',5,100],['s','Headlights',0],['s','Lights on in the dark',1],['r','Dark below',12,'',0,60],['v','NeoPixel current (estimate)','140 mA']]],
+ ['👀 Eyes and screens',[['s','Eyes',1],['v','Eyes mood','Auto ▾'],['s','Camera on the screen',0],['s','Clock now and then',1],['s','Eyes follow motion',1],['s','Peekaboo',1],['s','Eyes look the other way',0],['s','Swap left and right screen',0],['s','Screens upside down',0]]],
+ ['📡 Sensors',[['v','Power','battery'],['v','Battery','76 %'],['v','System voltage','3.91 V'],['v','Distance','42 cm'],['v','Light','48'],['v','Heading','12 °'],['v','Tilt','2 °'],['v','Distance sensor','Automatic ▾'],['v','Bumper front left','OFF'],['v','USER1','OFF']]],
+ ['🐢 Turtle',[['v','Turtle program','REPEAT 4 [F30 R90]'],['v','Turtle example','Pick one... ▾'],['b','Turtle: run'],['b','Turtle: stop'],['v','Turtle: cm per second','25'],['v','Turtle: degrees per second','200'],['v','Turtle status','']]],
+ ['📟 Morse',[['s','Morse key (USER2)',0],['v','Morse text to send','SOS HELLO'],['b','Morse: send'],['b','Morse: clear'],['r','Morse speed',10,'wpm',5,25],['v','Morse received','']]],
+ ['🦾 Servos',[['s','Servos on',0],['r','Servo M1 (J20)',0,'°',-90,90],['r','Servo M2 (J19)',0,'°',-90,90],['r','Servo 3 (J21)',0,'°',-90,90],['r','Servo 4 (J22)',0,'°',-90,90],['b','Nod (yes)'],['b','Shake (no)'],['b','Servos to the middle']]],
+ ['📷 Camera',[['s','Camera upside down',0],['b','Camera: try again']]],
+ ['🧰 Test',[['b','Quick test'],['b','Test: lights'],['b','Test: buzzer'],['v','Quick test result','PASS 10/10'],['v','Missing parts','nothing']]],
+ ['🛞 Wheel setup',[['b','Try front left'],['s','Front left reversed',0],['b','Try front right'],['s','Front right reversed',0],['b','Try rear left'],['s','Rear left reversed',0],['b','Try rear right'],['s','Rear right reversed',0],['v','Motor voltage limit','3.4 V'],['v','Wheels start turning at','22 %']]],
+ ['⚙️ Settings',[['v','Drive timeout','1 s'],['v','Stop before obstacles','12 cm'],['v','Slow down before obstacles','45 cm'],['v','Switch off when unused','10 min'],['s','Sound',1],['b','Switch off'],['b','Restart']]],
+ ['❤️ Health',[['v','Wi-Fi signal','-58 dBm'],['v','Uptime','3 min'],['v','ESP32 temperature','41 °C'],['v','IP','192.168.1.57'],['v','ESPHome version','2026.7.3'],['v','Last max power run','—'],['s','Max power: buzzer too',0]]]
+];
+$('#phonePg').innerHTML=`<div class="ttl">NEO robot</div><div class="boardpic">🤖 4WD camera robot NEO<div class="bt"><span>Top</span><span>Bottom</span><span>Hide</span></div></div>`+
+ GROUPS.map(([g,es],i)=>`<div class="grp${i===0?' open':''}"><button aria-expanded="${i===0}">${g}<span>›</span></button><div class="ent">`+es.map(([k,n,v,u,a,b])=>`<div class="e"><span>${n}</span>`+
+  (k==='b'?`<button class="pb" data-n="${esc(n)}">PRESS</button>`:k==='s'?`<button class="sw${v?' on':''}" role="switch" aria-checked="${!!v}" aria-label="${esc(n)}"></button>`:k==='r'?`<input type="range" min="${a}" max="${b}" value="${v}" aria-label="${esc(n)}"><span class="val">${v} ${u}</span>`:`<span class="val">${esc(v)}</span>`)+'</div>').join('')+'</div></div>').join('');
+$('#phonePg').addEventListener('click',e=>{const g=e.target.closest('.grp>button');if(g){const p=g.parentElement;p.classList.toggle('open');g.setAttribute('aria-expanded',p.classList.contains('open'));return}
+ const s=e.target.closest('.sw');if(s){s.classList.toggle('on');s.setAttribute('aria-checked',s.classList.contains('on'));return}
+ const b=e.target.closest('.pb');if(b){const n=b.dataset.n;if(n==='Horn')play('horn');else if(n==='Test: buzzer')rtttl('scale:d=8,o=5,b=180:c,d,e,f,g,a,b,c6');else tone(1200,40);toast('Pressed: '+n)}});
+$('#phonePg').addEventListener('input',e=>{if(e.target.type==='range'){const v=e.target.nextElementSibling;v.textContent=e.target.value+' '+v.textContent.split(' ').slice(1).join(' ')}});
+$('#padBtn').addEventListener('click',()=>{$('#drive').scrollIntoView({behavior:RM?'auto':'smooth'});setTimeout(()=>$('#arena').focus({preventScroll:true}),RM?0:600)});
+
+/* ---------- wheel setup game ---------- */
+const WNAMES=['Front left','Front right','Rear left','Rear right'];let WG=[];
+function wheelNew(){WG=WNAMES.map(()=>({wired:Math.random()<.5,rev:false,seen:null}));if(WG.every(w=>!w.wired))WG[Math.floor(Math.random()*4)].wired=true;
+ $('#wheelGame').innerHTML=WNAMES.map((n,i)=>`<div class="wheel"><b>${n}</b><svg viewBox="0 0 90 140" aria-hidden="true"><defs><clipPath id="wc${i}"><rect x="20" y="10" width="50" height="120" rx="14"/></clipPath></defs><rect x="20" y="10" width="50" height="120" rx="14" fill="#2b2b30" stroke="#1d1a2b" stroke-width="3"/><g clip-path="url(#wc${i})"><g class="tr">${Array.from({length:12},(_,k)=>`<rect x="24" y="${-4+k*14}" width="42" height="6" rx="3" fill="#55555f"/>`).join('')}</g></g><text class="ar" x="45" y="80" text-anchor="middle" font-size="40"></text></svg><div class="res" aria-live="polite"></div><button class="btn" data-w="${i}">Try</button><label><input type="checkbox" data-r="${i}"> reversed</label></div>`).join('');wheelScore()}
+function wheelScore(){const n=WG.filter(w=>w.seen==='f').length;$('#wheelScore').textContent=n===4?'🎉 All 4 go forward!':`${n} / 4 wheels checked forward`;if(n===4)play('pass')}
+$('#wheelGame').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;const i=+b.dataset.w,w=WG[i],card=b.closest('.wheel'),fwd=w.wired===w.rev;
+ const tr=card.querySelector('.tr'),ar=card.querySelector('.ar');tr.classList.remove('spin-f','spin-b');void tr.getBBox();if(!RM)tr.classList.add(fwd?'spin-f':'spin-b');ar.textContent=fwd?'⬆️':'⬇️';tone(fwd?880:330,120);
+ card.querySelector('.res').textContent=fwd?'Forward ✅':'Backwards ❌ tick "reversed"';clearTimeout(w.t);w.t=setTimeout(()=>{tr.classList.remove('spin-f','spin-b');ar.textContent=''},1000);w.seen=fwd?'f':'b';wheelScore()});
+$('#wheelGame').addEventListener('change',e=>{const c=e.target.closest('[data-r]');if(!c)return;const w=WG[+c.dataset.r];w.rev=c.checked;w.seen=null;c.closest('.wheel').querySelector('.res').textContent='Try it again';wheelScore()});
+$('#wheelNew').addEventListener('click',wheelNew);wheelNew();
+
+/* ---------- drive simulator ---------- */
+const AR={W:300,H:186,S:3,x:40,y:150,th:-Math.PI/2,vl:0,vr:0,jx:0,jy:0,keys:new Set(),bumpF:false,bumpR:false,lastCmd:'',lost:0,flash:0,d:200,
+ box:[[70,30,34,34],[175,105,46,28],[238,26,24,56],[108,124,28,28],[30,52,22,22]]};
+const acv=$('#arenaCv'),actx=acv.getContext('2d');
+function hitAt(x,y,r){if(x<r||y<r||x>AR.W-r||y>AR.H-r)return true;return AR.box.some(([bx,by,bw,bh])=>{const cx=clamp(x,bx,bx+bw),cy=clamp(y,by,by+bh);return(x-cx)**2+(y-cy)**2<=r*r})}
+function ray(x,y,th){for(let d=0;d<200;d+=.5){const px=x+Math.cos(th)*d,py=y+Math.sin(th)*d;if(hitAt(px,py,0))return d}return 200}
+function readCmd(){if(AR.keys.size){const u=AR.keys.has('u'),dn=AR.keys.has('d'),l=AR.keys.has('l'),r=AR.keys.has('r'),y=u?100:dn?-100:0,tx=(y?50:80);return[r?tx:l?-tx:0,y]}return[AR.jx,AR.jy]}
+let arStatus='Ready';
+function arStep(t,dt){const s=dt/1000;let[x,y]=readCmd();const spd=+$('#spd').value/100;
+ if(t<AR.lost){x=0;y=0}
+ const cmd=x+','+y;if(cmd!==AR.lastCmd){AR.lastCmd=cmd;if(!(y>0&&AR.bumpF))AR.bumpF=false;if(!(y<0&&AR.bumpR))AR.bumpR=false}
+ const fx=AR.x+Math.cos(AR.th)*9,fy=AR.y+Math.sin(AR.th)*9;AR.d=ray(fx,fy,AR.th);
+ let rule='',yy=y;
+ if(yy>0&&$('#optBrake').checked){if(AR.d<12){yy=0;rule='stop'}else if(AR.d<45){yy*=.35+.65*(AR.d-12)/33;rule='slow'}}
+ if($('#optBump').checked){if(yy>0&&AR.bumpF){yy=0;rule='bump'}if(yy<0&&AR.bumpR){yy=0;rule='bump'}}
+ let L=(yy+x)/100,R=(yy-x)/100;const m=Math.max(1,Math.abs(L),Math.abs(R));L=L/m*spd;R=R/m*spd;
+ const ap=(v,tg)=>{if(Math.abs(tg)<Math.abs(v)||Math.sign(tg)!==Math.sign(v))return tg;return v+Math.sign(tg-v)*Math.min(Math.abs(tg-v),s/.4)};
+ AR.vl=ap(AR.vl,L);AR.vr=ap(AR.vr,R);
+ const V=60,v=(AR.vl+AR.vr)/2*V,w=(AR.vl-AR.vr)*V/14;
+ const nth=AR.th+w*s,nx=AR.x+Math.cos(nth)*v*s,ny=AR.y+Math.sin(nth)*v*s;
+ if(hitAt(nx,ny,11)){if(v>1&&!AR.bumpF){AR.bumpF=true;play('bump');AR.flash=t+600}if(v<-1&&!AR.bumpR){AR.bumpR=true;play('bump');AR.flash=t+600}AR.vl=AR.vr=0;if(!hitAt(AR.x,AR.y,11))AR.th=nth}
+ else{AR.x=nx;AR.y=ny;AR.th=nth}
+ arStatus=t<AR.lost?'📶 Connection lost: stop':rule==='stop'?`🛑 Wall at ${AR.d|0} cm: no forward`:rule==='slow'?`🐌 Wall at ${AR.d|0} cm: slowing down`:rule==='bump'?'💥 Bumper pressed: that way is blocked':(Math.abs(v)>1||Math.abs(w)>.1)?'Driving':'Ready';
+ $('#hudStatus').textContent=arStatus;$('#hudRead').textContent=`📏 ${AR.d>=199?'—':AR.d|0} cm  🔋 76 %`;
+ const db=$('#dbar');db.style.width=clamp(AR.d/200,0,1)*100+'%';db.style.background=AR.d<15?'#ef4444':AR.d<45?'#f59e0b':'#22c55e';
+ $('#driveRead').textContent=`Joystick   x=${(x>=0?'+':'')+x}  y=${(y>=0?'+':'')+y}\nWheels     L=${Math.round(AR.vl*100)}%  R=${Math.round(AR.vr*100)}%\nDistance   ${AR.d>=199?'nothing within 2 m':(AR.d|0)+' cm'}${rule==='slow'?'  → slow down':rule==='stop'?'  → no forward':''}`;
+ arDraw(t)}
+function arDraw(t){const c=actx,S=AR.S;c.setTransform(1,0,0,1,0,0);c.fillStyle='#f2e8d5';c.fillRect(0,0,acv.width,acv.height);
+ c.strokeStyle='#0000000f';c.lineWidth=1;for(let x=0;x<=AR.W;x+=10){c.beginPath();c.moveTo(x*S,0);c.lineTo(x*S,AR.H*S);c.stroke()}for(let y=0;y<=AR.H;y+=10){c.beginPath();c.moveTo(0,y*S);c.lineTo(AR.W*S,y*S);c.stroke()}
+ c.strokeStyle='#1d1a2b';c.lineWidth=6;c.strokeRect(3,3,AR.W*S-6,AR.H*S-6);
+ AR.box.forEach(([x,y,w,h])=>{c.fillStyle='#c9a06a';c.strokeStyle='#1d1a2b';c.lineWidth=3;c.fillRect(x*S,y*S,w*S,h*S);c.strokeRect(x*S,y*S,w*S,h*S);c.strokeStyle='#a5814f';c.beginPath();c.moveTo(x*S,y*S+h*S/2);c.lineTo(x*S+w*S,y*S+h*S/2);c.stroke()});
+ const fx=AR.x+Math.cos(AR.th)*9,fy=AR.y+Math.sin(AR.th)*9,ex=fx+Math.cos(AR.th)*AR.d,ey=fy+Math.sin(AR.th)*AR.d;
+ c.lineWidth=4;c.setLineDash([6,6]);c.strokeStyle=AR.d<12?'#ef4444':AR.d<45?'#f59e0b':'#22c55e';c.beginPath();c.moveTo(fx*S,fy*S);c.lineTo(ex*S,ey*S);c.stroke();c.setLineDash([]);
+ if(AR.d<199){c.fillStyle=c.strokeStyle;c.beginPath();c.arc(ex*S,ey*S,6,0,7);c.fill()}
+ c.save();c.translate(AR.x*S,AR.y*S);c.rotate(AR.th+Math.PI/2);
+ c.fillStyle='#2b2b30';[[-11,-7],[11,-7],[-11,7],[11,7]].forEach(([x,y])=>{rrect(c,(x-3)*S,(y-4.5)*S,6*S,9*S,6);c.fill()});
+ c.fillStyle=t<AR.flash?'#ff6b4a':'#1f7a4d';c.strokeStyle='#1d1a2b';c.lineWidth=3;rrect(c,-7.5*S,-9*S,15*S,18*S,10);c.fill();c.stroke();
+ c.fillStyle='#1d3f8f';c.fillRect(-6*S,-9*S,5*S,3*S);c.fillRect(1*S,-9*S,5*S,3*S);c.fillStyle=EYE;c.fillRect(-5*S,-8.6*S,3*S,2*S);c.fillRect(2*S,-8.6*S,3*S,2*S);
+ const lc=t<AR.lost?'#ef4444':Math.abs(AR.vl)+Math.abs(AR.vr)>.05?'#ffb020':'#22c55e';[[-5.5,-5.5],[5.5,-5.5],[-5.5,5.5],[5.5,5.5]].forEach(([x,y])=>{c.fillStyle=lc;c.beginPath();c.arc(x*S,y*S,5,0,7);c.fill()});
+ c.restore()}
+addLoop($('#arena'),arStep);
+const KEYMAP={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+$('#arena').addEventListener('keydown',e=>{if(KEYMAP[e.code]){e.preventDefault();AR.keys.add(KEYMAP[e.code])}else if(e.code==='Space'){e.preventDefault();AR.keys.clear();AR.jx=AR.jy=0}else if(e.code==='KeyH')play('horn')});
+$('#arena').addEventListener('keyup',e=>{if(KEYMAP[e.code])AR.keys.delete(KEYMAP[e.code])});
+$('#arena').addEventListener('blur',()=>AR.keys.clear());
+$('#arena').addEventListener('pointerdown',()=>$('#arena').focus({preventScroll:true}));
+(()=>{const joy=$('#joy'),k=$('#knob');let act=false;const r5=v=>Math.round(v/5)*5;
+ const mv=e=>{const R=joy.getBoundingClientRect(),cx=R.left+R.width/2,cy=R.top+R.height/2,rad=R.width*.31;let dx=e.clientX-cx,dy=e.clientY-cy;const l=Math.hypot(dx,dy);if(l>rad){dx*=rad/l;dy*=rad/l}
+  k.style.transform=`translate(${dx/R.width*200}px,${dy/R.width*200}px)`;let x=r5(dx/rad*100),y=r5(-dy/rad*100);if(Math.abs(x)<12)x=0;AR.jx=x;AR.jy=y};
+ joy.addEventListener('pointerdown',e=>{act=true;joy.setPointerCapture(e.pointerId);mv(e)});joy.addEventListener('pointermove',e=>{if(act)mv(e)});
+ const up=()=>{act=false;AR.jx=AR.jy=0;k.style.transform=''};joy.addEventListener('pointerup',up);joy.addEventListener('pointercancel',up)})();
+$('#spd').addEventListener('input',e=>$('#spdV').textContent=e.target.value);
+$$('[data-sp]').forEach(b=>b.addEventListener('click',()=>{$('#spd').value=b.dataset.sp;$('#spdV').textContent=b.dataset.sp}));
+$('#hornBtn').addEventListener('click',()=>play('horn'));
+$('#lostBtn').addEventListener('click',()=>{AR.lost=performance.now()+2500;play('lost')});
+$('#arenaReset').addEventListener('click',()=>{Object.assign(AR,{x:40,y:150,th:-Math.PI/2,vl:0,vr:0,bumpF:false,bumpR:false,lost:0})});
+/* ---------- the buttons on NEO ---------- */
+const DEMO10=['🤖 Explorer','🦋 Moth','🚨 Guard dog','👋 Follow','📏 Keep distance','🐢 Turtle','🥊 Sumo','🎵 Simon','🎶 Theremin','💃 Dance'];
+const SHOWS=['Wheels','Radar','Rainbow wheels','Comet','Fire','Ocean','Twinkle','Breathe','Police','Party','Colour','Robot (automatic)'];
+function holdBtn(el,down,up){let on=false;const d=e=>{if(on)return;on=true;el.classList.add('down');down()};const u=()=>{if(!on)return;on=false;el.classList.remove('down');up()};
+ el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);d(e)});el.addEventListener('pointerup',u);el.addEventListener('pointercancel',u);
+ el.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();d(e)}});el.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();u()}})}
+const U1={i:-1,run:false,t:null};
+holdBtn($('#u1'),()=>{const s=$('#u1scr');clearTimeout(U1.t);
+ if(U1.run){U1.run=false;play('stop');s.innerHTML='Stopped';U1.i=-1;return}
+ U1.i=(U1.i+1)%DEMO10.length;play('tick');s.innerHTML=`<div><b>${DEMO10[U1.i]}</b><br>starts in 2 s<br><small>press = next</small></div>`;
+ U1.t=setTimeout(()=>{U1.run=true;s.innerHTML=`<div><b>▶ ${DEMO10[U1.i]}</b><br><small>press = stop</small></div>`},2000)},()=>{});
+const U2={t0:0,raf:0,show:0};
+holdBtn($('#u2'),()=>{U2.t0=performance.now();$('#u2say').textContent='Holding…';const go=()=>{const s=(performance.now()-U2.t0)/1000;$('#u2n').style.left=`calc(${Math.min(1,s/10)*100}% - 2px)`;U2.raf=requestAnimationFrame(go)};go()},
+ ()=>{cancelAnimationFrame(U2.raf);const s=(performance.now()-U2.t0)/1000,txt=`${s.toFixed(1)} s → `;
+  if(s<.7){play('horn');$('#u2say').textContent=txt+'📣 Horn!'}else if(s<2.5){play('show');$('#u2say').textContent=txt+'🌈 Next light show: '+SHOWS[U2.show++%SHOWS.length]}else if(s<10){play('pt');setTimeout(()=>play('pass'),600);$('#u2say').textContent=txt+'🧰 Quick test… PASS 10/10'}else $('#u2say').textContent=txt+'nothing (held too long)'});
+const PW={on:true,armed:true,t0:0,raf:0,done:false};
+holdBtn($('#pw'),()=>{if(!PW.on){PW.on=true;PW.armed=false;play('boot');$('#pwsay').textContent='NEO wakes up! Let go of the button first: this press does not count.';return}
+ if(!PW.armed){$('#pwsay').textContent='Let go first, then hold for 2 s.';return}
+ PW.t0=performance.now();PW.done=false;const go=()=>{const p=Math.min(1,(performance.now()-PW.t0)/2000);$('#pwbar').style.width=p*100+'%';if(p>=1&&!PW.done){PW.done=true;play('bye');$('#pwsay').textContent='Goodbye! 😴 NEO switches off when you let go.'}if(p<1||!PW.done)PW.raf=requestAnimationFrame(go)};go()},
+ ()=>{cancelAnimationFrame(PW.raf);$('#pwbar').style.width='0';if(!PW.on)return;if(!PW.armed){PW.armed=true;$('#pwsay').textContent='NEO is on. Hold for 2 s to switch off.';return}
+  if(PW.done){PW.on=false;$('#pwsay').textContent='NEO is off. Press SW2 to switch it on.'}else $('#pwsay').textContent='Too short: hold for 2 seconds.'});
+
+/* ---------- demo theatre ---------- */
+const DW=300,DH=166,DS=3,dcv=$('#demoCv'),dctx=dcv.getContext('2d');
+function rayIn(boxes,x,y,th,max=200){for(let d=0;d<max;d+=1){const px=x+Math.cos(th)*d,py=y+Math.sin(th)*d;if(px<0||py<0||px>DW||py>DH||boxes.some(([bx,by,bw,bh])=>px>bx&&px<bx+bw&&py>by&&py<by+bh))return d}return max}
+function drawBot(c,b,S,led,t){c.save();c.translate(b.x*S,b.y*S);c.rotate(b.th+Math.PI/2);
+ if(b.lift){c.fillStyle='#0003';rrect(c,-8*S+10,-9*S+14,16*S,18*S,12);c.fill()}
+ c.fillStyle='#2b2b30';[[-11,-7],[11,-7],[-11,7],[11,7]].forEach(([x,y])=>{rrect(c,(x-3)*S,(y-4.5)*S,6*S,9*S,6);c.fill()});
+ c.fillStyle='#1f7a4d';c.strokeStyle='#1d1a2b';c.lineWidth=3;rrect(c,-7.5*S,-9*S,15*S,18*S,10);c.fill();c.stroke();
+ c.fillStyle='#1d3f8f';c.fillRect(-6*S,-9*S,5*S,3*S);c.fillRect(1*S,-9*S,5*S,3*S);c.fillStyle=b.white?'#fff':EYE;c.fillRect(-5*S,-8.6*S,3*S,2*S);c.fillRect(2*S,-8.6*S,3*S,2*S);
+ [[-5.5,-5.5],[5.5,-5.5],[5.5,5.5],[-5.5,5.5]].forEach(([x,y],i)=>{const col=typeof led==='function'?led(i,t):led;c.fillStyle=col;c.shadowColor=col;c.shadowBlur=14;c.beginPath();c.arc(x*S,y*S,6,0,7);c.fill()});
+ c.restore();c.shadowBlur=0}
+const ang=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const DEMOS=[
+ {em:'🤖',name:'Explorer',needs:'wheels + bumpers or a distance sensor',eyes:'😊 Happy',lights:'Car lights, purple centres while a demo runs',msgs:['Explorer: go!','Looking for a way','Oops!','Hmm...'],
+  what:'NEO wanders around on its own. When something is closer than 24 cm, it turns until the way is clear for 60 cm. A front bumper hit makes it back up and turn away. Every few seconds it stops to think: "Hmm..."',
+  init:S=>{S.b={x:50,y:120,th:-.5};S.box=[[90,20,30,30],[190,90,40,30],[240,20,20,40],[60,40,20,20]];S.m='go';S.hmm=performance.now()+rnd(4000,9000);S.msg='Explorer: go!'},
+  step:(S,t,dt)=>{const b=S.b,d=rayIn(S.box,b.x+Math.cos(b.th)*9,b.y+Math.sin(b.th)*9,b.th);let v=0,w=0;
+   if(S.m==='go'){v=35;if(d<24){S.m='turn';S.dir=Math.random()<.5?-1:1;S.msg='Looking for a way'}else if(t>S.hmm){S.m='hmm';S.u=t+1300;S.msg='Hmm...'}}
+   else if(S.m==='turn'){w=S.dir*1.8;if(d>60){S.m='go';S.msg='Explorer: go!'}}
+   else if(S.m==='hmm'){if(t>S.u){S.m='tt';S.u=t+rnd(250,800);S.dir=Math.random()<.5?-1:1}}
+   else if(S.m==='tt'){w=S.dir*1.8;if(t>S.u){S.m='go';S.msg='Explorer: go!';S.hmm=t+rnd(4000,11000)}}
+   b.th+=w*dt/1000;b.x+=Math.cos(b.th)*v*dt/1000;b.y+=Math.sin(b.th)*v*dt/1000;S.led=S.m==='hmm'?'#a15cff':v?'#ffb020':'#a15cff'},
+  draw:(c,S)=>boxes(c,S.box)},
+ {em:'🦋',name:'Moth',needs:'wheels + light sensor or camera',eyes:'❤️ Love',lights:'Car lights',msgs:['Moth: seeking light'],
+  what:'NEO looks for the brightest light, like a moth. It turns a little, stands still to measure the light, and turns back when it gets darker. Then it drives towards the light. Click in the picture to move the lamp.',
+  init:S=>{S.b={x:80,y:110,th:0};S.lamp={x:230,y:45};S.m='turn';S.u=0;S.dir=1;S.last=-9;S.rev=0;S.best=-9;S.msg='Moth: seeking light'},
+  step:(S,t,dt)=>{const b=S.b,light=Math.cos(ang(Math.atan2(S.lamp.y-b.y,S.lamp.x-b.x)-b.th));let v=0,w=0;
+   if(S.m==='turn'){w=S.dir*1.4;if(t>S.u){S.m='still';S.u=t+420}}
+   else if(S.m==='still'){if(t>S.u){if(light<S.last-.01){S.dir*=-1;S.rev++}S.best=Math.max(S.best,light);S.last=light;
+     if(S.rev>=2&&light>S.best-.05){S.m='go';S.u=t+800;S.rev=0;S.best=-9}else{S.m='turn';S.u=t+250}}}
+   else if(S.m==='go'){v=30;if(t>S.u){S.m='turn';S.u=t+250}}
+   b.th+=w*dt/1000;b.x+=Math.cos(b.th)*v*dt/1000;b.y+=Math.sin(b.th)*v*dt/1000;
+   if(Math.hypot(S.lamp.x-b.x,S.lamp.y-b.y)<28){S.lamp={x:rnd(30,270),y:rnd(25,140)};S.last=-9}S.led='#a15cff'},
+  draw:(c,S)=>{const g=c.createRadialGradient(S.lamp.x*DS,S.lamp.y*DS,4,S.lamp.x*DS,S.lamp.y*DS,170);g.addColorStop(0,'#fff3a0');g.addColorStop(1,'#fff3a000');c.fillStyle=g;c.fillRect(0,0,dcv.width,dcv.height);c.font='44px serif';c.textAlign='center';c.fillText('💡',S.lamp.x*DS,S.lamp.y*DS+15)},
+  click:(S,x,y)=>{S.lamp={x,y};S.last=-9;S.rev=0}},
+ {em:'🚨',name:'Guard dog',needs:'camera (bumpers and distance help)',eyes:'😐 Normal and 😩 Tired, 😠 Angry on alarm',lights:'Police lights on alarm',msgs:['Guard: arming','Guard: watching','INTRUDER! #1'],
+  what:'NEO stands guard. After 5 seconds (time to walk away!), it watches with its camera. Something moves, a bumper is touched, or the distance suddenly drops? Siren, police lights, angry eyes and a little jump forward. Click in the picture to send in a cat.',
+  init:S=>{S.b={x:150,y:120,th:-Math.PI/2};S.t0=performance.now();S.cat=null;S.n=0;S.alarm=0;S.msg='Guard: arming';S.auto=S.t0+rnd(9000,12000)},
+  step:(S,t,dt)=>{const b=S.b,arm=t-S.t0>5000;if(!arm)S.msg='Guard: arming ('+Math.ceil((5000-(t-S.t0))/1000)+' s)';
+   else if(!S.alarm||t>S.alarm+4500)S.msg='Guard: watching';
+   if(!S.cat&&arm&&t>S.auto)S.cat={x:-10,y:rnd(20,60),vx:28};
+   if(S.cat){S.cat.x+=S.cat.vx*dt/1000;if(S.cat.x>320){S.cat=null;S.auto=t+rnd(9000,14000)}
+    else if(arm&&(!S.alarm||t>S.alarm+9000)&&Math.abs(ang(Math.atan2(S.cat.y-b.y,S.cat.x-b.x)-b.th))<.55){S.alarm=t;S.n++;S.msg='INTRUDER! #'+S.n;play('siren')}}
+   const a=S.alarm&&t-S.alarm<4500;b.y=120-(a&&t-S.alarm<220?(t-S.alarm)/220*6:a&&t-S.alarm<440?6-(t-S.alarm-220)/220*6:0);
+   S.led=a?(i,tt)=>((Math.floor(tt/150)%2)^(i===0||i===3?0:1))?'#ef4444':'#3b82f6':'#a15cff'},
+  draw:(c,S)=>{const b=S.b;c.fillStyle='#3fa7f522';c.beginPath();c.moveTo(b.x*DS,b.y*DS);c.arc(b.x*DS,b.y*DS,500,b.th-.55,b.th+.55);c.fill();if(S.cat){c.font='46px serif';c.textAlign='center';c.fillText('🐈',S.cat.x*DS,S.cat.y*DS+16)}},
+  click:(S,x,y)=>{if(!S.cat)S.cat={x:-10,y:clamp(y,15,90),vx:30}}},
+ {em:'👋',name:'Follow',needs:'wheels + camera',eyes:'😐 Normal',lights:'Car lights',msgs:['Follow: wave at me'],
+  what:'Wave at NEO: it turns towards the movement and drives after it. Closer than 14 cm, it backs away. Move your mouse or finger in the picture.',
+  init:S=>{S.b={x:150,y:110,th:-Math.PI/2};S.msg='Follow: wave at me';S.h={x:150,y:40}},
+  step:(S,t,dt)=>{const b=S.b;if(!S.ptr){S.h={x:150+110*Math.sin(t/2300),y:70+45*Math.sin(t/1700)}}else S.h=S.ptr;
+   const a=ang(Math.atan2(S.h.y-b.y,S.h.x-b.x)-b.th),dist=Math.hypot(S.h.x-b.x,S.h.y-b.y)-9;let v=0,w=0;
+   if(Math.abs(a)>.25*.6)w=Math.sign(a)*1.6;else if(dist>30)v=28;if(dist<14)v=-20;
+   b.th+=w*dt/1000;b.x=clamp(b.x+Math.cos(b.th)*v*dt/1000,12,DW-12);b.y=clamp(b.y+Math.sin(b.th)*v*dt/1000,12,DH-12);S.led=v||w?'#ffb020':'#a15cff'},
+  draw:(c,S)=>{c.font='46px serif';c.textAlign='center';c.fillText('👋',S.h.x*DS,S.h.y*DS+16)},ptr:true},
+ {em:'📏',name:'Keep distance',needs:'wheels + a distance sensor',eyes:'😐 Normal',lights:'Car lights',msgs:['Hand at 25 cm','Where are you?'],
+  what:'NEO keeps your hand 25 cm away. Bring your hand closer and it backs up; pull it away and it follows. Move your mouse or finger left and right in the picture.',
+  init:S=>{S.b={x:90,y:90,th:0};S.h={x:140,y:90}},
+  step:(S,t,dt)=>{const b=S.b;S.h={x:S.ptr?clamp(S.ptr.x,20,290):170+70*Math.sin(t/1900),y:90};const d=S.h.x-b.x-9;let v=0;
+   if(d>80){S.msg='Where are you?'}else{S.msg='Hand at '+Math.round(d)+' cm';const e=d-25;if(Math.abs(e)>3)v=clamp(e*2.4,-40,40)}
+   b.x=clamp(b.x+v*dt/1000,15,285);S.led=v?'#ffb020':'#a15cff'},
+  draw:(c,S)=>{c.strokeStyle='#1d1a2b55';c.setLineDash([8,8]);c.lineWidth=3;c.beginPath();c.moveTo((S.b.x+34)*DS,40*DS);c.lineTo((S.b.x+34)*DS,140*DS);c.stroke();c.setLineDash([]);c.fillStyle='#1d1a2b';c.font='bold 20px Nunito,sans-serif';c.textAlign='center';c.fillText('25 cm',(S.b.x+34)*DS,36*DS);c.font='52px serif';c.fillText('✋',S.h.x*DS,S.h.y*DS+18)},ptr:true},
+ {em:'🐢',name:'Turtle',needs:'wheels (the gyro makes turns exact)',eyes:'😐 Normal',lights:'Car lights',msgs:['1/8 F 30','Done: 8 steps'],
+  what:'NEO drives the Turtle program typed on the web page. Here it is REPEAT 4 [F30 R90], a square. Try your own in the Turtle playground below.',
+  init:S=>{S.b={x:135,y:100,th:-Math.PI/2};S.trail=[[135,100]];S.k=0;S.p=0;S.done=0;S.msg='Running: 8 steps'},
+  step:(S,t,dt)=>{const b=S.b,cmd=S.k%2?'R':'F';if(S.k>=8){if(!S.done){S.done=t;S.msg='Done: 8 steps';play('done')}if(t-S.done>2500)DEMOS[5].init(S);return}
+   S.msg=`${S.k+1}/8 ${cmd} ${cmd==='F'?30:90}`;const sp=dt/1000;
+   if(cmd==='F'){const m=Math.min(30-S.p,25*sp);S.p+=m;b.x+=Math.cos(b.th)*m;b.y+=Math.sin(b.th)*m;S.trail.push([b.x,b.y])}else{const m=Math.min(90-S.p,140*sp);S.p+=m;b.th+=m*Math.PI/180}
+   if(S.p>=(cmd==='F'?30:90)){S.k++;S.p=0}S.led='#a15cff'},
+  draw:(c,S)=>{c.strokeStyle='#2ec4a0';c.lineWidth=5;c.beginPath();S.trail.forEach(([x,y],i)=>i?c.lineTo(x*DS,y*DS):c.moveTo(x*DS,y*DS));c.stroke()}},
+ {em:'🥊',name:'Sumo',needs:'wheels + bumpers or a distance sensor',eyes:'😠 Angry',lights:'Amber countdown on the rings',msgs:['3… 2… 1…','SUMO','PUSH!'],
+  what:'A 3-second countdown on the rings, then 60 seconds of sumo at full speed. NEO spins to search. When it sees something closer than 55 cm, or feels it with a front bumper: PUSH!',
+  init:S=>{S.b={x:120,y:83,th:0};S.o={x:rnd(170,200),y:rnd(55,110)};S.t0=performance.now();S.m='count';S.msg='3…';play('sumo')},
+  step:(S,t,dt)=>{const b=S.b,e=t-S.t0;let v=0,w=0;
+   if(S.m==='count'){const n=3-Math.floor(e/1000);S.msg=n>0?n+'…':'SUMO';S.led=(i)=>i<n+1&&n>0?'#ffb020':'#333';if(e>3000){S.m='search';S.u=t+rnd(900,1800);S.msg='SUMO'}}
+   else if(S.m!=='win'){const dx=S.o.x-b.x,dy=S.o.y-b.y,dist=Math.hypot(dx,dy)-17,a=ang(Math.atan2(dy,dx)-b.th);
+    if(Math.abs(a)<.2&&dist<55){S.m='push';S.msg='PUSH!'}
+    if(S.m==='search'){w=2.6;if(t>S.u){S.m='fwd';S.u=t+rnd(300,700)}}else if(S.m==='fwd'){v=40;if(t>S.u){S.m='search';S.u=t+rnd(900,1800)}}
+    else if(S.m==='push'){v=60;if(Math.abs(a)>.5){S.m='search';S.u=t+rnd(900,1800);S.msg='SUMO'}}
+    if(dist<1&&v>0){S.o.x+=Math.cos(b.th)*v*dt/1000;S.o.y+=Math.sin(b.th)*v*dt/1000;v*=.6}
+    if(Math.hypot(S.o.x-150,S.o.y-83)>75){S.m='win';S.w=t;S.msg='Out of the ring!';play('win')}S.led='#ef4444'}
+   else if(t-S.w>3500)DEMOS[6].init(S);
+   b.th+=w*dt/1000;b.x+=Math.cos(b.th)*v*dt/1000;b.y+=Math.sin(b.th)*v*dt/1000},
+  draw:(c,S)=>{c.fillStyle='#e9d3a6';c.strokeStyle='#1d1a2b';c.lineWidth=6;c.beginPath();c.arc(150*DS,83*DS,75*DS,0,7);c.fill();c.stroke();c.fillStyle='#8b5e34';c.strokeStyle='#1d1a2b';c.lineWidth=3;c.fillRect((S.o.x-9)*DS,(S.o.y-9)*DS,18*DS,18*DS);c.strokeRect((S.o.x-9)*DS,(S.o.y-9)*DS,18*DS,18*DS)}},
+ {em:'🎵',name:'Simon',needs:'bumpers + LEDs',eyes:'😐 Normal, 😊 after a good round, 😩 when lost',lights:'Simon colours',msgs:['Simon 3  best 5','YES!','Lost at 4'],
+  what:'The rings flash colours with notes, and you repeat them on the bumpers. Play it for real in the Simon section below.',
+  init:S=>{S.b={x:150,y:83,th:-Math.PI/2,big:1};S.seq=[0,1,2,3,1].map(()=>Math.floor(Math.random()*4));S.t0=performance.now();S.msg='Simon 5  best 0'},
+  step:(S,t)=>{const k=Math.floor((t-S.t0)/550)%(S.seq.length+3),on=k<S.seq.length&&(t-S.t0)%550<420?S.seq[k]:-1;if(on!==S.on&&on>=0)tone([1319,1568,2093,2637][on],300);S.on=on;S.led=i=>{const m=[0,1,2,3][i];return m===on?['#22c55e','#ef4444','#facc15','#3b82f6'][m]:'#333'}},
+  draw:()=>{}},
+ {em:'🎶',name:'Theremin',needs:'buzzer + a distance sensor',eyes:'😊 Happy',lights:'The colour follows the note',msgs:['Theremin 1319 Hz','Theremin: your hand'],
+  what:'Your hand above the distance sensor plays music: the closer it is, the higher the note. There are 15 notes from 523 to 3520 Hz, within 62 cm. Move your mouse or finger up and down in the picture.',
+  init:S=>{S.b={x:150,y:140,th:-Math.PI/2};S.nt=0;S.h={x:150,y:60}},
+  step:(S,t)=>{S.h={x:150,y:S.ptr?clamp(S.ptr.y,8,150):70+50*Math.sin(t/1500)};const d=S.b.y-9-S.h.y;
+   const NOTES=[523,587,659,784,880,1047,1175,1319,1568,1760,2093,2349,2637,3136,3520];
+   if(d<=62&&d>0){const i=clamp(Math.floor((62-d)/62*15),0,14),f=NOTES[i];S.msg='Theremin '+f+' Hz';S.led=`hsl(${i*24},90%,55%)`;if(t>S.nt){tone(f,140);S.nt=t+150}}else{S.msg='Theremin: your hand';S.led='#333'}},
+  draw:(c,S)=>{c.fillStyle='#1d1a2b';c.font='bold 20px Nunito,sans-serif';c.textAlign='left';c.fillText('62 cm',(158)*DS,(S.b.y-9-62)*DS+7);c.strokeStyle='#1d1a2b55';c.setLineDash([6,6]);c.beginPath();c.moveTo(110*DS,(S.b.y-71)*DS);c.lineTo(190*DS,(S.b.y-71)*DS);c.stroke();c.setLineDash([]);c.font='52px serif';c.textAlign='center';c.fillText('✋',S.h.x*DS,S.h.y*DS+18)},ptr:true},
+ {em:'💃',name:'Dance',needs:'wheels (servos dance too, if switched on)',eyes:'😊 Happy',lights:'Party',msgs:['Dance!'],
+  what:'16 dance moves of 0.24 s each, with a tune and party lights. It takes about 4 seconds, then NEO stops by itself. With servos switched on, they swing along.',
+  init:S=>{S.b={x:150,y:90,th:-Math.PI/2};S.t0=performance.now();S.msg='Dance!';play('dance')},
+  step:(S,t,dt)=>{const M='LRLRFBFBRRRRLRL.',k=Math.floor((t-S.t0)/240),m=M[k]||'.';const b=S.b,s=dt/1000;
+   if(m==='L')b.th-=3*s;if(m==='R')b.th+=3*s;if(m==='F'){b.x+=Math.cos(b.th)*45*s;b.y+=Math.sin(b.th)*45*s}if(m==='B'){b.x-=Math.cos(b.th)*45*s;b.y-=Math.sin(b.th)*45*s}
+   S.led=(i,tt)=>`hsl(${(Math.floor(tt/240)*67+i*90)%360},95%,58%)`;if(t-S.t0>6500)DEMOS[9].init(S)},draw:()=>{}},
+ {em:'⚡',name:'Max power',needs:'wheels (only from the web page)',eyes:'⬜ Screens all white',lights:'Every LED white, still under 450 mA',msgs:['MAX 0:00:12','3.91 V  76%'],
+  what:'A battery test, started only from the web page. Lift NEO first! The wheels change direction every 5 s, every LED and screen goes white, and NEO counts the minutes until the battery is empty.',
+  init:S=>{S.b={x:150,y:83,th:-Math.PI/2,lift:1,white:1};S.t0=performance.now()},
+  step:(S,t)=>{const e=t-S.t0,sec=Math.floor(e/1000);S.msg=`MAX 0:${String(Math.floor(sec/60)).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}  ·  ${['forward','left','right','back'][Math.floor(e/5000)%4]}`;S.led='#ffffff'},
+  draw:(c,S)=>{c.fillStyle='#1d1a2b';c.font='bold 22px Nunito,sans-serif';c.textAlign='center';c.fillText('⬆ lifted off the table: the wheels spin in the air',150*DS,155*DS)}}
+];
+function boxes(c,bx){bx.forEach(([x,y,w,h])=>{c.fillStyle='#c9a06a';c.strokeStyle='#1d1a2b';c.lineWidth=3;c.fillRect(x*DS,y*DS,w*DS,h*DS);c.strokeRect(x*DS,y*DS,w*DS,h*DS)})}
+const DST={};let DI=-1;
+$('#demoList').innerHTML=DEMOS.map((d,i)=>`<button data-d="${i}" aria-pressed="false"><span class="em">${d.em}</span>${d.name}</button>`).join('');
+function demoPick(i){DI=i;const d=DEMOS[i];for(const k in DST)delete DST[k];d.init(DST);$$('#demoList button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+ $('#demoInfo').innerHTML=`<h3>${d.em} ${d.name}</h3><p>${d.what}</p><div class="needs"><span>Needs: ${d.needs}</span><span>Eyes: ${d.eyes}</span><span>Lights: ${d.lights}</span></div><p class="mut" style="font-size:15px">Messages on the page: ${d.msgs.map(m=>'"'+esc(m)+'"').join(', ')}</p>`}
+$('#demoList').addEventListener('click',e=>{const b=e.target.closest('button');if(b)demoPick(+b.dataset.d)});
+const dpos=e=>{const r=dcv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*DW,y:(e.clientY-r.top)/r.height*DH}};
+dcv.addEventListener('pointermove',e=>{if(DI>=0&&DEMOS[DI].ptr)DST.ptr=dpos(e)});dcv.addEventListener('pointerleave',()=>{DST.ptr=null});
+dcv.addEventListener('pointerdown',e=>{const d=DEMOS[DI];if(d&&d.click){const p=dpos(e);d.click(DST,p.x,p.y)}if(d&&d.ptr)DST.ptr=dpos(e)});
+addLoop(dcv.parentElement,(t,dt)=>{if(DI<0)return;const d=DEMOS[DI],c=dctx;d.step(DST,t,dt);
+ c.fillStyle='#f2e8d5';c.fillRect(0,0,dcv.width,dcv.height);c.strokeStyle='#0000000f';c.lineWidth=1;for(let x=0;x<=DW;x+=10){c.beginPath();c.moveTo(x*DS,0);c.lineTo(x*DS,DH*DS);c.stroke()}for(let y=0;y<=DH;y+=10){c.beginPath();c.moveTo(0,y*DS);c.lineTo(DW*DS,y*DS);c.stroke()}
+ d.draw(c,DST,t);const B=DST.b;if(B.big){c.save();c.translate(B.x*DS,B.y*DS);c.scale(2.6,2.6);c.translate(-B.x*DS,-B.y*DS);drawBot(c,B,DS,DST.led,t);c.restore()}else drawBot(c,B,DS,DST.led,t);
+ $('#demoSt').textContent=DST.msg||d.name});
+demoPick(0);
+/* ---------- Turtle: the same language as neo_games.h ---------- */
+const TT_EX={Square:'REPEAT 4 [F30 R90]',Triangle:'REPEAT 3 [F30 R120]',Star:'REPEAT 5 [F40 R144]',House:'REPEAT 4 [F30 R90] R30 F30 R120 F30',Spiral:'F5 R90 F10 R90 F15 R90 F20 R90 F25 R90 F30 R90 F35 R90 F40 R90',Zigzag:'REPEAT 4 [F20 R60 F20 L60] BEEP',Dance:'REPEAT 2 [L45 R90 L45] F10 B10 REPEAT 4 [R90 BEEP] W300 BEEP'};
+$('#ttEx').insertAdjacentHTML('beforeend',Object.keys(TT_EX).map(k=>`<option>${k}</option>`).join(''));
+const TT_CMD={F:'F',FD:'F',FORWARD:'F',B:'B',BK:'B',BACK:'B',L:'L',LT:'L',LEFT:'L',R:'R',RT:'R',RIGHT:'R',W:'W',WAIT:'W',BEEP:'BEEP',SPEED:'SPEED',REPEAT:'REPEAT',RP:'REPEAT'};
+function ttParse(src){
+ const tk=src.toUpperCase().replace(/\[/g,' [ ').replace(/\]/g,' ] ').split(/[\s,;]+/).filter(Boolean);let i=0;const out=[];
+ const num=(cmd,glued)=>{if(glued!=='')return{v:+glued};const n=tk[i];if(n===undefined||!/^-?\d+(\.\d+)?$/.test(n))throw`'${cmd}' needs a number`;i++;return{v:+n}};
+ const block=(depth,acc)=>{while(i<tk.length){const w=tk[i++];
+  if(w==='['){throw`']' without '['`}
+  if(w===']'){if(depth===0)throw`']' without '['`;return}
+  const m=w.match(/^([A-Z]+)(.*)$/);if(!m||!TT_CMD[m[1]])throw`unknown command '${w}'`;const c=TT_CMD[m[1]],rest=m[2];
+  if(rest!==''&&!/^-?\d+(\.\d+)?$/.test(rest))throw`bad number in '${w}'`;
+  if(c==='BEEP'){if(rest!=='')throw`bad number in '${w}'`;acc.push(['BEEP',0])}
+  else if(c==='REPEAT'){let n;if(rest!=='')n=+rest;else{const x=tk[i];if(x===undefined||!/^\d+$/.test(x))throw'REPEAT needs a number';n=+x;i++}
+   if(tk[i]!=='[')throw'REPEAT n needs [ ... ]';i++;const inner=[];block(depth+1,inner);if(tk[i-1]!==']')throw"missing ']'";for(let k=0;k<n;k++){acc.push(...inner);if(acc.length>400)throw'program too long (400 steps max)'}}
+  else{acc.push([c,num(m[1],rest).v])}
+  if(acc.length>400)throw'program too long (400 steps max)'}
+  if(depth>0)throw"missing ']'"};
+ block(0,out);if(!out.length)throw'empty program';if(out.length>400)throw'program too long (400 steps max)';return out}
+const tcv=$('#ttCv'),tctx=tcv.getContext('2d');let TT={steps:[],k:0,p:0,pause:0,run:false,x:0,y:0,th:-Math.PI/2,trail:[],sc:4,ox:400,oy:300,speed:60};
+function ttFit(steps){let x=0,y=0,th=-Math.PI/2,minx=0,maxx=0,miny=0,maxy=0;steps.forEach(([c,v])=>{if(c==='F'||c==='B'){const s=c==='F'?v:-v;x+=Math.cos(th)*s;y+=Math.sin(th)*s;minx=Math.min(minx,x);maxx=Math.max(maxx,x);miny=Math.min(miny,y);maxy=Math.max(maxy,y)}if(c==='L')th-=v*Math.PI/180;if(c==='R')th+=v*Math.PI/180});
+ const w=Math.max(40,maxx-minx),h=Math.max(40,maxy-miny);TT.sc=clamp(Math.min(680/w,480/h),1,8);TT.ox=400-(minx+maxx)/2*TT.sc;TT.oy=300-(miny+maxy)/2*TT.sc}
+function ttDraw(){const c=tctx,S=TT.sc;c.fillStyle='#fffef8';c.fillRect(0,0,800,600);c.strokeStyle='#3fa7f522';c.lineWidth=1;const g=10*S;
+ for(let x=TT.ox%g;x<800;x+=g){c.beginPath();c.moveTo(x,0);c.lineTo(x,600);c.stroke()}for(let y=TT.oy%g;y<600;y+=g){c.beginPath();c.moveTo(0,y);c.lineTo(800,y);c.stroke()}
+ c.strokeStyle='#ff6b4a';c.lineWidth=5;c.lineCap='round';c.lineJoin='round';c.beginPath();TT.trail.forEach(([x,y],i)=>{const px=TT.ox+x*S,py=TT.oy+y*S;i?c.lineTo(px,py):c.moveTo(px,py)});c.stroke();
+ drawBot(c,{x:(TT.ox+TT.x*S)/3,y:(TT.oy+TT.y*S)/3,th:TT.th},3,'#a15cff',performance.now())}
+function ttReset(){TT.x=0;TT.y=0;TT.th=-Math.PI/2;TT.trail=[[0,0]];TT.k=0;TT.p=0;TT.pause=0}
+function ttRun(){let st;try{st=ttParse($('#ttProg').value)}catch(e){TT.run=false;$('#ttSay').textContent='Turtle status: Error: '+e;play('err');return}
+ TT.steps=st;ttFit(st);ttReset();TT.run=true;$('#ttSay').textContent=`Turtle status: Running: ${st.length} steps`}
+$('#ttRun').addEventListener('click',()=>{ac();ttRun()});$('#ttStop').addEventListener('click',()=>{if(TT.run){TT.run=false;$('#ttSay').textContent='Turtle status: stopped'}});
+$('#ttEx').addEventListener('change',e=>{if(TT_EX[e.target.value]){$('#ttProg').value=TT_EX[e.target.value];ttRun()}});
+addLoop($('.ttpaper'),(t,dt)=>{if(TT.run){const f=$('#ttFast').checked?4:1,s=dt/1000*f;
+ if(TT.pause>0){TT.pause-=dt*f}else{const[c,v]=TT.steps[TT.k],N=TT.steps.length;$('#ttSay').textContent=`Turtle status: ${TT.k+1}/${N} ${c} ${c==='BEEP'?'':v}`;let done=false;
+  if(c==='F'||c==='B'){const m=Math.min(Math.abs(v)-TT.p,25*s),sg=(c==='F'?1:-1)*Math.sign(v||1);TT.p+=m;TT.x+=Math.cos(TT.th)*m*sg;TT.y+=Math.sin(TT.th)*m*sg;TT.trail.push([TT.x,TT.y]);done=TT.p>=Math.abs(v)}
+  else if(c==='L'||c==='R'){const m=Math.min(Math.abs(v)-TT.p,200*s);TT.p+=m;TT.th+=(c==='R'?1:-1)*Math.sign(v||1)*m*Math.PI/180;done=TT.p>=Math.abs(v)}
+  else if(c==='W'){TT.p+=dt*f;done=TT.p>=v}
+  else if(c==='BEEP'){if(TT.p===0)play('tb');TT.p+=dt*f;done=TT.p>=250}
+  else if(c==='SPEED'){TT.speed=clamp(v,20,100);done=true}
+  if(done){TT.k++;TT.p=0;TT.pause=300;if(TT.k>=N){TT.run=false;$('#ttSay').textContent=`Turtle status: Done: ${N} steps`;play('done')}}}}
+ ttDraw()});
+ttFit(ttParse('REPEAT 4 [F30 R90]'));ttReset();
+
+/* ---------- Simon, with the firmware's notes and timings ---------- */
+const SM={seq:[],i:0,state:'idle',best:0,to:null,timer:null};const SNOTE=[1319,1568,2093,2637];
+const pads=$$('.simon .pad');
+function smLight(p,ms,f){pads[p].classList.add('lit');tone(f||SNOTE[p],ms);setTimeout(()=>pads[p].classList.remove('lit'),ms)}
+function smMid(h,s){$('#simonMid').innerHTML=`<div><b>${h}</b>${s||''}</div>`}
+function smPlaySeq(){SM.state='show';const L=SM.seq.length,on=L<5?420:L<10?320:230;let k=0;smMid('Simon '+L,'watch…');
+ const nx=()=>{if(SM.state!=='show')return;if(k>=L){SM.state='input';SM.i=0;smMid('Simon '+L,'your turn');smWait();return}smLight(SM.seq[k++],on);SM.timer=setTimeout(nx,on+130)};SM.timer=setTimeout(nx,300)}
+function smWait(){clearTimeout(SM.to);SM.to=setTimeout(()=>smLose(),6000)}
+function smLose(){clearTimeout(SM.to);SM.state='lost';const n=SM.seq.length-1;smLight(SM.seq[SM.i],1200,220);smMid('LOST','Lost at '+n+'<br>best '+SM.best);SM.timer=setTimeout(()=>{if(SM.state==='lost')smStart()},4000)}
+function smStart(){clearTimeout(SM.timer);clearTimeout(SM.to);ac();SM.seq=[Math.floor(Math.random()*4)];SM.state='intro';smMid('SIMON','get ready');play('simon');$('#simonGo').textContent='■ Stop';SM.timer=setTimeout(smPlaySeq,1500)}
+function smStop(){clearTimeout(SM.timer);clearTimeout(SM.to);SM.state='idle';smMid('SIMON','press Start');$('#simonGo').textContent='▶ Start'}
+function smPress(p){if(SM.state!=='input'){smLight(p,200);return}smLight(p,220);
+ if(p!==SM.seq[SM.i])return smLose();SM.i++;smWait();
+ if(SM.i>=SM.seq.length){clearTimeout(SM.to);SM.best=Math.max(SM.best,SM.seq.length);$('#simonBest').textContent='Best: '+SM.best;smMid('YES!','Simon '+SM.seq.length+'  best '+SM.best);SM.state='yes';
+  if(SM.seq.length>=60){smMid('WOW','60 steps!');return}SM.seq.push(Math.floor(Math.random()*4));SM.timer=setTimeout(smPlaySeq,900)}}
+pads.forEach(p=>p.addEventListener('click',()=>smPress(+p.dataset.p)));
+$('#simonGo').addEventListener('click',()=>SM.state==='idle'?smStart():smStop());
+document.addEventListener('keydown',e=>{if(SM.state==='idle'||!['1','2','3','4'].includes(e.key))return;const r=$('#simon').getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;smPress(+e.key-1)});
+/* ---------- 24 lights at their real positions ---------- */
+const RINGC={FL:[89.7,44.5],FR:[173.7,44.5],RL:[89.7,130.5],RR:[173.7,130.5]};
+const SPOTS=['centre','front','right','rear','left','under'];
+const LEDP=[];BOARD.p.forEach(([ref,side,x,y])=>{if(!/^D([89]|[12]\d|3[01])$/.test(ref))return;let best=null,bd=1e9;for(const k in RINGC){const d=Math.hypot(x-RINGC[k][0],y-RINGC[k][1]);if(d<bd){bd=d;best=k}}
+ const dx=x-RINGC[best][0],dy=y-RINGC[best][1];const spot=side==='B'?'under':Math.hypot(dx,dy)<2?'centre':Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy<0?'front':'rear');LEDP.push({ref,ring:best,spot,x,y})});
+const lcv=$('#ledCv'),lctx=lcv.getContext('2d');
+const LT=(()=>{const[x0,y0,x1,y1]=BOARD.b,s=Math.min(700/(x1-x0),700/(y1-y0));return{s,ox:380-(x0+x1)/2*s,oy:380-(y0+y1)/2*s}})();
+const MODES=['Robot (automatic)','Wheels','Radar','Rainbow wheels','Comet','Fire','Ocean','Twinkle','Breathe','Police','Party','Colour','Off'];
+$('#ledMode').innerHTML=MODES.map(m=>`<option>${m}</option>`).join('');
+const LSTATES=[['ready','Standing, ready'],['fwd','Driving forward'],['left','Turning left'],['right','Turning right'],['back','Reversing'],['brake','Just stopped'],['demo','A demo runs'],['wifi','No Wi-Fi'],['low','Battery low'],['fell','Fell over']];
+$('#ledState').innerHTML=LSTATES.map(([v,l],i)=>`<label><input type="radio" name="lst" value="${v}"${v==='fwd'?' checked':''}> ${l}</label>`).join('');
+let LS={st:'fwd',brakeT:0,tw:{}};
+$('#ledState').addEventListener('change',e=>{LS.st=e.target.value;if(LS.st==='brake')LS.brakeT=performance.now()});
+$('#ledMode').addEventListener('change',e=>{const m=e.target.value;$('#autoBox').style.display=m==='Robot (automatic)'?'':'none';$('#radarBox').style.display=m==='Radar'?'':'none';$('#colBox').style.display=m==='Colour'||m==='Breathe'?'':'none'});
+$('#ledBri').addEventListener('input',e=>$('#ledBriV').textContent=e.target.value);$('#ledDist').addEventListener('input',e=>$('#ledDistV').textContent=e.target.value);
+const hsl=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));return[f(0)*255,f(8)*255,f(4)*255]};
+const hex2=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+function ledColour(L,t,m){const left=L.ring==='FL'||L.ring==='RL',front=L.ring[0]==='F',ri=['FL','FR','RR','RL'].indexOf(L.ring),user=hex2($('#ledCol').value);
+ switch(m){
+ case'Off':return[0,0,0];
+ case'Colour':return user;
+ case'Breathe':{const k=.15+.85*(.5+.5*Math.sin(t/1000*Math.PI));return user.map(v=>v*k)}
+ case'Police':{const ph=Math.floor(t/150)%4;return left?(ph<2?[255,0,0]:[40,0,0]):(ph>=2?[0,60,255]:[0,6,40])}
+ case'Party':return hsl((Math.floor(t/240)*97+ri*83)%360,95,55);
+ case'Fire':{const n=.55+.45*Math.sin(t/90+L.x*1.7)*Math.sin(t/57+L.y);return[255*clamp(n+.2,0,1),70*clamp(n,0,1),0]}
+ case'Ocean':{const w=.5+.5*Math.sin(t/700+L.x/18+L.y/30);return hsl(175+35*w,90,30+25*w)}
+ case'Twinkle':{const k=L.ref;if(!LS.tw[k]||t>LS.tw[k]+900){if(Math.random()<.006)LS.tw[k]=t}const a=LS.tw[k]&&t-LS.tw[k]<900?1-(t-LS.tw[k])/900:0;return[255*a,255*a,40+215*a]}
+ case'Rainbow wheels':{const ord={front:0,right:1,rear:2,left:3,centre:0,under:0}[L.spot];return hsl(((left?-1:1)*t/8+ord*90+ri*45+3600)%360,95,55)}
+ case'Wheels':{if(L.spot==='centre'||L.spot==='under')return[0,40,0];const ord={front:0,right:1,rear:2,left:3}[L.spot],head=Math.floor(t/150)%4;return ord===head?[255,170,0]:[0,90,20]}
+ case'Radar':{const d=+$('#ledDist').value,c=hsl(d/100*120,95,50),p=.5+.5*Math.sin(t/1000*Math.PI*2*(.5+3*(1-d/100)));return c.map(v=>v*p*(front?1:.3))}
+ case'Comet':{const ang=Math.atan2(L.y-87.5,L.x-132.3),ph=((t/2400)*Math.PI*2)%(Math.PI*2),dd=((ph-ang-Math.PI+Math.PI*4)%(Math.PI*2));const a=dd<1.6?1-dd/1.6:0;return[120*a,220*a,255*a]}
+ }
+ const st=LS.st,dark=$('#ledDark').checked,head=$('#ledHead').checked,moving=['fwd','left','right','back'].includes(st);
+ if(st==='fell')return Math.floor(t/350)%2?[255,0,0]:[0,0,0];
+ if(L.spot==='centre'){const br=.55+.45*Math.sin(t/500);return st==='wifi'?[0,80*br,255*br]:st==='demo'?[160,60,255]:moving?[255,170,0]:st==='low'?(Math.floor(t/400)%2?[255,0,0]:[0,0,0]):[0,180*br,40*br]}
+ if(L.spot==='under')return dark?[255,180,110]:hsl((t/24000*360+ri*90)%360,90,50);
+ const headOn=head||dark||st==='fwd';
+ if(front){if(L.spot==='front'&&headOn)return(head||dark)?[255,255,255]:[115,115,115];if(head&&(L.spot==='left'||L.spot==='right'))return[255,255,255]}
+ else{if(st==='brake'&&t-LS.brakeT<700&&['rear','left','right'].includes(L.spot))return[255,0,0];if(L.spot==='rear'&&st==='back')return[153,153,153];if(L.spot==='rear'&&headOn)return[77,0,0]}
+ if((st==='left'&&left&&L.spot==='left')||(st==='right'&&!left&&L.spot==='right'))return Math.floor(t/320)%2?[255,150,0]:[0,0,0];
+ if(st==='brake'&&t-LS.brakeT>=700){$('#ledState input[value=ready]').checked=true;LS.st='ready'}
+ return[0,0,0]}
+addLoop(lcv.parentElement,t=>{const c=lctx,m=$('#ledMode').value,bri=Math.pow(+$('#ledBri').value/100,2);
+ let cols=LEDP.map(L=>ledColour(L,t,m).map(v=>v*bri)),mA=24+cols.reduce((a,c)=>a+12*(c[0]+c[1]+c[2])/255,0);
+ if(m==='Off')mA=24;if(mA>450){const k=(450-24)/(mA-24);cols=cols.map(c=>c.map(v=>v*k));mA=450}
+ $('#ledMa').textContent=Math.round(mA);const mt=$('#ledMeter');mt.style.width=Math.min(100,mA/900*100)+'%';mt.style.background=mA>=449?'#ff6b4a':'#2ec4a0';
+ c.fillStyle='#121019';c.fillRect(0,0,760,760);c.save();c.translate(LT.ox,LT.oy);c.scale(LT.s,LT.s);
+ c.globalCompositeOperation='lighter';
+ LEDP.forEach((L,i)=>{if(L.spot!=='under')return;const[r,g,b]=cols[i].map(v=>255*Math.pow(v/255,.45)),gr=c.createRadialGradient(L.x,L.y,0,L.x,L.y,30);gr.addColorStop(0,`rgba(${r|0},${g|0},${b|0},.9)`);gr.addColorStop(1,'rgba(0,0,0,0)');c.fillStyle=gr;c.beginPath();c.arc(L.x,L.y,30,0,7);c.fill()});
+ c.globalCompositeOperation='source-over';
+ c.fillStyle='#1f7a4dee';c.strokeStyle='#0d3b24';c.lineWidth=1;c.beginPath();BOARD.o.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();c.stroke();
+ BOARD.p.forEach(([ref,side,x,y,b])=>{if(side!=='F'||!b.length||/^D\d/.test(ref))return;c.fillStyle=/^U1$/.test(ref)?'#20242b':'#0d3b24';c.beginPath();b.forEach(([px,py],i)=>i?c.lineTo(px,py):c.moveTo(px,py));c.closePath();c.fill()});
+ c.fillStyle='#e8fff2';c.font='bold 5px Nunito,sans-serif';c.textAlign='center';c.fillText('FRONT ▲',132,12);
+ LEDP.forEach((L,i)=>{if(L.spot==='under')return;const[r,g,b]=cols[i].map(v=>255*Math.pow(v/255,.45)),lit=r+g+b>30;c.fillStyle='#d9d9d9';c.fillRect(L.x-2.6,L.y-2.6,5.2,5.2);
+  if(lit){const gr=c.createRadialGradient(L.x,L.y,0,L.x,L.y,10);gr.addColorStop(0,`rgba(${r|0},${g|0},${b|0},1)`);gr.addColorStop(1,`rgba(${r|0},${g|0},${b|0},0)`);c.globalCompositeOperation='lighter';c.fillStyle=gr;c.beginPath();c.arc(L.x,L.y,10,0,7);c.fill();c.globalCompositeOperation='source-over'}
+  c.fillStyle=lit?`rgb(${r|0},${g|0},${b|0})`:'#666';c.beginPath();c.arc(L.x,L.y,1.9,0,7);c.fill()});
+ c.restore()});
+
+/* ---------- the eyes section ---------- */
+const EYES=eyePair($('#eyeL'),$('#eyeR'));
+addLoop($('#oledBox'),t=>EYES.draw(t));
+$('#moods').innerHTML=MOODS.map(m=>`<button class="btn" data-m="${m}" aria-pressed="${m==='Normal'}">${{Normal:'😐',Happy:'😊',Angry:'😠',Tired:'😩',Surprised:'😮',Love:'❤️',Sleepy:'😴',Dizzy:'😵‍💫'}[m]} ${m}</button>`).join('')+'<button class="btn" data-m="info" aria-pressed="false">📟 Eyes off: info screens</button>';
+$('#moods').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;$$('#moods button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ if(m==='info'){EYES.info=[['WiFi -58 dBm','192.168.1.57','Ready','L +0%  R +0%'],['Battery 76%','Distance 42 cm','Heading 12','Light 48']]}else{EYES.info=null;EYES.mood=m;if(m==='Dizzy')play('dizzy');if(m==='Happy')play('thanks')}});
+$('#eyes').addEventListener('pointermove',e=>{const r=$('#oledBox').getBoundingClientRect();EYES.follow=[clamp((e.clientX-(r.left+r.width/2))/(r.width*.8),-1,1),clamp((e.clientY-(r.top+r.height/2))/320,-1,1)]});
+$('#eyes').addEventListener('pointerleave',()=>EYES.follow=null);
+/* ---------- sonar ---------- */
+const scv=$('#sonarCv'),sctx=scv.getContext('2d');
+const sonarRead=()=>{const d=+$('#sonarD').value;$('#sonarDV').textContent=d;$('#sonarRead').textContent=`Echo after ${(d*58).toLocaleString('en')} µs → ${(d*58).toLocaleString('en')} ÷ 58 = ${d} cm`};
+$('#sonarD').addEventListener('input',sonarRead);sonarRead();
+addLoop(scv,t=>{const c=sctx,d=+$('#sonarD').value,wx=70+d/200*500;c.fillStyle='#fffef8';c.fillRect(0,0,600,220);
+ c.fillStyle='#3fa7f5';c.fillRect(8,70,40,80);c.fillStyle='#c8c8d0';c.strokeStyle='#1d1a2b';c.lineWidth=3;[90,130].forEach(y=>{c.beginPath();c.arc(54,y,16,0,7);c.fill();c.stroke()});
+ c.fillStyle='#c9a06a';c.fillRect(wx,20,24,180);c.strokeRect(wx,20,24,180);
+ const per=600+d*12,p=(t%per)/per,go=p<.5,x=go?70+(wx-70)*p*2:wx-(wx-70)*(p-.5)*2;
+ c.strokeStyle=go?'#7b5cff':'#2ec4a0';c.lineWidth=4;for(let k=0;k<3;k++){const xx=x-(go?k*12:-k*12);if(xx<70||xx>wx)continue;c.globalAlpha=1-k*.3;c.beginPath();c.arc(go?xx-30:xx+30,110,34,go?-.6:Math.PI-.6,go?.6:Math.PI+.6);c.stroke()}c.globalAlpha=1;
+ c.fillStyle='#1d1a2b';c.font='bold 26px Nunito,sans-serif';c.textAlign='center';c.fillText(go?'ping →':'← echo',Math.max(150,(70+wx)/2),44);c.fillText(d+' cm',Math.max(150,(70+wx)/2),208)});
+
+/* ---------- gyro ---------- */
+const gcv=$('#gyroCv'),gctx=gcv.getContext('2d');const GY={over:0,under:0,fell:false};
+$('#gyroT').addEventListener('input',e=>$('#gyroTV').textContent=e.target.value);
+addLoop(gcv,(t,dt)=>{const a=+$('#gyroT').value,c=gctx;
+ if(!GY.fell){GY.over=Math.abs(a)>55?GY.over+dt:0;if(GY.over>=300){GY.fell=true;GY.under=0;play('sos')}}
+ else{GY.under=Math.abs(a)<30?GY.under+dt:0;if(GY.under>=500){GY.fell=false;GY.over=0;play('thanks');GY.thx=t}}
+ $('#gyroSay').innerHTML=GY.fell?'🆘 <b>"Help! I fell over"</b>: motors stop, red SOS lights, dizzy eyes':GY.thx&&t-GY.thx<3000?'🙏 <b>"Thank you!"</b>: happy eyes for 3 s':Math.abs(a)>55?'Tilted… counting '+Math.round(GY.over)+' ms':'All fine.';
+ c.fillStyle=GY.fell&&Math.floor(t/350)%2?'#ffd9cf':'#fffef8';c.fillRect(0,0,600,220);c.fillStyle='#c9a06a';c.fillRect(0,190,600,30);
+ c.save();c.translate(300,190);c.rotate(a*Math.PI/180);c.fillStyle='#2b2b30';[[-70,-18],[70,-18]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,18,0,7);c.fill()});
+ c.fillStyle='#1f7a4d';c.strokeStyle='#1d1a2b';c.lineWidth=3;rrect(c,-95,-52,190,22,6);c.fill();c.stroke();c.fillStyle='#1d3f8f';c.fillRect(-90,-100,52,48);c.fillStyle='#000';c.fillRect(-86,-94,44,24);c.fillStyle=EYE;rrect(c,-74,-90,20,16,5);c.fill();
+ c.restore();c.fillStyle='#1d1a2b';c.font='bold 26px Nunito,sans-serif';c.textAlign='left';c.fillText(`tilt ${a}°  (limit 55°)`,14,34)});
+
+/* ---------- light sensor ---------- */
+const lsv=$('#ldrCv'),lsx=lsv.getContext('2d');const LD={dark:false,acc:0};
+$('#ldrL').addEventListener('input',e=>$('#ldrLV').textContent=e.target.value);
+addLoop(lsv,(t,dt)=>{const L=+$('#ldrL').value,c=lsx;
+ if(!LD.dark){LD.acc=L<12?LD.acc+dt:0;if(LD.acc>=3000){LD.dark=true;LD.acc=0}}else{LD.acc=L>17?LD.acc+dt:0;if(LD.acc>=3000){LD.dark=false;LD.acc=0}}
+ const waiting=LD.acc>0?` (changes in ${((3000-LD.acc)/1000).toFixed(1)} s)`:'';
+ $('#ldrSay').textContent=(LD.dark?'🌙 Dark: lights on':'☀️ Light: lights off')+waiting;
+ const g=Math.round(20+L*2.1);c.fillStyle=`rgb(${g},${g},${Math.min(255,g+25)})`;c.fillRect(0,0,600,160);c.font='48px serif';c.textAlign='center';c.fillText(L>30?'☀️':L>12?'⛅':'🌙',70,95);
+ c.fillStyle='#1f7a4d';c.fillRect(380,100,160,24);if(LD.dark){c.fillStyle='#fff6';c.beginPath();c.moveTo(540,104);c.lineTo(600,70);c.lineTo(600,150);c.lineTo(540,120);c.fill()}
+ c.strokeStyle='#1d1a2b';c.lineWidth=3;c.fillStyle='#fff';c.beginPath();c.arc(250,78,30,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(212,78);c.lineTo(228,78);for(let k=0;k<6;k++)c.lineTo(232+k*7,k%2?70:86);c.lineTo(272,78);c.lineTo(288,78);c.stroke();c.strokeStyle='#f59e0b';c.lineWidth=3;for(const dx of[0,16]){c.beginPath();c.moveTo(190+dx,24);c.lineTo(218+dx,48);c.lineTo(207+dx,46);c.moveTo(218+dx,48);c.lineTo(216+dx,37);c.stroke()}
+ c.fillStyle=L>40?'#1d1a2b':'#fff';c.font='bold 22px Nunito,sans-serif';c.fillText('resistance: '+(L>60?'low':L>25?'medium':'high'),250,140)});
+
+/* ---------- battery ---------- */
+const BT=[[3.30,0],[3.50,10],[3.60,20],[3.68,30],[3.74,40],[3.80,50],[3.87,60],[3.95,70],[4.03,80],[4.10,90],[4.18,100]];
+const pct=v=>{if(v<=3.3)return 0;if(v>=4.18)return 100;for(let i=1;i<BT.length;i++)if(v<=BT[i][0]){const[a,pa]=BT[i-1],[b,pb]=BT[i];return pa+(pb-pa)*(v-a)/(b-a)}};
+const bcv=$('#batCv'),bctx=bcv.getContext('2d');
+function batDraw(){const v=+$('#batV').value,usb=$('#batUsb').checked,p=pct(v),c=bctx;$('#batVV').textContent=v.toFixed(2);
+ c.fillStyle='#fffef8';c.fillRect(0,0,600,160);c.strokeStyle='#1d1a2b';c.lineWidth=5;rrect(c,40,40,420,90,14);c.stroke();c.fillStyle='#1d1a2b';c.fillRect(462,68,18,34);
+ c.fillStyle=p<10?'#ef4444':p<30?'#f59e0b':'#22c55e';rrect(c,50,50,400*p/100,70,8);c.fill();
+ c.fillStyle='#1d1a2b';c.font='bold 44px "Baloo Bhaijaan 2",Nunito,sans-serif';c.textAlign='center';c.fillText(Math.round(p)+' %'+(usb?'  🔌 USB':''),250,101);
+ $('#batSay').innerHTML=usb?'🔌 <b>On USB</b> (VSYS above 4.32 V): the low-battery rules and the auto-off don\'t apply.':v<3.25?'🪫 <b>Battery empty</b>: after 10 s NEO says "Battery empty" and switches off.':v<3.4?'⚠️ <b>Battery low</b>: after 5 s the motors stop, and NEO beeps every 30 s. It clears above 3.65 V.':'✅ All good. NEO drives normally.'}
+$('#batV').addEventListener('input',batDraw);$('#batUsb').addEventListener('change',batDraw);batDraw();
+
+/* ---------- camera motion grid ---------- */
+const mcv=$('#motCv'),mctx=mcv.getContext('2d');const MG={prev:new Float32Array(512),ptr:null,hand:0};
+const mp=e=>{const r=mcv.getBoundingClientRect();MG.ptr=[(e.clientX-r.left)/r.width*32,(e.clientY-r.top)/r.height*16]};
+mcv.addEventListener('pointermove',mp);mcv.addEventListener('pointerdown',mp);mcv.addEventListener('pointerleave',()=>MG.ptr=null);
+addLoop(mcv,t=>{const c=mctx,cur=new Float32Array(512);let n=0,sx=0,sy=0;
+ for(let y=0;y<16;y++)for(let x=0;x<32;x++){let b=90+60*Math.sin(x/5)+40*Math.cos(y/3);if(MG.ptr){const d=Math.hypot(x-MG.ptr[0],(y-MG.ptr[1])*1.2);if(d<3.2)b-=120*(1-d/3.2)}const i=y*32+x;cur[i]=b;
+  const ch=Math.abs(b-MG.prev[i])>=18;if(ch){n++;sx+=x;sy+=y}const g=clamp(b,0,255)|0;c.fillStyle=`rgb(${g},${g},${g})`;c.fillRect(x*20,y*20,20,20);if(ch){c.strokeStyle='#ff6b4a';c.lineWidth=3;c.strokeRect(x*20+1.5,y*20+1.5,17,17)}}
+ MG.prev=cur;const hand=n>=3&&n<256;if(hand){MG.hand=t;MG.hx=sx/n;MG.hy=sy/n}
+ if(n){MG.say=`${n} squares changed → ${hand?'"a hand!" The eyes look at it':n>=256?'more than half: just the light changing, ignored':'too few, ignored'}`;MG.sayT=t}
+ $('#motSay').textContent=MG.say&&t-MG.sayT<1500?MG.say:'Nothing moves. Wave your mouse or finger over the picture.';
+ if(t-MG.hand<1200){c.font='38px serif';c.textAlign='center';c.fillText('👀',MG.hx*20+10,MG.hy*20+12)}});
+
+/* ---------- motor voltage limit ---------- */
+const pcv=$('#pwmCv'),pctx=pcv.getContext('2d');
+function pwmDraw(){const s=+$('#mvS').value,vb=+$('#mvB').value;$('#mvSV').textContent=s;$('#mvBV').textContent=vb.toFixed(2);
+ const f=clamp(3.4/vb,.3,1),duty=s?(.22+.78*s/100)*f:0,avg=duty*vb,c=pctx;c.fillStyle='#fffef8';c.fillRect(0,0,600,150);
+ const y0=125,yh=y0-vb/4.4*95;c.strokeStyle='#7b5cff';c.lineWidth=3;c.beginPath();c.moveTo(10,y0);for(let k=0;k<6;k++){const x=10+k*95;c.lineTo(x,y0);if(duty>0){c.lineTo(x,yh);c.lineTo(x+95*duty,yh);c.lineTo(x+95*duty,y0)}}c.lineTo(590,y0);c.stroke();
+ const ya=y0-avg/4.4*95;c.strokeStyle='#ff6b4a';c.setLineDash([8,6]);c.beginPath();c.moveTo(10,ya);c.lineTo(590,ya);c.stroke();c.setLineDash([]);
+ c.fillStyle='#1d1a2b';c.font='bold 22px Nunito,sans-serif';c.textAlign='left';c.fillText(`${vb.toFixed(2)} V`,14,Math.max(22,yh-6));c.fillStyle='#ff6b4a';c.textAlign='right';c.fillText(`average ${avg.toFixed(2)} V`,586,ya+24);
+ $('#mvSay').textContent=s?`On ${Math.round(duty*100)} % of the time → the motor feels ${avg.toFixed(2)} V on average.${s===100?' Move the voltage slider: at full speed it stays at 3.4 V.':''}`:'Speed 0: the motor is off.'}
+['mvS','mvB'].forEach(id=>$('#'+id).addEventListener('input',pwmDraw));pwmDraw();
+
+/* ---------- troubleshooting ---------- */
+const TROUBLE=[
+ ['🔌 NEO switches off as soon as I let go of SW2','<ul><li>Keep pressing until you hear the <b>four notes</b>. Only then does the firmware hold the power.</li><li>No four notes at all? The firmware isn\'t installed yet: see Part 5.</li><li>Four notes, but it still switches off? The XL9535 (U9) doesn\'t answer, so nobody holds pin P07. Check its soldering. Try "No XL9535" in the tower.</li></ul>'],
+ ['🔋 Nothing happens when I press SW2','<ul><li>Plug a USB charger into J2 for a second. A brand-new battery guard (DW01A) can be "asleep" and keep the cell cut off.</li><li>Is the cell flat, or the wrong way round?</li><li>Then follow the <a href="https://abourdim.github.io/4wd_camera_robot_neo/assembly/power.html">power page</a>, step by step, with a multimeter.</li></ul>'],
+ ['💻 "No USB board found"','<ul><li>Is NEO switched <b>on</b>? The USB chip CH340C runs from 3.3 V, so on an SW2 board you hold SW2 the whole time.</li><li>Is the cable in <b>J4</b>? J2 only charges.</li><li>Try another cable: some can only charge.</li></ul>'],
+ ['⏳ "Connecting..." and then an error','<ul><li>NEO wasn\'t in download mode. Do the finger dance again: hold BOOT, switch on (SW2), let go of BOOT, and keep holding SW2.</li></ul>'],
+ ['🎉 "Flashed!", but then nothing happens','<ul><li>NEO is still in download mode. Switch it off, then on again <b>without</b> BOOT.</li></ul>'],
+ ['🌐 The web page isn\'t found','<ul><li>Is your phone on the <b>same</b> Wi-Fi as NEO, with mobile data off?</li><li>Is the Wi-Fi 2.4 GHz?</li><li>Switch "Eyes" off (or watch the messages over USB) to see the IP address, and type that number in.</li><li>Look for the Wi-Fi network <b>neo-robot fallback</b>: NEO makes it when it can\'t join yours.</li></ul>'],
+ ['🙃 The eyes are upside down or swapped','<ul><li>👀 Eyes and screens → "Screens upside down" or "Swap left and right screen".</li></ul>'],
+ ['⬛ A screen stays black','<ul><li>Screens are only found when NEO starts: restart it after plugging one in. Only plug screens in while NEO is off.</li><li>Is the PCA9546A soldered? Look at 🧰 Test → Missing parts.</li></ul>'],
+ ['🛞 A wheel turns backwards','<ul><li>🛞 Wheel setup → tick "… reversed" for that wheel.</li></ul>'],
+ ['〰️ A wheel only hums','<ul><li>Raise "Wheels start turning at" (22 % at first) in 🛞 Wheel setup.</li></ul>'],
+ ['↪️ It drifts to one side with "Drive straight" on','<ul><li>A wheel is reversed, so the gyro fights it. Do the Wheel setup again.</li></ul>'],
+ ['📷 No camera','<ul><li>Press "Camera: try again" on the page.</li><li>Check the ribbon cable: it must be pushed in straight, with the latch closed.</li><li>Only one person can watch the video at a time.</li></ul>'],
+ ['🔁 It restarts when the motors start','<ul><li>The battery is weak or the USB port is weak. Charge the cell, or use a stronger charger.</li></ul>'],
+ ['🧰 "Missing parts" lists a chip','<ul><li>That chip doesn\'t answer on the I²C bus. Check its soldering, and look it up in the chip team (Part 2) to see what it switches off.</li></ul>'],
+ ['🌈 The lights look dim','<ul><li>"Brightness" starts at 40 %. Also, all 24 LEDs together never go over 450 mA.</li></ul>']
+];
+$('#trouble').innerHTML=TROUBLE.map(([s,b])=>`<details class="tr"><summary>${s}</summary><div class="body">${b}</div></details>`).join('');
+
+/* ---------- words ---------- */
+const WORDS=[['Firmware','The program that lives inside a chip and stays there when the power is off.'],['Flash memory','Memory that keeps data without power, like a USB stick. The ESP32 keeps its firmware there.'],['Compile (build)','Turning text that people can read into machine code that the chip can run.'],['ESPHome','The tool that builds NEO\'s firmware from a YAML recipe and adds the web page.'],['YAML','A simple text format for settings: names, colons and indents.'],['PSRAM','Extra memory in the ESP32-CAM, used for camera pictures.'],['GPIO pin','A pin of the ESP32 that the program can switch on or off, or read, such as IO12.'],['I²C bus','Two shared wires (data SDA, clock SCL) that let one brain talk to many chips.'],['Address','The "house number" of a chip on the I²C bus, such as 0x40.'],['0x…','A number written in hexadecimal: 0x20 is 32, 0x40 is 64.'],['I/O expander','A chip that gives the brain more pins, like the XL9535.'],['PWM','Switching on and off very fast. The longer the "on", the more power on average.'],['H-bridge','A motor driver that can send current both ways, for forward and backward.'],['Servo','A motor that turns to an angle you choose and holds it there.'],['OLED','A screen where every dot makes its own light. NEO\'s eyes are OLEDs.'],['NeoPixel','An LED with a tiny chip inside. You can chain many of them on one wire.'],['Regulator','A chip that turns a wobbly voltage into a steady one, such as 3.3 V.'],['VSYS','NEO\'s main power line, between 3.4 and 4.4 V, from USB or the cell.'],['ESD','Electrostatic discharge: the little spark you sometimes feel from a door handle.'],['UART / serial','A simple way for two chips to send bytes one after another on 2 wires.'],['OTA','"Over the air": sending new firmware over Wi-Fi instead of a cable.'],['RTTTL','A tiny text format for ringtones. NEO\'s tunes are written in it, like "c,e,g,c7".'],['Strapping pin','A pin the ESP32 reads at power-on to decide how to start.'],['Download mode','The ESP32 waits for new firmware instead of running the old one. You get it by holding BOOT.'],['Gyro','A sensor that feels turning. With it, NEO knows its heading.'],['Time of flight','Measuring distance by timing how long light takes to bounce back.'],['LDR','A light-dependent resistor: more light, less resistance.'],['neo-robot.local','A name your phone can use instead of an IP number, on the same Wi-Fi.']];
+$('#gloss').innerHTML=WORDS.map(([w,d])=>`<div><dt>${w}</dt><dd>${d}</dd></div>`).join('');
+
+/* ---------- nav: show where you are ---------- */
+const navLinks=$$('nav.scroll a[href^="#"]').filter(a=>a.getAttribute('href').length>1);
+const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));const on=navLinks.find(a=>a.classList.contains('on'));if(on){const nv=on.parentElement;nv.scrollTo({left:on.offsetLeft-nv.clientWidth/2+on.clientWidth/2,behavior:'auto'})}}}),{rootMargin:'-45% 0px -50% 0px'});
+navLinks.forEach(a=>{const s=$(a.getAttribute('href'));if(s)secIO.observe(s)});
+}</script>
+</body>
+</html>
