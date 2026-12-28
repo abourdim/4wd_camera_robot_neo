@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# launch.sh - build, flash and run the tests of the 4WD camera robot neo board.
+# launch.sh - the robot firmware and the board tests of the 4WD camera robot neo.
 # Adapted from the 2WD robot's launch.sh (same ESPHome folder, nothing to reinstall).
 #
 #   ./launch.sh            show the menu
+#   ./launch.sh robot      the ROBOT firmware: set Wi-Fi, compile, flash over USB (first time)
+#   ./launch.sh robot ota  update it over Wi-Fi (also: wifi config compile usb logs open demo clean)
 #   ./launch.sh neo        NeoPixel test + GPIO4 blink: compile, flash over USB, watch the steps
 #   ./launch.sh neo 6      same, with 6 LEDs soldered
 #   ./launch.sh all        same, with all 24 LEDs (4 rings)
@@ -12,23 +14,25 @@
 #   ./launch.sh board motors   one of them (after ./launch.sh board flash)
 #   ./launch.sh bright 20  brightness of that blink, in %
 #
-# Steps: neo all blink tests board count bright check install config compile usb logs clean help
+# Steps: robot neo all blink tests board count bright check install config compile usb logs clean help
 #
 # Every command is printed (after a ▶) before it runs.
-# Overrides: PORT=COM5  TEST=blink (for config, compile, usb, logs, clean)  ESPHOME_VERSION=2026.7.3
+# Overrides: PORT=COM5  ROBOT_IP=192.168.1.42  TEST=blink (for config, compile, usb, logs, clean)  ESPHOME_VERSION=2026.7.3
 
 set -u
 cd "$(dirname "$0")" || exit 1
 
 NEO_YAML="neopixel_test.yaml"
-use_test() {   # use_test neo|blink|board: which test the build steps work on
+use_test() {   # use_test neo|blink|board|robot: which program the build steps work on
   case "$1" in
     blink) YAML="blink_test.yaml"; NAME="neo-blink-test" ;;
     board) YAML="board_test.yaml"; NAME="neo-board-test" ;;
+    robot|4wd_camera_robot_neo.yaml) YAML="4wd_camera_robot_neo.yaml"; NAME="neo-robot" ;;
     *)     YAML="$NEO_YAML";       NAME="neo-neopixel-test" ;;
   esac
 }
 use_test "${TEST:-neo}"
+ROBOT="${ROBOT_IP:-neo-robot.local}"   # address of the robot on the network
 ESPHOME_VERSION="${ESPHOME_VERSION:-2026.7.3}"
 VENV="$HOME/esphome-venv"
 PORT="${PORT:-}"
@@ -189,7 +193,16 @@ no_python_help() {
 need_esphome() {
   if [ -z "$ESPHOME" ]; then
     bad "ESPHome is not installed yet."
-    info "Choose 3 (Install) first."
+    info "Choose 4 (Install) first."
+    return 1
+  fi
+}
+
+need_secrets() {
+  [ "$NAME" = neo-robot ] || return 0      # the tests do not use Wi-Fi
+  if [ ! -s secrets.yaml ] || grep -q "YourWiFi" secrets.yaml; then
+    bad "No Wi-Fi settings yet (secrets.yaml)."
+    info "Run: ./launch.sh robot wifi"
     return 1
   fi
 }
@@ -197,10 +210,11 @@ need_esphome() {
 # Firmware built by PlatformIO, only if newer than every source file: the
 # config and any included file.
 firmware_file() {
-  local f=".esphome/build/$NAME/.pioenvs/$NAME/firmware.factory.bin" src
+  local f=".esphome/build/$NAME/.pioenvs/$NAME/firmware.factory.bin" src deps=("$YAML" "${YAML%.yaml}.h")
+  [ "$NAME" = neo-robot ] && deps+=(neo_*.h drive.js secrets.yaml)
   [ -f "$f" ] || f=".esphome/build/$NAME/.pioenvs/$NAME/firmware.bin"
   [ -f "$f" ] || return 1
-  for src in "$YAML" "${YAML%.yaml}.h"; do
+  for src in "${deps[@]}"; do
     [ -f "$src" ] && [ "$src" -nt "$f" ] && return 1
   done
   echo "$f"
@@ -360,6 +374,7 @@ do_install() {
 do_config() {
   title "🧪 Check config"
   need_esphome || return 1
+  need_secrets || return 1
   local log rc
   log="$(mktemp)"
   show_cmd esphome config "$YAML"
@@ -379,6 +394,7 @@ do_config() {
 do_compile() {
   title "🛠️  Compile"
   need_esphome || return 1
+  need_secrets || return 1
   info "The first time takes 5-15 minutes (PlatformIO downloads its tools). Time for a snack 🍪"
   esp_run compile "$YAML" || return 1
   local bin; bin="$(firmware_file)"
@@ -661,17 +677,156 @@ do_board() {   # do_board [flash|tour|<test>] [motor number]
   return $rc
 }
 
+# ---------------------------------------------------------------- The robot firmware
+do_wifi() {
+  title "📶 Set Wi-Fi"
+  if need_secrets >/dev/null && ! ask_yes "Wi-Fi is already set. Change it?"; then return 0; fi
+  info "The ESP32 only works on 2.4 GHz Wi-Fi (not 5 GHz)."
+  local ssid pass
+  read -r -p "${BOLD}${BLUE}  📶 Wi-Fi name: ${OFF}" ssid
+  read -r -s -p "${BOLD}${BLUE}  🔑 Wi-Fi password (hidden): ${OFF}" pass; echo
+  if [ -z "$ssid" ]; then bad "The name can't be empty"; return 1; fi
+  ssid="${ssid//\\/\\\\}"; ssid="${ssid//\"/\\\"}"
+  pass="${pass//\\/\\\\}"; pass="${pass//\"/\\\"}"
+  printf 'wifi_ssid: "%s"\nwifi_password: "%s"\n' "$ssid" "$pass" > secrets.yaml
+  chmod 600 secrets.yaml 2>/dev/null
+  ok "Wi-Fi saved in secrets.yaml (git ignores this file)"
+}
+
+ask_robot() {
+  local a
+  read -r -p "${BOLD}${BLUE}  ❓ Robot address [$ROBOT]: ${OFF}" a
+  [ -n "$a" ] && ROBOT="$a"
+}
+
+do_ota() {
+  title "📡 Update over Wi-Fi"
+  need_esphome || return 1
+  ensure_compiled || return 1
+  ask_robot
+  info "Wheels off the table: the robot stops and restarts."
+  esp_run upload "$YAML" --device "$ROBOT" || return 1
+  ok "Robot updated! 🎉"
+}
+
+do_robot_logs() {
+  title "📜 Watch the robot's messages"
+  need_esphome || return 1
+  if ask_yes "Over Wi-Fi? (no = USB cable in J4)"; then
+    ask_robot
+    info "Press Ctrl+C to stop."
+    esp_run logs "$YAML" --device "$ROBOT"
+  else
+    info "Press Ctrl+C to stop."
+    pick_port && esp_run logs "$YAML" --device "$PICKED"
+  fi
+}
+
+open_url() {
+  if   [ "$WINDOWS" = 1 ];                  then run cmd.exe //c start "" "$1"
+  elif command -v xdg-open >/dev/null 2>&1; then run xdg-open "$1"
+  elif command -v open >/dev/null 2>&1;     then run open "$1"
+  else info "Open this in your browser: $1"
+  fi
+}
+do_open() {
+  title "🌐 Open the robot's web page"
+  ask_robot
+  open_url "http://$ROBOT/"
+  info "Not found? The address is on the robot's screens when \"Eyes\" is off, and in the messages over USB."
+}
+
+urlenc() {   # percent-encode for a URL (spaces, emoji ...)
+  "$(esphome_python)" -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.stdin.buffer.read(), safe=""))' <<< "$1" 2>/dev/null \
+    | tr -d '\r' | sed 's/%0A$//'
+}
+do_demo() {
+  title "🎮 Demo"
+  command -v curl >/dev/null 2>&1 || { bad "curl is needed"; return 1; }
+  ask_robot
+  local modes=("Off" "Explorer 🤖" "Moth 🦋" "Guard dog 🚨" "Follow 👋" "Keep distance 📏" "Turtle 🐢" "Sumo 🥊" "Simon 🎵" "Theremin 🎶" "Dance 💃") m
+  select m in "${modes[@]}"; do [ -n "$m" ] && break; done
+  [ -n "${m:-}" ] || return 1
+  if curl -s -f -m 5 -X POST -d "" "http://$ROBOT/select/Demo%20mode/set?option=$(urlenc "$m")" >/dev/null; then ok "Demo: $m"
+  else bad "No answer from $ROBOT"; return 1; fi
+}
+
+robot_first() {   # everything for the first time
+  title "🤖 Robot firmware"
+  if [ -z "$ESPHOME" ] || venv_broken; then do_install || return 1; fi
+  need_secrets >/dev/null || do_wifi || return 1
+  do_config && do_usb || return 1
+  printf '\n%s  What you should see:%s\n' "$BOLD$WHITE" "$OFF"
+  printf '   1. Four notes, the rings show the battery, then breathe\n'
+  printf '   2. The eyes open (if the OLEDs are fitted)\n'
+  printf '   3. Ring centres: blue = looking for Wi-Fi, green = connected\n\n'
+  info "Then: ./launch.sh robot open. First set up the wheels: group \"Wheel setup\" on the page."
+}
+
+robot_menu() {
+  local c
+  while true; do
+    title "🤖 Robot firmware"
+    printf '  %s1%s  🚀 First time: Wi-Fi, compile, flash over USB\n\n' "$RED$BOLD" "$OFF"
+    printf '  %s2%s  📡 Update over Wi-Fi\n' "$CYAN$BOLD" "$OFF"
+    printf '  %s3%s  🌐 Open the web page\n' "$YELLOW$BOLD" "$OFF"
+    printf '  %s4%s  🎮 Start a demo\n' "$GREEN$BOLD" "$OFF"
+    printf '  %s5%s  📜 Watch the messages\n\n' "$GREEN$BOLD" "$OFF"
+    printf '  %s6%s  📶 Set Wi-Fi\n' "$YELLOW$BOLD" "$OFF"
+    printf '  %s7%s  🧪 Check config\n' "$BLUE$BOLD" "$OFF"
+    printf '  %s8%s  🛠️  Compile\n' "$MAGENTA$BOLD" "$OFF"
+    printf '  %s9%s  🔌 Flash over USB\n\n' "$RED$BOLD" "$OFF"
+    printf '  %s0%s  ↩️  Back\n\n' "$WHITE$BOLD" "$OFF"
+    read -r -p "${BOLD}  Pick a number: ${OFF}" c || return 0
+    case "$c" in
+      0|q|Q) return 0 ;;
+      1) robot_first ;; 2) do_ota ;;    3) do_open ;; 4) do_demo ;; 5) do_robot_logs ;;
+      6) do_wifi ;;     7) do_config ;; 8) do_compile ;; 9) do_usb ;;
+      *) bad "Pick a number from the list" ;;
+    esac
+    pause
+  done
+}
+
+do_robot() {   # do_robot [step]
+  local before="${YAML%_test.yaml}" rc
+  use_test robot
+  case "${1:-}" in
+    "")      robot_first ;;
+    menu)    robot_menu ;;
+    wifi)    do_wifi ;;
+    config)  do_config ;;
+    compile) do_compile ;;
+    usb|flash) do_usb ;;
+    ota|update) do_ota ;;
+    logs)    do_robot_logs ;;
+    open|web) do_open ;;
+    demo)    do_demo ;;
+    clean)   do_clean ;;
+    *) bad "Unknown step: robot $1"; info "Steps: wifi config compile usb ota logs open demo clean"; use_test "$before"; return 1 ;;
+  esac
+  rc=$?
+  use_test "$before"
+  return $rc
+}
+
 do_clean() {
   title "🧹 Clean"
   need_esphome || return 1
   if ask_yes "Delete the build files? (the next compile will be slow)"; then
-    esp_run clean "$YAML" && ok "All clean ✨"
+    local t before="${YAML%_test.yaml}"
+    for t in neo blink board robot; do
+      use_test "$t"
+      [ -d ".esphome/build/$NAME" ] && esp_run clean "$YAML"
+    done
+    use_test "$before"
+    ok "All clean ✨"
   fi
 }
 
 do_help() {
   printf 'Usage: %s [step]\n\n' "$0"
-  printf 'Steps: neo [LEDs]  all  blink  tests  board [test]  count [LEDs]  bright [%%]  check install config compile usb logs clean\n'
+  printf 'Steps: robot [step]  neo [LEDs]  all  blink  tests  board [test]  count [LEDs]  bright [%%]  check install config compile usb logs clean\n'
   printf 'Without a step, a menu is shown. Set PORT to pick the USB port, for example PORT=COM5.\n'
 }
 
@@ -682,29 +837,25 @@ banner() {
     out+="${cols[i % 6]}${text:i:1}"
   done
   printf '\n  🤖  %s%s%s  🤖\n' "$BOLD" "$out" "$OFF"
-  printf '%s  ESPHome %s · board tests · %s LEDs soldered · blink %s %%%s\n' "$DIM" "$ESPHOME_VERSION" "$(led_count)" "$(blink_pct)" "$OFF"
-  printf '%s  Steps 4-8 work on: %s%s\n' "$DIM" "$YAML" "$OFF"
+  printf '%s  ESPHome %s · %s LEDs soldered · blink %s %%%s\n' "$DIM" "$ESPHOME_VERSION" "$(led_count)" "$(blink_pct)" "$OFF"
 }
 
 menu() {
   while true; do
     banner
     printf '\n'
-    printf '  %s 1%s  🧰 Tests (all of them: LEDs, motors, buttons, eyes, sensors...)\n\n' "$RED$BOLD" "$OFF"
-    printf '  %s 2%s  🔍 Check install\n'      "$CYAN$BOLD"    "$OFF"
-    printf '  %s 3%s  📦 Install\n'            "$GREEN$BOLD"   "$OFF"
-    printf '  %s 4%s  🧪 Check config\n'       "$BLUE$BOLD"    "$OFF"
-    printf '  %s 5%s  🛠️  Compile\n'           "$MAGENTA$BOLD" "$OFF"
-    printf '  %s 6%s  🔌 Flash over USB\n'     "$RED$BOLD"     "$OFF"
-    printf '  %s 7%s  📜 Watch the test steps\n' "$GREEN$BOLD" "$OFF"
-    printf '  %s 8%s  🧹 Clean\n'              "$MAGENTA$BOLD" "$OFF"
+    printf '  %s 1%s  🧰 Tests (LEDs, motors, buttons, eyes, sensors...)\n' "$RED$BOLD" "$OFF"
+    printf '  %s 2%s  🤖 Robot firmware (drive it from your phone, demos, eyes, camera)\n\n' "$GREEN$BOLD" "$OFF"
+    printf '  %s 3%s  🔍 Check install\n'      "$CYAN$BOLD"    "$OFF"
+    printf '  %s 4%s  📦 Install\n'            "$GREEN$BOLD"   "$OFF"
+    printf '  %s 5%s  🧹 Clean the build files\n' "$MAGENTA$BOLD" "$OFF"
     printf '  %s 0%s  👋 Quit\n\n'             "$WHITE$BOLD"   "$OFF"
     local c
     read -r -p "${BOLD}  Pick a number: ${OFF}" c || exit 0
     case "$c" in
       1) do_board; continue ;;
-      2) do_check ;;   3) do_install ;;  4) do_config ;;
-      5) do_compile ;; 6) do_usb ;;      7) do_logs ;;    8) do_clean ;;
+      2) do_robot menu; continue ;;
+      3) do_check ;;   4) do_install ;;  5) do_clean ;;
       0|q|Q) printf '\n  👋 Bye!\n\n'; exit 0 ;;
       *) bad "Pick a number from the list" ;;
     esac
@@ -714,6 +865,7 @@ menu() {
 
 case "${1:-}" in
   "")      menu ;;
+  robot)   do_robot "${2:-}" ;;
   neo)     do_neo "${2:-}" ;;
   all)     do_neo 24 ;;
   blink)   do_blink ;;

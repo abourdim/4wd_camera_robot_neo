@@ -1,0 +1,218 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Firmware of the 4WD camera robot NEO</title><style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2em auto;padding:0 1em;line-height:1.55;color:#222;background:#fafaf7}
+h1,h2,h3{line-height:1.25}h2{border-bottom:1px solid #ddd;padding-bottom:.2em;margin-top:1.6em}
+table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #ccc;padding:.3em .6em;vertical-align:top}th{background:#f1efe8;text-align:left}
+code{background:#f1efe8;padding:0 .25em;border-radius:3px}pre{background:#f1efe8;padding:.7em;overflow:auto;border-radius:6px}pre code{background:none;padding:0}
+a{color:#185fa5}img{max-width:100%}footer{margin-top:3em;font-size:.8em;color:#888}</style></head><body><h1 id="firmware-of-the-4wd-camera-robot-neo">Firmware of the 4WD camera robot NEO</h1>
+<p>ESPHome firmware for the ESP32-CAM on the NEO board, ported from the
+<a href="https://github.com/abourdim/2wd_camera_robot_leds">2WD robot</a> and extended. Drive it from a phone, watch its
+camera, start a demo with a button. It also runs while the board is only partly soldered: a missing chip only
+switches off its own functions, and the web page lists what is missing.</p>
+<p><strong>Status:</strong> compiles for the ESP32 and passes its simulation. Not yet tried on a real robot.</p>
+<h2 id="start">Start</h2>
+<pre><code class="language-bash">./launch.sh robot        # first time: Wi-Fi, compile, flash over USB (J4)
+./launch.sh robot open   # the web page
+./launch.sh robot ota    # later updates over Wi-Fi
+./launch.sh tests        # check the board part by part
+</code></pre>
+<p><code>./launch.sh</code> alone shows the menu. The page is also at <code>http://neo-robot.local</code>. Without your Wi-Fi, the robot
+opens its own network, <code>neo-robot fallback</code>.</p>
+<h2 id="first-set-up-the-wheels">First: set up the wheels</h2>
+<p>Which way a wheel turns depends on how its two wires are soldered. Lift the robot, open the group <strong>Wheel setup</strong>
+and press <em>Try front left</em>. The wheel must turn <strong>forward</strong>. If not, switch on <em>Front left reversed</em>. Do this for
+all four: "drive straight", the turns and the demos rely on it.</p>
+<h2 id="on-the-robot">On the robot</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Short press</th>
+<th>Long press</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>USER1</strong> (SW4)</td>
+<td>Stops whatever runs. If nothing runs: next demo, it starts 2 s after the last press</td>
+<td></td>
+</tr>
+<tr>
+<td><strong>USER2</strong> (SW5)</td>
+<td>Horn</td>
+<td>1 s: next light show. 3 s: quick test</td>
+</tr>
+<tr>
+<td><strong>Power button</strong> (SW2)</td>
+<td></td>
+<td>2 s: off</td>
+</tr>
+</tbody>
+</table>
+<p>Both power options work, and the firmware finds out which one is fitted: with <strong>SW2</strong>, keep it pressed until the
+four notes. With the slide switch <strong>SW3</strong>, the firmware never touches the power hold.</p>
+<h2 id="demos">Demos</h2>
+<table>
+<thead>
+<tr>
+<th>Demo</th>
+<th>What it does</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Explorer 🤖</td>
+<td>Drives around, slows down near things, turns away from the side that was hit</td>
+<td>bumpers or distance sensor</td>
+</tr>
+<tr>
+<td>Moth 🦋</td>
+<td>Looks for the brightest light</td>
+<td>light sensor or camera</td>
+</tr>
+<tr>
+<td>Guard dog 🚨</td>
+<td>Watches for motion, then siren, police lights and a lunge</td>
+<td>camera</td>
+</tr>
+<tr>
+<td>Follow 👋</td>
+<td>Turns towards what moves</td>
+<td>camera</td>
+</tr>
+<tr>
+<td>Keep distance 📏</td>
+<td>Stays in front of your hand</td>
+<td>distance sensor</td>
+</tr>
+<tr>
+<td>Turtle 🐢</td>
+<td>Drives a program: <code>REPEAT 4 [F30 R90]</code></td>
+<td>gyro for exact turns</td>
+</tr>
+<tr>
+<td>Sumo 🥊</td>
+<td>Looks for the other robot and pushes, for one minute</td>
+<td>bumpers or distance sensor</td>
+</tr>
+<tr>
+<td>Simon 🎵</td>
+<td>Memory game: the rings play, repeat it on the bumpers</td>
+<td>bumpers, NeoPixels</td>
+</tr>
+<tr>
+<td>Theremin 🎶</td>
+<td>Your hand plays notes</td>
+<td>distance sensor</td>
+</tr>
+<tr>
+<td>Dance 💃</td>
+<td>Wheels, lights and servos to a tune</td>
+<td></td>
+</tr>
+<tr>
+<td>Max power ⚡</td>
+<td>Battery test with everything on. Lift the robot</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Also: photo booth, peekaboo, eyes that follow motion, Morse key and sender, clock on the two screens.</p>
+<h2 id="safety">Safety</h2>
+<ul>
+<li>Motors are off at start, and stop when no command arrives for 1 s or the connection drops.</li>
+<li>The robot brakes for obstacles (12 cm). A pressed bumper blocks that direction only, so you can drive away.</li>
+<li>It stops when it falls over, and at 3.4 V. At 3.25 V, or after 10 minutes without use, it switches off
+  (with the slide switch it can only sleep: turn the switch off and on to wake it).</li>
+<li>The motors are 3 V types: their average voltage is limited, so the speed is the same with a full and a half
+  empty battery.</li>
+<li>All NeoPixels together stay under 450 mA (<code>led_max_ma</code> in the YAML).</li>
+<li>As on the 2WD robot, there is no password on the web page, on updates or on the fallback network: anyone on
+  the same network can drive the robot and see its camera.</li>
+</ul>
+<h2 id="new-compared-with-the-2wd-robot">New compared with the 2WD robot</h2>
+<p>Four motors on the PCA9685, brakes for obstacles, bumpers by side, gyro (drives straight, exact turns, notices falls
+and shakes), battery percentage, soft power, two-screen eyes, automatic car lights (head, tail, brake, reverse, turn
+signals), 12 light modes, four servos, five new demos (Keep distance, Simon, Theremin, Dance as a demo, and choosing
+with a button), keyboard driving, and a web page that needs no internet.</p>
+<h2 id="servos">Servos</h2>
+<p>They need 50 Hz PWM, and all 16 PCA9685 channels share one frequency. <em>Servos on</em> therefore also slows the motor PWM
+from 1.5 kHz to 50 Hz, and the motors run a little rougher. Leave it off without servos.</p>
+<h2 id="if-something-is-wrong">If something is wrong</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eyes upside down, or left and right swapped</td>
+<td>Switches in <strong>Eyes and screens</strong></td>
+</tr>
+<tr>
+<td>Wheels only hum at low speed</td>
+<td>Raise <em>Wheels start turning at</em></td>
+</tr>
+<tr>
+<td>Drifts to one side with "Drive straight" on</td>
+<td>A wheel is reversed: do the wheel setup again</td>
+</tr>
+<tr>
+<td>OLED plugged in while running</td>
+<td>Restart: the screens are only looked for at the start</td>
+</tr>
+<tr>
+<td>No camera</td>
+<td><em>Camera: try again</em>, then check the ribbon cable</td>
+</tr>
+<tr>
+<td>Restarts when the motors start</td>
+<td>Weak battery or USB port: use a charged battery</td>
+</tr>
+</tbody>
+</table>
+<h2 id="files">Files</h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>4wd_camera_robot_neo.yaml</code></td>
+<td>Pins, web page, settings</td>
+</tr>
+<tr>
+<td><code>neo_board.h</code></td>
+<td>Motors, servos, buttons, power, battery, gyro, HC-SR04P</td>
+</tr>
+<tr>
+<td><code>neo_robot.h</code></td>
+<td>Driving, safety, demos</td>
+</tr>
+<tr>
+<td><code>neo_lights.h</code>, <code>neo_eyes.h</code>, <code>neo_ui.h</code></td>
+<td>NeoPixels, eyes, screens</td>
+</tr>
+<tr>
+<td><code>neo_vision.h</code>, <code>neo_games.h</code></td>
+<td>Camera picture; Turtle, Morse, Simon</td>
+</tr>
+<tr>
+<td><code>drive.js</code></td>
+<td>The 🎮 Drive pad</td>
+</tr>
+<tr>
+<td><code>launch.sh</code></td>
+<td>Everything from the command line</td>
+</tr>
+<tr>
+<td><code>*_test.*</code></td>
+<td>The board tests</td>
+</tr>
+</tbody>
+</table>
+<p>LED numbers follow the PCB file. <code>docs/design/ring_channels.csv</code> and <code>kicad/README.md</code> still have older ones.</p><footer>Generated from README.md by kicad/scripts/md2html.py. Edit the .md file, then run the script again.</footer></body></html>

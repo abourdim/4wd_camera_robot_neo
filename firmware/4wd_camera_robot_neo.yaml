@@ -1,0 +1,1413 @@
+# ESPHome firmware for the 4WD camera robot neo (ESP32-CAM AI-Thinker, OV2640, PSRAM).
+# Ported from the 2WD robot (github.com/abourdim/2wd_camera_robot_leds) and extended.
+# Needs ESPHome 2026.x (written against 2026.7.3), built with PlatformIO.
+#
+#   ./launch.sh robot      set Wi-Fi, compile, flash, open the web page
+#
+# The robot itself is in the neo_*.h files; this file holds the pins, the web page and the glue:
+#   neo_board.h    motors, servos, buttons, soft power, battery, gyro, HC-SR04P
+#   neo_robot.h    driving, safety, demos, what the buttons do
+#   neo_lights.h   24 NeoPixels        neo_eyes.h   the eyes      neo_ui.h   the two screens
+#   neo_vision.h   camera picture      neo_games.h  Turtle, Morse, Simon
+#
+# Pins (from 4wd_camera_robot_neo.kicad_pcb)
+#   IO14 / IO15  I2C (400 kHz): XL9535 0x20, PCA9685 0x40, ADS7830 0x48, GY-521 0x68,
+#                VL53L0X 0x29, PCA9546A 0x71 -> two SSD1306 OLEDs (both 0x3C)
+#   IO12         24 x XL-5050RGBC-2812B (strapping pin: R13 holds it low at boot)
+#   IO2          buzzer       IO4  HC-SR04P ECHO (also the module's white LED)
+#   IO1 / IO3    CH340C (USB, J4): serial logs work, unlike on the 2WD robot
+#   IO0          camera clock, BOOT button    IO16  PSRAM, left alone
+#
+# Works while the board is still being soldered: a missing chip only switches off its functions.
+#
+# Driving over HTTP (resend within "Drive timeout", or the robot stops):
+#   curl -X POST -d "" "http://neo-robot.local/text/Joystick/set?value=-30,60"     (x, y: -100..100)
+# Video http://neo-robot.local:8080 (one viewer at a time), picture http://neo-robot.local:8081
+
+substitutions:
+  name: neo-robot
+  friendly_name: NEO robot
+  # Brightness limit for all NeoPixels together. 24 at full white would take 0.9 A.
+  led_max_ma: "450"
+  cam_resolution: 320x240     # smaller frames = less lag while driving
+  cam_fps: 15 fps
+
+esphome:
+  name: ${name}
+  friendly_name: ${friendly_name}
+  includes:
+    - neo_board.h
+    - neo_vision.h
+    - neo_eyes.h
+    - neo_games.h
+    - neo_lights.h
+    - neo_robot.h
+    - neo_ui.h
+  on_boot:
+    # Right after the I2C bus: motors off, keep the power on (SW2), eyes behind the I2C switch
+    - priority: 950
+      then:
+        - lambda: |-
+            neo::robot.begin(id(bus_main));
+            id(oled_left).set_i2c_bus(new neo::MuxBus(id(bus_main), 0));     // J10, the robot's left eye
+            id(oled_right).set_i2c_bus(new neo::MuxBus(id(bus_main), 1));    // J11
+    - priority: -100
+      then:
+        - light.turn_on: { id: chain, effect: "Robot", brightness: 100%, red: 100%, green: 100%, blue: 100% }
+        - lambda: |-
+            neo::ui::info.small = id(f12);
+            neo::ui::info.big = id(f_big);
+            neo::robot.last_use = millis();
+            neo::robot.happy_until = millis() + 5000;
+            id(boot_done) = true;
+            id(battery_test_boot).execute();
+        - rtttl.play: "boot:d=16,o=6,b=200:c,e,g,c7"
+        - script.execute: cam_boot_recover
+  on_shutdown:
+    then:
+      - lambda: "neo::robot.board.all_pwm_off();"     # the PCA9685 would keep the motors running
+
+esp32:
+  board: esp32cam
+  toolchain: platformio
+  framework:
+    type: arduino
+
+psram:
+
+preferences:
+  flash_write_interval: 1min
+
+logger:
+  baud_rate: 115200
+  level: DEBUG
+  logs:
+    component: ERROR          # drawing an eye takes about 30 ms: normal here
+    sensor: INFO
+    text_sensor: INFO
+    binary_sensor: INFO
+    light: INFO
+    switch: INFO
+    number: INFO
+    select: INFO
+    text: INFO
+    script: INFO
+    interval: INFO
+    rtttl: INFO
+    vl53l0x: WARN
+    esp32_camera_web_server: INFO
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  power_save_mode: none       # less lag, and the ESP32-CAM connects more reliably
+  fast_connect: true
+  reboot_timeout: 0s          # no restart without Wi-Fi: the buttons and demos work anyway
+  ap:
+    ssid: "${name} fallback"
+  on_disconnect:
+    - lambda: "neo::robot.link_dropped();"
+
+captive_portal:
+
+api:
+  reboot_timeout: 0s
+  on_client_disconnected:
+    - lambda: "neo::robot.link_dropped();"
+
+ota:
+  - platform: esphome
+
+web_server:
+  port: 80
+  version: 3
+  local: true                 # the page is stored on the robot: no internet needed
+  js_include: "drive.js"      # the 🎮 Drive pad
+  sorting_groups:
+    - { id: g_drive, name: "🚗 Drive", sorting_weight: 10 }
+    - { id: g_demo, name: "🎮 Demo", sorting_weight: 15 }
+    - { id: g_lights, name: "🌈 Lights", sorting_weight: 20 }
+    - { id: g_eyes, name: "👀 Eyes and screens", sorting_weight: 25 }
+    - { id: g_sense, name: "📡 Sensors", sorting_weight: 30 }
+    - { id: g_turtle, name: "🐢 Turtle", sorting_weight: 35 }
+    - { id: g_morse, name: "📟 Morse", sorting_weight: 40 }
+    - { id: g_servo, name: "🦾 Servos", sorting_weight: 45 }
+    - { id: g_camera, name: "📷 Camera", sorting_weight: 50 }
+    - { id: g_test, name: "🧰 Test", sorting_weight: 55 }
+    - { id: g_wheels, name: "🛞 Wheel setup", sorting_weight: 60 }
+    - { id: g_settings, name: "⚙️ Settings", sorting_weight: 65 }
+    - { id: g_health, name: "❤️ Health", sorting_weight: 70 }
+
+# ---------------------------------------------------------------- State
+globals:
+  - { id: boot_done, type: bool, initial_value: "false" }
+  - { id: photo_pending, type: bool, initial_value: "false" }
+  - { id: last_frame_ms, type: uint32_t, initial_value: "0" }
+  - { id: test_running, type: bool, initial_value: "false" }
+  - { id: tof_waiting, type: bool, initial_value: "false" }
+  # Max power test: kept in flash, so the result survives the empty battery
+  - { id: bt_running, type: bool, restore_value: true, initial_value: "false" }
+  - { id: bt_minutes, type: int, restore_value: true, initial_value: "0" }
+  - { id: bt_last, type: int, restore_value: true, initial_value: "-1" }
+  - { id: bt_last_how, type: int, restore_value: true, initial_value: "0" }   # 0 battery empty, 1 by hand, 2 restart
+
+# ---------------------------------------------------------------- I2C, screens
+i2c:
+  - id: bus_main
+    sda: GPIO14
+    scl:
+      number: GPIO15
+      ignore_strapping_warning: true
+    scan: true                # the log shows which chips answer
+    frequency: 400kHz
+  - id: cam_i2c
+    sda: GPIO26
+    scl: GPIO27
+    scan: false
+
+font:
+  - { file: "gfonts://Roboto", id: f12, size: 13 }
+  - file: "gfonts://Roboto@700"
+    id: f_big
+    size: 50
+    glyphs: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+
+display:
+  # Both answer at 0x3C, behind the I2C switch (see on_boot). "left" = the robot's own left.
+  - platform: ssd1306_i2c
+    id: oled_left
+    i2c_id: bus_main
+    model: "SSD1306 128x64"
+    address: 0x3C
+    rotation: 180             # they stand on their pins; "Screens upside down" turns them
+    update_interval: never
+    lambda: "neo::ui::draw(it, id(eyes_swap).state ? -1 : 1);"
+  - platform: ssd1306_i2c
+    id: oled_right
+    i2c_id: bus_main
+    model: "SSD1306 128x64"
+    address: 0x3C
+    rotation: 180
+    update_interval: never
+    lambda: "neo::ui::draw(it, id(eyes_swap).state ? 1 : -1);"
+
+time:
+  - platform: sntp
+    id: sntp_time
+
+# ---------------------------------------------------------------- Sound, light
+output:
+  - platform: ledc
+    id: buzzer_out
+    pin:
+      number: GPIO2
+      ignore_strapping_warning: true
+    channel: 6                # keeps away from channel 0, the camera clock
+  # The colour wheel on the web page: only remembers the colour, neo_lights.h draws it
+  - { platform: template, id: user_r, type: float, write_action: [lambda: "neo::lights::scene.user_r = (uint8_t) (state * 255);"] }
+  - { platform: template, id: user_g, type: float, write_action: [lambda: "neo::lights::scene.user_g = (uint8_t) (state * 255);"] }
+  - { platform: template, id: user_b, type: float, write_action: [lambda: "neo::lights::scene.user_b = (uint8_t) (state * 255);"] }
+
+rtttl:
+  id: buzzer
+  output: buzzer_out
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: chain
+    internal: true
+    pin:
+      number: GPIO12
+      ignore_strapping_warning: true
+    num_leds: 24
+    chipset: WS2812
+    rgb_order: GRB
+    gamma_correct: 1.0        # neo_lights.h does its own
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    effects:
+      - addressable_lambda:
+          name: "Robot"
+          update_interval: 30ms
+          lambda: "neo::lights::frame(it);"
+  - platform: rgb
+    id: user_colour
+    name: "Colour"
+    web_server: { sorting_group_id: g_lights, sorting_weight: 2 }
+    icon: mdi:palette
+    red: user_r
+    green: user_g
+    blue: user_b
+    gamma_correct: 1.0
+    default_transition_length: 0s
+    restore_mode: ALWAYS_OFF
+    on_state:                 # choosing a colour shows it
+      - lambda: |-
+          if (!id(boot_done)) return;
+          const bool on = id(user_colour).remote_values.is_on();
+          const std::string want = on ? "Colour" : "Robot (automatic)";
+          if (!on && neo::cfg.lights != neo::lights::COLOUR) return;
+          if (on && neo::cfg.lights == neo::lights::BREATHE) return;
+          auto c = id(lights_sel).make_call();
+          c.set_option(want);
+          c.perform();
+
+# ---------------------------------------------------------------- The loop
+interval:
+  - interval: 20ms
+    then:
+      - lambda: |-
+          if (!id(boot_done)) return;
+          using namespace neo;
+          static uint32_t slow = 0;
+          const uint32_t now = millis();
+          // settings -> robot
+          cfg.speed = id(speed_pct).state / 100;
+          cfg.max_buzzer = id(mp_buzzer).state;
+          robot.wpm = id(morse_wpm).state;
+          robot.pan = id(servo_pan).state;
+          robot.tilt = id(servo_tilt).state;
+          robot.servo3 = id(servo_3).state;
+          robot.servo4 = id(servo_4).state;
+          if (now - slow > 200) {                 // the ones that rarely change
+            slow = now;
+            cfg.timeout_s = id(drive_timeout_s).state;
+            cfg.stop_cm = id(stop_cm).state;
+            cfg.slow_cm = std::max(id(slow_cm).state, cfg.stop_cm + 5);
+            cfg.motor_volts = id(motor_volts).state;
+            cfg.motor_start = id(motor_start).state / 100;
+            cfg.invert[FL] = id(inv_fl).state; cfg.invert[FR] = id(inv_fr).state;
+            cfg.invert[RL] = id(inv_rl).state; cfg.invert[RR] = id(inv_rr).state;
+            cfg.guard = id(guard_switch).state;
+            cfg.bumper = id(bumper_switch).state;
+            cfg.straight = id(straight_switch).state;
+            cfg.auto_dark = id(auto_dark).state;
+            cfg.dark_below = id(dark_below).state;
+            cfg.headlights = id(headlights).state;
+            cfg.eyes_follow = id(eyes_follow).state;
+            cfg.eyes_mirror = id(eyes_mirror).state;
+            cfg.morse_key = id(morse_key).state;
+            cfg.eyes_mood = (int) id(eyes_mood_sel).active_index().value_or(0) - 1;
+            cfg.guard_sens = id(guard_sens).state;
+            cfg.leash_cm = id(leash_cm).state;
+            cfg.cm_s = id(turtle_cm_s).state;
+            cfg.deg_s = id(turtle_deg_s).state;
+            cfg.idle_off_min = id(idle_off).state;
+            cfg.sensor = (int) id(sensor_sel).active_index().value_or(0);
+            cfg.lights = (int) id(lights_sel).active_index().value_or(0);
+            cfg.program = id(turtle_prog).state;
+            lights::scene.brightness = id(brightness).state / 100;
+            lights::scene.max_ma = ${led_max_ma};
+            robot.board.servo_mode(id(servo_switch).state);
+            robot.link = wifi::global_wifi_component->is_connected();
+            robot.camera_ok = !id(cam).is_failed();
+            ui::info.eyes = id(eyes_switch).state;
+            ui::info.viewfinder = id(vf_switch).state;
+            ui::info.clock = id(clock_switch).state;
+          }
+          robot.tof_ok = !id(tof).is_failed();
+          const float m = id(tof).state;
+          robot.tof_cm = std::isnan(m) || m > 1.9f ? NAN : m * 100;
+
+          robot.tick();
+
+          // what the robot asks for
+          if (ask.demo >= 0) {
+            const int d = ask.demo;
+            ask.demo = -1;
+            if ((int) id(demo_sel).active_index().value_or(0) != d) {
+              auto c = id(demo_sel).make_call();
+              c.set_index(d);
+              c.perform();
+            }
+          }
+          if (ask.speed > 0) { auto c = id(speed_pct).make_call(); c.set_value(ask.speed); c.perform(); ask.speed = -1; }
+          if (!ask.turtle.empty()) { id(turtle_status).publish_state(ask.turtle); ask.turtle.clear(); }
+          if (ask.lights_next) {
+            ask.lights_next = false;
+            auto c = id(lights_sel).make_call();
+            c.select_next(true);
+            c.perform();
+          }
+          if (ask.prod_test) { ask.prod_test = false; id(prod_test).execute(); }
+          if (ask.stopped) {
+            ask.stopped = false;
+            if (id(num_drive_x).state != 0) id(num_drive_x).publish_state(0);
+            if (id(num_drive_y).state != 0) id(num_drive_y).publish_state(0);
+          }
+          if (ask.sleep) {                        // slide switch and empty battery: the best the firmware can do
+            ESP_LOGW("robot", "Deep sleep: switch the robot off and charge it");
+            robot.board.all_pwm_off();
+            if (!id(oled_left).is_failed()) id(oled_left).turn_off();
+            if (!id(oled_right).is_failed()) id(oled_right).turn_off();
+            lights::scene.brightness = 0;
+            id(buzzer).stop();
+            id(sleep_now).execute();
+            ask.sleep = false;
+          }
+          // sound: tunes first, then the tones of the games
+          static float tone = 0;
+          if (!ask.tune.empty()) {
+            if (id(sound_switch).state) { id(buzzer).stop(); id(buzzer).play(ask.tune); tone = 0; }
+            ask.tune.clear();
+          }
+          if (!id(buzzer).is_playing()) {
+            const float want = id(sound_switch).state ? robot.tone_hz : 0;
+            if (want != tone) {
+              tone = want;
+              if (tone > 0) id(buzzer_out).update_frequency(tone);
+              id(buzzer_out).set_level(tone > 0 ? 0.5f : 0.0f);
+            }
+          }
+
+  # Distance: ask the VL53L0X again as soon as it has answered (asked too early, it reports "nothing")
+  - interval: 20ms
+    then:
+      - lambda: |-
+          static uint32_t asked = 0;
+          const uint32_t now = millis();
+          if (!id(boot_done) || id(tof).is_failed() || neo::cfg.sensor == 2) return;
+          if (now - asked < 60 || (id(tof_waiting) && now - asked < 400)) return;
+          asked = now;
+          id(tof_waiting) = true;
+          id(tof).update();
+
+  # Screens: one after the other, so the loop is never held for long
+  - interval: 65ms
+    then:
+      - lambda: |-
+          if (!id(boot_done)) return;
+          using namespace neo;
+          static bool left = false;
+          static uint32_t still = 0;
+          const uint32_t now = millis();
+          if (!left) {
+            const int s = ui::screen(now);
+            if (s == ui::EYES || s == ui::BYE) {
+              float sx = 0, sy = 0;
+              const bool steer = robot.look(now, sx, sy);
+              eyes::animate(robot.mood(now), steer, sx, sy, now);
+            } else if (s != ui::PHOTO && s != ui::VIEWFINDER && s != ui::MORSE && s != ui::SIMON) {
+              if (now - still < 300) return;      // text changes slowly
+              still = now;
+            }
+          }
+          left = !left;
+          if (left) { if (!id(oled_right).is_failed()) id(oled_right).update(); }
+          else { if (!id(oled_left).is_failed()) id(oled_left).update(); }
+
+  # Camera frames for the demos and the screens
+  - interval: 100ms
+    then:
+      - lambda: |-
+          if (!id(boot_done) || id(cam).is_failed()) return;
+          if (id(vf_switch).state || id(photo_pending) || id(test_running) || neo::robot.camera_wanted() ||
+              (id(eyes_follow).state && id(eyes_switch).state && neo::robot.standing()))
+            id(cam).request_image(camera::WEB_REQUESTER);
+
+  # Peekaboo: a hand over the camera makes its exposure jump to the dark end
+  - interval: 250ms
+    then:
+      - lambda: |-
+          using namespace neo;
+          if (!id(boot_done) || !id(peekaboo).state || id(cam).is_failed() || robot.demo != D_OFF || !robot.standing() || robot.photo > -2) return;
+          const float l = vision::light_level();
+          if (l < 0) return;
+          static float base = -1;
+          static uint32_t covered_at = 0;
+          static bool covered = false;
+          const uint32_t now = millis();
+          if (!covered) base = base < 0 ? l : base * 0.95f + l * 0.05f;
+          if (!covered && l < base * 0.45f && base - l > 4) {
+            covered = true;
+            covered_at = now;
+          } else if (covered && l > base * 0.7f) {
+            covered = false;
+            vision::track_reset = true;
+            if (now - covered_at > 700) {
+              robot.surprised_until = now + 700;
+              robot.happy_until = now + 2500;
+              robot.last_use = now;
+              ask.tune = "giggle:d=32,o=6,b=200:e,g,e,g,c7,p,e,g,c7";
+            }
+          } else if (covered && now - covered_at > 20000) { covered = false; base = l; }   // it is just dark
+
+  # Once a second: values for the web page
+  - interval: 1s
+    then:
+      - lambda: |-
+          if (!id(boot_done)) return;
+          using namespace neo;
+          const Board &b = robot.board;
+          auto put = [](template_::TemplateSensor *s, float v) {
+            if (std::isnan(v) ? !std::isnan(s->state) : !(fabsf(v - s->state) < 0.005f)) s->publish_state(v);
+          };
+          put(id(s_battery), robot.battery_known() ? robot.percent() : NAN);
+          put(id(s_vsys), b.v_sys);
+          put(id(s_distance), robot.distance);
+          put(id(s_light), std::isnan(b.light) ? NAN : roundf(b.light));
+          put(id(s_heading), b.imu_ready ? (float) (((int) roundf(-b.yaw) % 360 + 360) % 360) : NAN);
+          put(id(s_tilt), b.imu_ready ? roundf(b.tilt) : NAN);
+          put(id(s_leds), roundf(lights::last_ma));
+          put(id(s_best), simon::best);
+          put(id(s_alarms), robot.alarms);
+          auto say = [](template_::TemplateTextSensor *s, const std::string &v) { if (s->state != v) s->publish_state(v); };
+          say(id(t_status), robot.message);
+          say(id(t_power), std::isnan(b.v_sys) ? "unknown" : robot.empty ? "battery empty" : robot.low_batt ? "battery low" : b.on_usb ? "USB" : "battery");
+          std::string miss;
+          auto need = [&miss](bool ok, const char *n) { if (!ok) { if (!miss.empty()) miss += ", "; miss += n; } };
+          need(b.has_io, "XL9535 (buttons)");
+          need(b.has_pwm, "PCA9685 (motors)");
+          need(b.has_adc, "ADS7830 (battery)");
+          need(b.has_mux, "PCA9546A (eyes)");
+          need(b.has_imu, "GY-521 (gyro)");
+          need(robot.tof_ok || b.sonar_seen, "distance sensor");
+          need(!id(oled_left).is_failed() && !id(oled_right).is_failed(), "OLED (restart after plugging in)");
+          need(!id(cam).is_failed(), "camera");
+          say(id(t_missing), miss.empty() ? "nothing" : miss);
+          // for the screens
+          ui::info.rssi = (int) id(rssi).state;
+          ui::info.ip = id(ip).has_state() && !id(ip).state.empty() ? id(ip).state : "connecting...";
+          auto t = id(sntp_time).now();
+          ui::info.hour = t.is_valid() ? t.hour : -1;
+          ui::info.minute = t.minute;
+          ui::info.second = t.second;
+          if (t.is_valid()) ui::info.date = t.strftime("%a %d %b");
+
+  # Max power test: count minutes (saved in flash)
+  - interval: 1min
+    then:
+      - lambda: |-
+          if (neo::robot.demo != neo::D_MAX || !id(bt_running)) return;
+          id(bt_minutes) += 1;
+          id(bt_now).publish_state(id(bt_minutes));
+
+# ---------------------------------------------------------------- Scripts
+script:
+  - id: sleep_now
+    then:
+      - delay: 200ms
+      - lambda: |-
+          neo::robot.board.all_pwm_off();
+          esp_deep_sleep_start();
+
+  # Photo booth: 3-2-1 on screens and lights, flash, the photo stays on both screens
+  - id: photo_booth
+    mode: single
+    then:
+      - if:
+          condition:
+            lambda: "return id(cam).is_failed() || neo::robot.demo != neo::D_OFF;"
+          then:
+            - lambda: 'neo::ask.tune = "nocam:d=4,o=4,b=120:g,c";'
+          else:
+            - lambda: "neo::robot.stop();"
+            - repeat:
+                count: 3
+                then:
+                  - lambda: |-
+                      neo::robot.photo = 3 - (int) iteration;
+                      neo::robot.message = "Photo booth";
+                      neo::robot.last_use = millis();
+                      neo::ask.tune = "tick:d=16,o=6,b=200:g";
+                  - delay: 1s
+            - lambda: "neo::robot.photo = 0;"          # flash: all LEDs white
+            - delay: 350ms                             # let the exposure settle
+            - lambda: |-
+                neo::vision::photo_done = false;
+                id(photo_pending) = true;
+            - wait_until:
+                condition:
+                  lambda: "return neo::vision::photo_done;"
+                timeout: 3s
+            - lambda: |-
+                id(photo_pending) = false;
+                neo::robot.photo = -1;
+                neo::ask.tune = "shutter:d=32,o=7,b=250:c,p,g6";
+            - delay: 6s
+            - lambda: |-
+                neo::robot.photo = -2;
+                neo::robot.message = "Ready";
+
+  # Quick test: which parts answer, then lights, buzzer and each wheel. ./launch.sh tests goes deeper.
+  - id: prod_test
+    mode: single
+    then:
+      - lambda: |-
+          neo::robot.stop();
+          id(test_running) = true;
+          for (auto &l : neo::ui::info.test) l.clear();
+          neo::ui::info.test[0] = "QUICK TEST";
+          neo::ui::info.test[4] = "checking...";
+          neo::ui::info.test_until = millis() + 60000;
+          id(pt_result).publish_state("running");
+      - delay: 1500ms                          # camera frames arrive
+      - lambda: |-
+          using namespace neo;
+          const Board &b = robot.board;
+          int pass = 0, total = 0;
+          std::string fails, line[7];
+          auto chk = [&](int row, bool ok, const char *name) {
+            total++;
+            if (ok) pass++;
+            else { if (!fails.empty()) fails += ", "; fails += name; }
+            line[row] += std::string(ok ? "+" : "x") + name + " ";
+          };
+          chk(1, b.has_io, "Buttons");
+          chk(1, b.has_pwm, "Motors");
+          chk(2, b.has_adc && b.v_sys > 3.0f && b.v_sys < 5.0f, "Battery");
+          chk(2, b.has_imu, "Gyro");
+          chk(3, robot.tof_ok || b.sonar_seen, "Distance");
+          chk(3, b.has_mux, "Eyes");
+          chk(4, !id(cam).is_failed() && millis() - id(last_frame_ms) < 3000, "Camera");
+          chk(4, heap_caps_get_total_size(MALLOC_CAP_SPIRAM) >= 2 * 1024 * 1024, "PSRAM");
+          chk(5, robot.link && id(rssi).state > -80, "WiFi");
+          chk(5, id(chip_temp).state < 80, "Temp");
+          const std::string r = std::string(pass == total ? "PASS " : "FAIL ") + to_string(pass) + "/" + to_string(total);
+          ui::info.test[0] = r;
+          for (int i = 1; i <= 3; i++) ui::info.test[i] = line[i];
+          ui::info.test[4] = line[4];
+          ui::info.test[5] = line[5];
+          ui::info.test[6] = "look and listen:";
+          ui::info.test[7] = "lights, wheels";
+          id(pt_result).publish_state(r + (fails.empty() ? "" : ": " + fails));
+          ESP_LOGW("test", "%s %s", r.c_str(), fails.c_str());
+          id(test_running) = false;
+          robot.test_t0 = millis();                    // red, green, blue, white
+      - delay: 2900ms
+      - lambda: 'neo::ask.tune = "pt:d=16,o=6,b=200:c,e,g";'
+      - delay: 700ms
+      - repeat:
+          count: 4                                     # front left, front right, rear left, rear right
+          then:
+            - lambda: "neo::robot.spin_wheel((int) iteration);"
+            - delay: 1200ms
+      - lambda: |-
+          neo::ui::info.test[6] = "";
+          neo::ui::info.test[7] = "done";
+          neo::ui::info.test_until = millis() + 15000;
+          neo::ask.tune = id(pt_result).state.rfind("PASS", 0) == 0 ? "pass:d=8,o=6,b=180:c,e,g,c7" : "fail:d=4,o=4,b=120:g,c";
+
+  # At power-up the OV2640 often misses its first init: a second one a few seconds later works
+  - id: cam_recover
+    mode: single
+    then:
+      - lambda: |-
+          if (!id(cam).is_failed()) return;
+          ESP_LOGW("cam", "Camera failed at boot: trying again");
+          esp_camera_deinit();
+          id(cam).reset_to_construction_state();
+          id(cam).call();
+          if (id(cam).is_failed()) { ESP_LOGE("cam", "Still no camera"); return; }
+          id(cam).disable_loop();
+          id(cam).enable_loop();
+          for (Component *c : {(Component *) id(cam_stream), (Component *) id(cam_snap)}) {
+            if (!c->is_failed()) continue;
+            c->reset_to_construction_state();
+            c->call();
+            if (!c->is_failed()) { c->disable_loop(); c->enable_loop(); }
+          }
+          ESP_LOGI("cam", "Camera works: video on :8080, picture on :8081");
+  - id: cam_boot_recover
+    mode: single
+    then:
+      - repeat:
+          count: 3
+          then:
+            - if:
+                condition:
+                  lambda: "return id(cam).is_failed();"
+                then:
+                  - delay: 3s
+                  - script.execute: cam_recover
+                  - script.wait: cam_recover
+
+  - id: battery_test_publish
+    then:
+      - lambda: |-
+          if (id(bt_last) < 0) { id(bt_result).publish_state("none yet"); return; }
+          char b[80];
+          snprintf(b, sizeof(b), "%d h %02d min (%s)", id(bt_last) / 60, id(bt_last) % 60,
+                   id(bt_last_how) == 0 ? "until the battery was empty" : id(bt_last_how) == 1 ? "stopped by hand" : "interrupted by a restart");
+          id(bt_result).publish_state(b);
+  - id: battery_test_boot      # the test was running when the power went: that is its result
+    then:
+      - lambda: |-
+          if (id(bt_running)) {
+            const esp_reset_reason_t rr = esp_reset_reason();
+            id(bt_last) = id(bt_minutes);
+            id(bt_last_how) = rr == ESP_RST_POWERON || rr == ESP_RST_BROWNOUT ? 0 : 2;
+            id(bt_running) = false;
+          }
+          id(battery_test_publish).execute();
+
+# ---------------------------------------------------------------- Buttons on the page
+button:
+  - platform: template
+    name: "Forward"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 1 }
+    icon: mdi:arrow-up-bold
+    on_press: [lambda: "neo::robot.drive(0, 1);"]
+  - platform: template
+    name: "Back"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 2 }
+    icon: mdi:arrow-down-bold
+    on_press: [lambda: "neo::robot.drive(0, -1);"]
+  - platform: template
+    name: "Left"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 3 }
+    icon: mdi:rotate-left
+    on_press: [lambda: "neo::robot.drive(-1, 0);"]
+  - platform: template
+    name: "Right"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 4 }
+    icon: mdi:rotate-right
+    on_press: [lambda: "neo::robot.drive(1, 0);"]
+  - platform: template
+    name: "Stop"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 5 }
+    icon: mdi:stop
+    on_press: [lambda: "neo::robot.stop();"]
+  - platform: template
+    name: "Horn"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 6 }
+    icon: mdi:bullhorn
+    on_press: [lambda: "neo::robot.horn();"]
+  - platform: template
+    name: "Photo booth"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 9 }
+    icon: mdi:camera-iris
+    on_press: [script.execute: photo_booth]
+  - platform: template
+    name: "Turtle: run"
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 3 }
+    icon: mdi:play
+    on_press:
+      - lambda: |-
+          neo::robot.stop();
+          neo::cfg.program = id(turtle_prog).state;
+          neo::robot.set_demo(neo::D_TURTLE);
+          neo::ask.demo = neo::D_TURTLE;
+  - platform: template
+    name: "Turtle: stop"
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 4 }
+    icon: mdi:stop
+    on_press:
+      - lambda: 'neo::robot.stop(); id(turtle_status).publish_state("Stopped");'
+  - platform: template
+    name: "Morse: send"
+    web_server: { sorting_group_id: g_morse, sorting_weight: 3 }
+    icon: mdi:send
+    on_press: [lambda: "neo::robot.morse_send(id(morse_tx).state);"]
+  - platform: template
+    name: "Morse: clear"
+    web_server: { sorting_group_id: g_morse, sorting_weight: 6 }
+    icon: mdi:eraser
+    on_press:
+      - lambda: 'neo::morse::received.clear(); neo::morse::symbol.clear(); id(morse_rx).publish_state("");'
+  - platform: template
+    name: "Nod (yes)"
+    web_server: { sorting_group_id: g_servo, sorting_weight: 6 }
+    icon: mdi:arrow-up-down
+    on_press: [lambda: "neo::robot.gesture(1);"]
+  - platform: template
+    name: "Shake (no)"
+    web_server: { sorting_group_id: g_servo, sorting_weight: 7 }
+    icon: mdi:arrow-left-right
+    on_press: [lambda: "neo::robot.gesture(2);"]
+  - platform: template
+    name: "Servos to the middle"
+    web_server: { sorting_group_id: g_servo, sorting_weight: 8 }
+    icon: mdi:format-horizontal-align-center
+    on_press:
+      - lambda: |-
+          for (auto *n : {id(servo_pan), id(servo_tilt), id(servo_3), id(servo_4)}) { auto c = n->make_call(); c.set_value(0); c.perform(); }
+  - platform: template
+    name: "Quick test"
+    web_server: { sorting_group_id: g_test, sorting_weight: 1 }
+    icon: mdi:clipboard-check
+    on_press: [script.execute: prod_test]
+  - platform: template
+    name: "Test: lights"
+    web_server: { sorting_group_id: g_test, sorting_weight: 3 }
+    icon: mdi:palette
+    on_press: [lambda: "neo::robot.test_t0 = millis();"]
+  - platform: template
+    name: "Test: buzzer"
+    web_server: { sorting_group_id: g_test, sorting_weight: 4 }
+    icon: mdi:music
+    on_press: [lambda: 'neo::ask.tune = "scale:d=8,o=5,b=180:c,d,e,f,g,a,b,c6";']
+  # Wheel setup: each wheel must turn FORWARD. If not, use the "reversed" switch below it.
+  - platform: template
+    name: "Try front left"
+    web_server: { sorting_group_id: g_wheels, sorting_weight: 1 }
+    icon: mdi:tire
+    on_press: [lambda: "neo::robot.spin_wheel(neo::FL);"]
+  - platform: template
+    name: "Try front right"
+    web_server: { sorting_group_id: g_wheels, sorting_weight: 3 }
+    icon: mdi:tire
+    on_press: [lambda: "neo::robot.spin_wheel(neo::FR);"]
+  - platform: template
+    name: "Try rear left"
+    web_server: { sorting_group_id: g_wheels, sorting_weight: 5 }
+    icon: mdi:tire
+    on_press: [lambda: "neo::robot.spin_wheel(neo::RL);"]
+  - platform: template
+    name: "Try rear right"
+    web_server: { sorting_group_id: g_wheels, sorting_weight: 7 }
+    icon: mdi:tire
+    on_press: [lambda: "neo::robot.spin_wheel(neo::RR);"]
+  - platform: template
+    name: "Camera: try again"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 9 }
+    icon: mdi:camera-retake
+    on_press: [script.execute: cam_recover]
+  - platform: template
+    name: "Switch off"            # works with the push button SW2; with the slide switch it only sleeps
+    web_server: { sorting_group_id: g_settings, sorting_weight: 20 }
+    icon: mdi:power
+    on_press: [lambda: 'neo::robot.switch_off(millis(), "Goodbye!");']
+  - platform: restart
+    name: "Restart"
+    web_server: { sorting_group_id: g_settings, sorting_weight: 21 }
+
+# ---------------------------------------------------------------- Sliders
+number:
+  - platform: template
+    id: speed_pct
+    name: "Speed"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 7 }
+    icon: mdi:speedometer
+    unit_of_measurement: "%"
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 20
+    max_value: 100
+    step: 5
+    initial_value: 60
+  - platform: template
+    id: num_drive_x
+    name: "Drive X"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 20 }
+    mode: slider
+    optimistic: true
+    min_value: -100
+    max_value: 100
+    step: 5
+    initial_value: 0
+    set_action: [lambda: "neo::robot.drive(x / 100, neo::robot.demo == 0 ? neo::robot.y : 0);"]
+  - platform: template
+    id: num_drive_y
+    name: "Drive Y"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 21 }
+    mode: slider
+    optimistic: true
+    min_value: -100
+    max_value: 100
+    step: 5
+    initial_value: 0
+    set_action: [lambda: "neo::robot.drive(neo::robot.demo == 0 ? neo::robot.x : 0, x / 100);"]
+  - platform: template
+    id: guard_sens
+    name: "Guard dog: motion threshold"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 3 }
+    icon: mdi:motion-sensor
+    unit_of_measurement: "%"
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 3
+    max_value: 60
+    step: 1
+    initial_value: 15
+  - platform: template
+    id: leash_cm
+    name: "Keep distance"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 4 }
+    icon: mdi:arrow-expand-horizontal
+    unit_of_measurement: "cm"
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 10
+    max_value: 60
+    step: 1
+    initial_value: 25
+  - platform: template
+    id: brightness
+    name: "Brightness"
+    web_server: { sorting_group_id: g_lights, sorting_weight: 3 }
+    icon: mdi:brightness-6
+    unit_of_measurement: "%"
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 5
+    max_value: 100
+    step: 5
+    initial_value: 40
+  - platform: template
+    id: dark_below
+    name: "Dark below"
+    web_server: { sorting_group_id: g_lights, sorting_weight: 6 }
+    icon: mdi:weather-night
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 0
+    max_value: 60
+    step: 1
+    initial_value: 12
+  - platform: template
+    id: servo_pan
+    name: "Servo M1 (J20)"
+    web_server: { sorting_group_id: g_servo, sorting_weight: 2 }
+    icon: mdi:pan-horizontal
+    unit_of_measurement: "°"
+    mode: slider
+    optimistic: true
+    min_value: -90
+    max_value: 90
+    step: 1
+    initial_value: 0
+  - platform: template
+    id: servo_tilt
+    name: "Servo M2 (J19)"
+    web_server: { sorting_group_id: g_servo, sorting_weight: 3 }
+    icon: mdi:pan-vertical
+    unit_of_measurement: "°"
+    mode: slider
+    optimistic: true
+    min_value: -90
+    max_value: 90
+    step: 1
+    initial_value: 0
+  - platform: template
+    id: servo_3
+    name: "Servo 3 (J21)"
+    web_server: { sorting_group_id: g_servo, sorting_weight: 4 }
+    unit_of_measurement: "°"
+    mode: slider
+    optimistic: true
+    min_value: -90
+    max_value: 90
+    step: 1
+    initial_value: 0
+  - platform: template
+    id: servo_4
+    name: "Servo 4 (J22)"
+    web_server: { sorting_group_id: g_servo, sorting_weight: 5 }
+    unit_of_measurement: "°"
+    mode: slider
+    optimistic: true
+    min_value: -90
+    max_value: 90
+    step: 1
+    initial_value: 0
+  - platform: template
+    id: turtle_cm_s
+    name: "Turtle: cm per second"        # measure: run F100 and time it, at your Speed
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 5 }
+    icon: mdi:ruler
+    mode: box
+    optimistic: true
+    restore_value: true
+    min_value: 1
+    max_value: 150
+    step: 1
+    initial_value: 25
+  - platform: template
+    id: turtle_deg_s
+    name: "Turtle: degrees per second"   # only used without the gyro
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 6 }
+    icon: mdi:rotate-360
+    mode: box
+    optimistic: true
+    restore_value: true
+    min_value: 10
+    max_value: 1000
+    step: 5
+    initial_value: 200
+  - platform: template
+    id: morse_wpm
+    name: "Morse speed"
+    web_server: { sorting_group_id: g_morse, sorting_weight: 4 }
+    icon: mdi:speedometer-slow
+    unit_of_measurement: "wpm"
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 5
+    max_value: 25
+    step: 1
+    initial_value: 10
+  - platform: template
+    id: drive_timeout_s
+    name: "Drive timeout"
+    web_server: { sorting_group_id: g_settings, sorting_weight: 1 }
+    icon: mdi:timer-stop
+    unit_of_measurement: "s"
+    mode: box
+    optimistic: true
+    restore_value: true
+    min_value: 0.3
+    max_value: 5
+    step: 0.1
+    initial_value: 1
+  - platform: template
+    id: stop_cm
+    name: "Stop before obstacles"
+    web_server: { sorting_group_id: g_settings, sorting_weight: 2 }
+    icon: mdi:car-brake-alert
+    unit_of_measurement: "cm"
+    mode: box
+    optimistic: true
+    restore_value: true
+    min_value: 5
+    max_value: 60
+    step: 1
+    initial_value: 12
+  - platform: template
+    id: slow_cm
+    name: "Slow down before obstacles"
+    web_server: { sorting_group_id: g_settings, sorting_weight: 3 }
+    icon: mdi:car-speed-limiter
+    unit_of_measurement: "cm"
+    mode: box
+    optimistic: true
+    restore_value: true
+    min_value: 10
+    max_value: 150
+    step: 5
+    initial_value: 45
+  - platform: template
+    id: motor_volts
+    name: "Motor voltage limit"          # 3 V motors; the L9110S keeps about 0.4 V for itself
+    web_server: { sorting_group_id: g_wheels, sorting_weight: 10 }
+    icon: mdi:sine-wave
+    unit_of_measurement: "V"
+    mode: box
+    optimistic: true
+    restore_value: true
+    min_value: 2
+    max_value: 4.8
+    step: 0.1
+    initial_value: 3.4
+  - platform: template
+    id: motor_start
+    name: "Wheels start turning at"      # raise it if the wheels only hum at low speed
+    web_server: { sorting_group_id: g_wheels, sorting_weight: 11 }
+    icon: mdi:car-shift-pattern
+    unit_of_measurement: "%"
+    mode: box
+    optimistic: true
+    restore_value: true
+    min_value: 0
+    max_value: 60
+    step: 1
+    initial_value: 22
+  - platform: template
+    id: idle_off
+    name: "Switch off when unused"       # 0 = never; not while on USB
+    web_server: { sorting_group_id: g_settings, sorting_weight: 4 }
+    icon: mdi:power-sleep
+    unit_of_measurement: "min"
+    mode: box
+    optimistic: true
+    restore_value: true
+    min_value: 0
+    max_value: 120
+    step: 1
+    initial_value: 10
+
+# ---------------------------------------------------------------- Choices
+select:
+  - platform: template
+    id: demo_sel
+    name: "Demo mode"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 1 }
+    icon: mdi:robot-happy
+    optimistic: true
+    # same order as enum Demo in neo_robot.h
+    options: ["Off", "Explorer 🤖", "Moth 🦋", "Guard dog 🚨", "Follow 👋", "Keep distance 📏", "Turtle 🐢", "Sumo 🥊", "Simon 🎵", "Theremin 🎶", "Dance 💃", "Max power ⚡"]
+    initial_option: "Off"                # never restored: the robot starts still
+    on_value:
+      - lambda: |-
+          using namespace neo;
+          const int d = (int) i;
+          const bool was = id(bt_running);
+          robot.set_demo(d);
+          if (d == D_OFF) ask.stopped = true;
+          if (d == D_MAX && !was) {              // battery test starts
+            id(bt_running) = true;
+            id(bt_minutes) = 0;
+            id(bt_now).publish_state(0);
+            global_preferences->sync();
+          }
+          if (d != D_MAX && was) {               // stopped by hand, or the battery is empty
+            id(bt_last) = id(bt_minutes);
+            id(bt_last_how) = robot.empty || robot.low_batt ? 0 : 1;
+            id(bt_running) = false;
+            global_preferences->sync();
+            id(battery_test_publish).execute();
+          }
+  - platform: template
+    id: speed_preset
+    name: "Speed preset"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 8 }
+    icon: mdi:speedometer-medium
+    optimistic: true
+    options: ["Slow 🐢", "Normal", "Turbo 🚀"]
+    initial_option: "Normal"
+    set_action:
+      - number.set:
+          id: speed_pct
+          value: !lambda 'return x == "Slow 🐢" ? 35 : x == "Turbo 🚀" ? 100 : 60;'
+  - platform: template
+    id: lights_sel
+    name: "Lights"
+    web_server: { sorting_group_id: g_lights, sorting_weight: 1 }
+    icon: mdi:led-strip-variant
+    optimistic: true
+    restore_value: true
+    # same order as enum Mode in neo_lights.h
+    options: ["Robot (automatic)", "Wheels", "Radar", "Rainbow wheels", "Comet", "Fire", "Ocean", "Twinkle", "Breathe", "Police", "Party", "Colour", "Off"]
+    initial_option: "Robot (automatic)"
+  - platform: template
+    id: eyes_mood_sel
+    name: "Eyes mood"
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 2 }
+    icon: mdi:emoticon-outline
+    optimistic: true
+    options: ["Auto", "Normal", "Happy", "Angry", "Tired", "Surprised", "Love", "Sleepy", "Dizzy"]
+    initial_option: "Auto"
+  - platform: template
+    id: sensor_sel
+    name: "Distance sensor"
+    web_server: { sorting_group_id: g_sense, sorting_weight: 9 }
+    icon: mdi:signal-distance-variant
+    optimistic: true
+    restore_value: true
+    options: ["Automatic", "VL53L0X (J23)", "HC-SR04P (J24)"]
+    initial_option: "Automatic"
+  - platform: template
+    id: turtle_example
+    name: "Turtle example"
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 2 }
+    icon: mdi:shape
+    optimistic: true
+    options: ["Pick one...", "Square", "Triangle", "Star", "House", "Spiral", "Zigzag", "Dance"]
+    initial_option: "Pick one..."
+    set_action:
+      - lambda: |-
+          static const struct { const char *name, *prog; } EX[] = {
+            {"Square",   "REPEAT 4 [F30 R90]"},
+            {"Triangle", "REPEAT 3 [F30 R120]"},
+            {"Star",     "REPEAT 5 [F40 R144]"},
+            {"House",    "REPEAT 4 [F30 R90] R30 F30 R120 F30"},
+            {"Spiral",   "F5 R90 F10 R90 F15 R90 F20 R90 F25 R90 F30 R90 F35 R90 F40 R90"},
+            {"Zigzag",   "REPEAT 4 [F20 R60 F20 L60] BEEP"},
+            {"Dance",    "REPEAT 2 [L45 R90 L45] F10 B10 REPEAT 4 [R90 BEEP] W300 BEEP"},
+          };
+          for (auto &e : EX) if (x == e.name) { auto c = id(turtle_prog).make_call(); c.set_value(e.prog); c.perform(); }
+
+# ---------------------------------------------------------------- Switches
+switch:
+  - platform: template
+    id: guard_switch
+    name: "Brake for obstacles"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 9 }
+    icon: mdi:car-emergency
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: bumper_switch
+    name: "Bumpers stop the robot"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 10 }
+    icon: mdi:car-brake-alert
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: straight_switch
+    name: "Drive straight (gyro)"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 11 }
+    icon: mdi:arrow-up
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: headlights
+    name: "Headlights"
+    web_server: { sorting_group_id: g_lights, sorting_weight: 4 }
+    icon: mdi:car-light-high
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    id: auto_dark
+    name: "Lights on in the dark"
+    web_server: { sorting_group_id: g_lights, sorting_weight: 5 }
+    icon: mdi:lightbulb-night
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: eyes_switch
+    name: "Eyes"                          # off = the screens show values
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 1 }
+    icon: mdi:eye
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on: [switch.turn_off: vf_switch]
+  - platform: template
+    id: vf_switch
+    name: "Camera on the screen"
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 3 }
+    icon: mdi:camera-image
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    id: clock_switch
+    name: "Clock now and then"
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 4 }
+    icon: mdi:clock-outline
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: eyes_follow
+    name: "Eyes follow motion"
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 5 }
+    icon: mdi:eye-arrow-right
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: peekaboo
+    name: "Peekaboo"
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 6 }
+    icon: mdi:hand-back-left
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: eyes_mirror
+    name: "Eyes look the other way"       # if they look away from your hand
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 7 }
+    icon: mdi:flip-horizontal
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: template
+    id: eyes_swap
+    name: "Swap left and right screen"
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 8 }
+    icon: mdi:swap-horizontal
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: template
+    id: oled_flip
+    name: "Screens upside down"
+    web_server: { sorting_group_id: g_eyes, sorting_weight: 9 }
+    icon: mdi:flip-vertical
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on:
+      - lambda: |-
+          id(oled_left).set_rotation(display::DISPLAY_ROTATION_0_DEGREES);
+          id(oled_right).set_rotation(display::DISPLAY_ROTATION_0_DEGREES);
+    on_turn_off:
+      - lambda: |-
+          id(oled_left).set_rotation(display::DISPLAY_ROTATION_180_DEGREES);
+          id(oled_right).set_rotation(display::DISPLAY_ROTATION_180_DEGREES);
+  - platform: template
+    id: morse_key
+    name: "Morse key (USER2)"
+    web_server: { sorting_group_id: g_morse, sorting_weight: 1 }
+    icon: mdi:gesture-tap
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+  - platform: template
+    id: servo_switch
+    name: "Servos on"                     # servos need slow PWM, which makes the motors a bit rougher
+    web_server: { sorting_group_id: g_servo, sorting_weight: 1 }
+    icon: mdi:robot-industrial
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+  - platform: template
+    id: sound_switch
+    name: "Sound"
+    web_server: { sorting_group_id: g_settings, sorting_weight: 5 }
+    icon: mdi:volume-high
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+  - platform: template
+    id: mp_buzzer
+    name: "Max power: buzzer too"
+    web_server: { sorting_group_id: g_health, sorting_weight: 22 }
+    icon: mdi:volume-high
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+  - { platform: template, id: inv_fl, name: "Front left reversed", icon: mdi:swap-vertical, optimistic: true, restore_mode: RESTORE_DEFAULT_OFF, web_server: { sorting_group_id: g_wheels, sorting_weight: 2 } }
+  - { platform: template, id: inv_fr, name: "Front right reversed", icon: mdi:swap-vertical, optimistic: true, restore_mode: RESTORE_DEFAULT_OFF, web_server: { sorting_group_id: g_wheels, sorting_weight: 4 } }
+  - { platform: template, id: inv_rl, name: "Rear left reversed", icon: mdi:swap-vertical, optimistic: true, restore_mode: RESTORE_DEFAULT_OFF, web_server: { sorting_group_id: g_wheels, sorting_weight: 6 } }
+  - { platform: template, id: inv_rr, name: "Rear right reversed", icon: mdi:swap-vertical, optimistic: true, restore_mode: RESTORE_DEFAULT_OFF, web_server: { sorting_group_id: g_wheels, sorting_weight: 8 } }
+  - platform: template
+    name: "Camera upside down"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 1 }
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    id: cam_flip
+    on_state:
+      - lambda: 'sensor_t *s = esp_camera_sensor_get(); if (s) { s->set_vflip(s, x); s->set_hmirror(s, x); }'
+
+# ---------------------------------------------------------------- Text
+text:
+  - platform: template
+    id: joystick
+    name: "Joystick"                      # "x,y", -100..100: one request instead of two (drive.js uses it)
+    web_server: { sorting_group_id: g_drive, sorting_weight: 30 }
+    icon: mdi:gamepad
+    mode: text
+    max_length: 12
+    set_action:
+      - lambda: |-
+          int a = 0, b = 0;
+          if (sscanf(x.c_str(), "%d,%d", &a, &b) == 2) neo::robot.drive(a / 100.0f, b / 100.0f);
+    lambda: "return {};"
+    update_interval: never
+  - platform: template
+    id: turtle_prog
+    name: "Turtle program"
+    web_server: { sorting_group_id: g_turtle, sorting_weight: 1 }
+    icon: mdi:code-braces
+    mode: text
+    max_length: 255
+    optimistic: true
+    restore_value: true
+    initial_value: "REPEAT 4 [F30 R90]"
+  - platform: template
+    id: morse_tx
+    name: "Morse text to send"
+    web_server: { sorting_group_id: g_morse, sorting_weight: 2 }
+    icon: mdi:message-text
+    mode: text
+    max_length: 60
+    optimistic: true
+    restore_value: true
+    initial_value: "SOS HELLO"
+
+text_sensor:
+  - { platform: template, id: t_status, name: "Status", icon: mdi:robot, update_interval: never, web_server: { sorting_group_id: g_demo, sorting_weight: 2 } }
+  - { platform: template, id: t_power, name: "Power", icon: mdi:power-plug-battery, update_interval: never, web_server: { sorting_group_id: g_sense, sorting_weight: 1 } }
+  - { platform: template, id: t_missing, name: "Missing parts", icon: mdi:puzzle-remove, update_interval: never, web_server: { sorting_group_id: g_test, sorting_weight: 5 } }
+  - { platform: template, id: pt_result, name: "Quick test result", icon: mdi:clipboard-text, update_interval: never, web_server: { sorting_group_id: g_test, sorting_weight: 2 } }
+  - { platform: template, id: turtle_status, name: "Turtle status", icon: mdi:information-outline, update_interval: never, web_server: { sorting_group_id: g_turtle, sorting_weight: 7 } }
+  - platform: template
+    id: morse_rx
+    name: "Morse received"
+    web_server: { sorting_group_id: g_morse, sorting_weight: 5 }
+    icon: mdi:message-reply-text
+    update_interval: 1s
+    lambda: |-
+      if (!neo::robot.morse_dirty) return {};
+      neo::robot.morse_dirty = false;
+      return neo::morse::received;
+  - { platform: template, id: bt_result, name: "Last max power run", icon: mdi:battery-clock, update_interval: never, web_server: { sorting_group_id: g_health, sorting_weight: 20 } }
+  - platform: wifi_info
+    ip_address:
+      id: ip
+      name: "IP"
+      web_server: { sorting_group_id: g_health, sorting_weight: 4 }
+  - platform: version
+    name: "ESPHome version"
+    web_server: { sorting_group_id: g_health, sorting_weight: 5 }
+
+# ---------------------------------------------------------------- Buttons and bumpers on the robot
+binary_sensor:
+  - { platform: template, name: "Bumper front left", lambda: "return neo::robot.board.pressed(neo::B_FRONT_LEFT);", web_server: { sorting_group_id: g_sense, sorting_weight: 20 } }
+  - { platform: template, name: "Bumper front right", lambda: "return neo::robot.board.pressed(neo::B_FRONT_RIGHT);", web_server: { sorting_group_id: g_sense, sorting_weight: 21 } }
+  - { platform: template, name: "Bumper rear left", lambda: "return neo::robot.board.pressed(neo::B_REAR_LEFT);", web_server: { sorting_group_id: g_sense, sorting_weight: 22 } }
+  - { platform: template, name: "Bumper rear right", lambda: "return neo::robot.board.pressed(neo::B_REAR_RIGHT);", web_server: { sorting_group_id: g_sense, sorting_weight: 23 } }
+  - { platform: template, name: "USER1", lambda: "return neo::robot.board.pressed(neo::B_USER1);", web_server: { sorting_group_id: g_sense, sorting_weight: 24 } }
+  - { platform: template, name: "USER2", lambda: "return neo::robot.board.pressed(neo::B_USER2);", web_server: { sorting_group_id: g_sense, sorting_weight: 25 } }
+
+# ---------------------------------------------------------------- Values
+sensor:
+  - platform: vl53l0x
+    id: tof
+    internal: true
+    i2c_id: bus_main
+    address: 0x29
+    update_interval: never                # see the interval above
+    on_raw_value: [lambda: "id(tof_waiting) = false;"]
+  - { platform: template, id: s_battery, name: "Battery", icon: mdi:battery, unit_of_measurement: "%", accuracy_decimals: 0, update_interval: never, web_server: { sorting_group_id: g_sense, sorting_weight: 2 } }
+  - { platform: template, id: s_vsys, name: "System voltage", icon: mdi:flash, unit_of_measurement: "V", accuracy_decimals: 2, update_interval: never, web_server: { sorting_group_id: g_sense, sorting_weight: 3 } }
+  - { platform: template, id: s_distance, name: "Distance", icon: mdi:ruler, unit_of_measurement: "cm", accuracy_decimals: 0, update_interval: never, web_server: { sorting_group_id: g_sense, sorting_weight: 4 } }
+  - { platform: template, id: s_light, name: "Light", icon: mdi:brightness-5, accuracy_decimals: 0, update_interval: never, web_server: { sorting_group_id: g_sense, sorting_weight: 5 } }
+  - { platform: template, id: s_heading, name: "Heading", icon: mdi:compass, unit_of_measurement: "°", accuracy_decimals: 0, update_interval: never, web_server: { sorting_group_id: g_sense, sorting_weight: 6 } }
+  - { platform: template, id: s_tilt, name: "Tilt", icon: mdi:angle-acute, unit_of_measurement: "°", accuracy_decimals: 0, update_interval: never, web_server: { sorting_group_id: g_sense, sorting_weight: 7 } }
+  - { platform: template, id: s_leds, name: "NeoPixel current (estimate)", icon: mdi:current-dc, unit_of_measurement: "mA", accuracy_decimals: 0, update_interval: never, web_server: { sorting_group_id: g_lights, sorting_weight: 10 } }
+  - { platform: template, id: s_best, name: "Simon best", icon: mdi:trophy, accuracy_decimals: 0, update_interval: never, web_server: { sorting_group_id: g_demo, sorting_weight: 6 } }
+  - { platform: template, id: s_alarms, name: "Guard alarms", icon: mdi:alarm-light, accuracy_decimals: 0, update_interval: never, web_server: { sorting_group_id: g_demo, sorting_weight: 7 } }
+  - platform: template
+    name: "Camera motion"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 5 }
+    icon: mdi:run-fast
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    update_interval: 1s
+    lambda: "return neo::vision::motion_score;"
+  - { platform: template, id: bt_now, name: "Max power minutes", icon: mdi:timer-outline, unit_of_measurement: "min", accuracy_decimals: 0, update_interval: never, web_server: { sorting_group_id: g_health, sorting_weight: 21 } }
+  - platform: wifi_signal
+    id: rssi
+    name: "Wi-Fi signal"
+    web_server: { sorting_group_id: g_health, sorting_weight: 1 }
+    update_interval: 10s
+  - platform: uptime
+    name: "Uptime"
+    web_server: { sorting_group_id: g_health, sorting_weight: 2 }
+    update_interval: 10s
+  - platform: internal_temperature
+    id: chip_temp
+    name: "ESP32 temperature"
+    web_server: { sorting_group_id: g_health, sorting_weight: 3 }
+
+# ---------------------------------------------------------------- Camera
+esp32_camera:
+  id: cam
+  name: "Camera"
+  external_clock:
+    pin:
+      number: GPIO0
+      ignore_strapping_warning: true
+    frequency: 20MHz
+  i2c_id: cam_i2c
+  data_pins: [{ number: GPIO5, ignore_strapping_warning: true }, GPIO18, GPIO19, GPIO21, GPIO36, GPIO39, GPIO34, GPIO35]
+  vsync_pin: GPIO25
+  href_pin: GPIO23
+  pixel_clock_pin: GPIO22
+  power_down_pin: GPIO32
+  resolution: ${cam_resolution}
+  jpeg_quality: 12
+  max_framerate: ${cam_fps}
+  idle_framerate: 0.1 fps
+  on_image:
+    - lambda: |-
+        using namespace neo;
+        const uint32_t now = millis();
+        // someone watches the video: that counts as playing
+        static uint32_t quick = 0;
+        if (now - id(last_frame_ms) < 95) { if (++quick > 20) { quick = 0; robot.last_use = now; } } else quick = 0;
+        id(last_frame_ms) = now;
+        vision::motion_update(image.length);
+        if (id(photo_pending)) {                 // first frame after the flash
+          if (vision::submit(image.data, image.length, vision::JOB_PHOTO, false)) id(photo_pending) = false;
+          return;
+        }
+        const bool max_power = robot.demo == D_MAX;
+        const bool want_vf = id(vf_switch).state || max_power;
+        const bool want_track = robot.demo == D_FOLLOW || (id(eyes_switch).state && id(eyes_follow).state && robot.standing());
+        static uint32_t last = 0;
+        if ((!want_vf && !want_track) || (!max_power && now - last < 250)) return;
+        last = now;
+        vision::submit(image.data, image.length, want_vf ? vision::JOB_VIEWFINDER : vision::JOB_TRACK, robot.standing());
+
+esp32_camera_web_server:
+  - { id: cam_stream, port: 8080, mode: stream }
+  - { id: cam_snap, port: 8081, mode: snapshot }
