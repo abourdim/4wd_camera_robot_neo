@@ -333,6 +333,95 @@ dl.gl dd{margin:2px 0 0;font-size:15.5px}
 .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(120px);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-weight:800;z-index:50;transition:transform .25s}
 .toast.show{transform:translateX(-50%)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* ---------- science lab ---------- */
+.labs{background-color:#0f1a2e;background-image:linear-gradient(#ffffff0b 1px,transparent 1px),linear-gradient(90deg,#ffffff0b 1px,transparent 1px);background-size:28px 28px;color:#e8eefc}
+.labs h2,.labs .lead{color:#e8eefc}
+.labs .kicker{background:var(--sun);color:var(--ink)}
+.labpick{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));margin:18px 0 8px}
+.labpick button{text-align:start;min-height:78px;padding:10px 12px;border-radius:14px;border:2px solid #3a4c74;background:#16233d;color:#e8eefc;cursor:pointer;font:700 14px/1.25 Nunito,sans-serif;display:grid;align-content:start;gap:4px}
+.labpick button .n{font:800 12px/1.2 Nunito,sans-serif;color:#8fb3ff;text-transform:uppercase;letter-spacing:.05em}
+.labpick button .t{font:800 16px/1.15 "Baloo Bhaijaan 2",Nunito,sans-serif}
+.labpick button[aria-selected="true"]{border-color:var(--sun);background:#22345c;box-shadow:0 0 0 3px #ffc93c55}
+.labpick button.solved .n::after{content:" · ✓ solved";color:#4ee0b5}
+.labpick button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.labscore{font-weight:800;color:#cfe0ff;margin:4px 0 14px}
+.lab{background:#fbfcff;color:var(--ink);border:2.5px solid #0b1222;border-radius:18px;box-shadow:6px 6px 0 #0b1222;padding:clamp(14px,2.4vw,26px)}
+.labhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:6px}
+.labhead h3{margin:0;font:800 clamp(22px,2.6vw,30px)/1.1 "Baloo Bhaijaan 2",Nunito,sans-serif}
+.labno{font:800 13px/1 Nunito,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#3f5da8}
+.labchip{font:700 13px/1 ui-monospace,Menlo,monospace;background:#e8eefc;border:1.5px solid #9fb0cf;border-radius:8px;padding:5px 8px}
+.lab .q{margin:6px 0 14px;font-size:17px}
+.labgrid{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:1000px){.labgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.labsvg,.lab .labcv,.lab .scope{display:block;width:100%;height:auto;background:#f3f6fc;border:2px solid #c9d4ea;border-radius:12px;touch-action:none}
+.lab .scope{background:#0f1a2e;margin-top:8px}
+.lab .notes{background:#f3f6fc;border-radius:14px;padding:14px 16px;border:2px solid #dbe3f3;font-size:15.5px;align-self:start}
+.lab .notes h4{margin:14px 0 4px;font:800 17px/1.2 "Baloo Bhaijaan 2",Nunito,sans-serif}.notes h4:first-child{margin-top:0}
+.lab .notes p{margin:4px 0 8px}
+.lab .f{font:700 16px/1.45 ui-monospace,Menlo,monospace;background:#fff;border:1.5px solid #c9d4ea;border-radius:8px;padding:6px 10px;overflow-x:auto}
+.lab .pv{border-collapse:collapse;font:700 14px ui-monospace,Menlo,monospace;margin:4px 0 8px}.pv td{border:1.5px solid #c9d4ea;padding:4px 7px;text-align:center;background:#fff}
+.lab .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.lab .pill{display:inline-block;padding:6px 12px;border-radius:999px;background:#e8eefc;font-weight:800;border:2px solid #9fb0cf}
+.lab .pill.on{background:#c9f5e6;border-color:var(--mint)}
+.lab .sl{display:block;margin:10px 0;font-weight:700}.lab .sl input[type=range]{display:block;width:100%;margin-top:4px;accent-color:#3f5da8;min-height:28px}
+.lab .sl.inl{display:inline-flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0}
+.lab select{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);min-height:44px;max-width:100%}
+.lab .chk{display:flex;gap:10px;align-items:center;font-weight:700;margin:8px 0;min-height:36px;cursor:pointer}.lab .chk input{width:22px;height:22px;accent-color:#3f5da8}
+.lab .btn.sm{min-height:42px;padding:4px 14px}
+.lab .btn[aria-pressed="true"]{background:#3f5da8;color:#fff}
+.lab .reg{margin:12px 0;padding:10px;border:2px solid #dbe3f3;border-radius:12px;background:#fff}
+.lab .reghead{font-size:14.5px;margin-bottom:8px}.reghead code{font-weight:800}
+.lab .bits{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.lab .bit{display:grid;justify-items:center;align-content:start;gap:2px;padding:4px 1px 6px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;font:inherit;min-height:44px;min-width:0}
+.lab .bit .bv{font:800 22px/1.1 ui-monospace,Menlo,monospace}.bit .bn{font:800 11px/1 ui-monospace,Menlo,monospace;color:#3f5da8}.bit .bl{font-size:10px;line-height:1.1;text-align:center;color:#555;overflow-wrap:anywhere}
+.lab .bit[aria-pressed="true"]{background:#fff3c4}
+.lab .bit.p7{box-shadow:0 0 0 3px #ff6b4a66}
+.lab .regval{font:700 15px/1.5 ui-monospace,Menlo,monospace;margin:8px 0}
+.lab .i2cm{display:flex;flex-wrap:wrap;gap:4px;min-height:34px;margin:8px 0}
+.lab .i2cm span{font:700 13px ui-monospace,Menlo,monospace;border:1.5px solid #9fb0cf;border-radius:7px;padding:5px 8px;background:#fff;opacity:.35;transition:opacity .15s,background .15s}
+.lab .i2cm span.lit{opacity:1;background:#fff3c4;border-color:var(--ink)}
+.lab .say{font-weight:700;min-height:2.6em;margin:6px 0}
+.lab .lread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:10px 0;font-size:15px}
+.lab .lread dt{color:#4a5468;font-weight:700}.lread dd{margin:0;font:700 15px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.lab .adcbar{position:relative;height:26px;border:2px solid var(--ink);border-radius:8px;background:#fff;margin:24px 0 4px}
+.lab .adcbar>div{height:100%;background:linear-gradient(90deg,#3fa7f5,#7b5cff);border-radius:5px 0 0 5px;width:0}
+.lab .adcbar .tk{position:absolute;top:-20px;font:700 12px ui-monospace,Menlo,monospace}
+.lab .adcbar .tk[style*="50%"]{transform:translateX(-50%)}
+.lab .chal{margin-top:18px;padding:12px 14px;border:2.5px dashed #3f5da8;border-radius:14px;background:#eef3ff;line-height:1.6}
+.lab .chal .ans,.lab .chal .cstate{vertical-align:middle;margin:6px 10px 0 0}
+.lab .chal .cstate{display:inline-block}
+.lab .ans{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;font-weight:700}
+.lab .ans input{width:7.5em;font:700 16px ui-monospace,Menlo,monospace;padding:8px;border:2px solid var(--ink);border-radius:10px;min-height:44px;background:#fff;color:var(--ink)}
+.lab .cstate{font-weight:800;padding:4px 10px;border-radius:999px;background:#fff;border:2px solid #9fb0cf}
+.lab .cstate.ok{background:#c9f5e6;border-color:var(--mint)}
+.lab .hint{display:block;font-weight:700;color:#3f5da8;margin-top:6px}
+.lab .hint:empty{display:none}
+.lab .hbt{border-collapse:collapse;width:100%;font-size:14.5px;background:#fff}.hbt th,.hbt td{border:1.5px solid #c9d4ea;padding:5px 7px;text-align:start}
+.lab .hbt tr.cur td{background:#fff3c4;font-weight:800}
+.lab .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.lab .chips button{min-height:42px;padding:4px 10px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:700 14px Nunito,sans-serif;cursor:pointer}
+.lab .chips button[aria-pressed="true"]{background:#3f5da8;color:#fff}
+.lab .lsteps{margin:4px 0 8px;padding-inline-start:22px}.lsteps li{margin:2px 0}
+.lab .flight{display:flex;flex-wrap:wrap;gap:6px;min-height:32px;margin:6px 0;font-weight:700}
+.lab .flight span{font:700 13px Nunito,sans-serif;border:1.5px solid #9fb0cf;border-radius:8px;padding:5px 8px;background:linear-gradient(90deg,#ffd27a var(--p,0%),#fff var(--p,0%))}
+.lab .muted{color:#5a6478}
+.labsvg .wire{fill:none;stroke:#9aa6bf;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.labsvg .wire.thin{stroke-width:2.5}
+.labsvg .wire.live{stroke:#ff6b4a}
+.labsvg .part{fill:#fff;stroke:#1d1a2b;stroke-width:2.5}
+.labsvg .part.act{fill:#c9f5e6}
+.labsvg .pt{font:800 15px Nunito,sans-serif;text-anchor:middle;fill:#1d1a2b}
+.labsvg .ps{font:700 11.5px Nunito,sans-serif;text-anchor:middle;fill:#4a5468}
+.labsvg .l{text-anchor:start}.labsvg .r{text-anchor:end}
+.labsvg .v{font:800 14px ui-monospace,Menlo,monospace;fill:#d8452a}
+.labsvg .face{font-size:30px;text-anchor:middle}
+.labsvg .dot{fill:#1d1a2b}
+.labsvg .flow{fill:none;stroke:#ff6b4a;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:10 9;animation:flow .7s linear infinite}
+.labsvg .flow.rev{animation-direction:reverse}
+@keyframes flow{from{stroke-dashoffset:19}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.labsvg .flow{animation:none}}
+.labsvg .sw{stroke:#1d1a2b;stroke-width:4;stroke-linecap:round}
+.labsvg .term{fill:#fff;stroke:#1d1a2b;stroke-width:2.5}
 </style>
 </head>
 <body>
@@ -343,7 +432,7 @@ dl.gl dd{margin:2px 0 0;font-size:15.5px}
    <h1>Wake up <span>NEO</span></h1>
    <p class="lead">NEO is a robot board full of chips, and on its own it does nothing. The <b>firmware</b> is the program that wakes it up. It drives the wheels, opens the eyes, plays tunes, lights 24 LEDs and sends what the camera sees to your phone.</p>
    <div class="chips">
-    <span class="chip">🧠 ESP32-CAM brain</span><span class="chip">🛞 4 wheels</span><span class="chip">👀 2 screen eyes</span><span class="chip">🌈 24 LEDs</span><span class="chip">📷 camera</span><span class="chip">🎮 11 demos</span>
+    <span class="chip">🧠 ESP32-CAM brain</span><span class="chip">🛞 4 wheels</span><span class="chip">👀 2 screen eyes</span><span class="chip">🌈 24 LEDs</span><span class="chip">📷 camera</span><span class="chip">🎮 11 demos</span><span class="chip">🔬 8 science labs</span>
    </div>
    <div class="row" style="margin-top:18px">
     <button class="btn go" id="heroTune">🎵 Play the wake-up tune</button>
@@ -358,7 +447,7 @@ dl.gl dd{margin:2px 0 0;font-size:15.5px}
  </div>
 </header>
 <nav class="scroll" aria-label="Sections">
- <a href="#fw">Firmware</a><a href="#chips">Chips</a><a href="#deps">Who needs whom</a><a href="#wake">Wake up</a><a href="#install">Install</a><a href="#page">Web page</a><a href="#wheels">Wheel setup</a><a href="#drive">Drive</a><a href="#buttons">Buttons</a><a href="#demos">Demos</a><a href="#turtle">Turtle</a><a href="#simon">Simon</a><a href="#lights">Lights</a><a href="#eyes">Eyes</a><a href="#senses">Senses</a><a href="#safety">Safety</a><a href="#help">Help</a><a href="#words">Words</a>
+ <a href="#fw">Firmware</a><a href="#chips">Chips</a><a href="#deps">Who needs whom</a><a href="#wake">Wake up</a><a href="#install">Install</a><a href="#page">Web page</a><a href="#wheels">Wheel setup</a><a href="#drive">Drive</a><a href="#buttons">Buttons</a><a href="#demos">Demos</a><a href="#turtle">Turtle</a><a href="#simon">Simon</a><a href="#lights">Lights</a><a href="#eyes">Eyes</a><a href="#senses">Senses</a><a href="#safety">Safety</a><a href="#labs">Science lab</a><a href="#help">Help</a><a href="#words">Words</a>
  <a href="#" id="soundBtn" role="button" aria-pressed="true" style="margin-inline-start:auto">🔊 Sound on</a>
 </nav>
 <main>
@@ -908,9 +997,241 @@ Pick a number: </pre></div></details>
  </div>
 </section>
 
-<section class="band" id="help">
+<section class="band labs" id="labs">
  <div class="in">
   <span class="kicker">Part 17</span>
+  <h2>Science lab</h2>
+  <p class="lead">Eight experiments with the physics and maths inside NEO: binary numbers, Ohm's law, motors, the speed of sound and of light, gravity, feedback control, and driving a rover on Mars. Each lab ends with a problem to solve.</p>
+  <div class="labpick" id="labPick" role="tablist" aria-label="Labs"></div>
+  <p class="labscore" id="labScore" aria-live="polite"></p>
+
+  <!-- ============ LAB 1: binary ============ -->
+  <article class="lab" id="lab-bits" role="tabpanel" hidden>
+   <div class="labhead"><span class="labno">Lab 1 · Maths</span><h3>Binary: the byte that keeps NEO alive</h3><span class="labchip">XL9535 · U9</span></div>
+   <p class="q"><b>Question:</b> when you let go of SW2, something must keep the power on. The ESP32 does it by sending two bytes to the XL9535. Which bytes?</p>
+   <div class="labgrid">
+    <div>
+     <svg id="bitsSvg" class="labsvg" viewBox="0 0 440 232" role="img" aria-label="Power circuit: SW2 and transistor Q3 can each switch on Q1, which powers NEO. Q3 is driven by pin P07 of the XL9535."></svg>
+     <div class="row"><button class="btn" id="bitsSw2" aria-pressed="false">✋ Press SW2</button><span class="pill" id="bitsPow">NEO is off</span></div>
+     <div class="reg" id="regCfg"></div>
+     <div class="reg" id="regOut"></div>
+     <div class="i2cm" id="bitsMsg" aria-hidden="true"></div>
+     <p class="say" id="bitsSay" aria-live="polite">Press SW2 to switch NEO on.</p>
+    </div>
+    <div class="notes">
+     <h4>Bits and bytes</h4>
+     <p>A <b>byte</b> is 8 bits. Each bit is worth a power of 2:</p>
+     <table class="pv"><tr><td>2<sup>7</sup></td><td>2<sup>6</sup></td><td>2<sup>5</sup></td><td>2<sup>4</sup></td><td>2<sup>3</sup></td><td>2<sup>2</sup></td><td>2<sup>1</sup></td><td>2<sup>0</sup></td></tr><tr><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr></table>
+     <p>0b01011111 = 64 + 16 + 8 + 4 + 2 + 1 = 95. Engineers write it in <b>hexadecimal</b> (base 16): 0x5F. Each hex digit is exactly 4 bits.</p>
+     <h4>The two registers</h4>
+     <p><b>0x06, direction:</b> 1 = the pin <b>listens</b> (input), 0 = the pin <b>drives</b> (output).<br><b>0x02, level:</b> 1 = high (3.3 V), 0 = low (0 V). It only matters for pins that drive.</p>
+     <p>At power-up every bit is 1: all 8 pins listen, so P07 does nothing. Resistor R19 pulls Q3's gate low and the power hold is off.</p>
+     <p class="muted">The real firmware sends 0x02 = 0xDF first, then 0x06 = 0x5F. Work out which pins those numbers make drive, and why the level is sent before the direction.</p>
+    </div>
+   </div>
+   <div class="chal"><b>Problem:</b> switch NEO on, send the right bytes, then let go of SW2. NEO must stay on for 2 seconds. <span class="cstate" data-c="bits">Not solved</span></div>
+  </article>
+
+  <!-- ============ LAB 2: Ohm ============ -->
+  <article class="lab" id="lab-div" role="tabpanel" hidden>
+   <div class="labhead"><span class="labno">Lab 2 · Physics</span><h3>Ohm's law: measuring the battery</h3><span class="labchip">R7 · R17 · ADS7830 · U7</span></div>
+   <p class="q"><b>Question:</b> the ADS7830 can only measure up to 2.5 V, but a full cell gives 4.2 V. How does NEO still measure it?</p>
+   <div class="labgrid">
+    <div>
+     <svg id="divSvg" class="labsvg" viewBox="0 0 440 290" role="img" aria-label="Voltage divider: the cell, resistor R7, the BAT_SENSE point going to the ADS7830, resistor R17 and ground."></svg>
+     <label class="sl">Cell voltage: <b id="dvVV">3.80 V</b><input type="range" id="dvV" min="2.8" max="4.3" step="0.01" value="3.8"></label>
+     <label class="sl">Top resistor R7:
+      <select id="dvR"><option value="470000" selected>470 kΩ (as on NEO)</option><option value="220000">220 kΩ</option><option value="100000">100 kΩ</option><option value="1000000">1 MΩ</option><option value="0">No divider: a plain wire</option></select></label>
+     <div class="adcbar" aria-hidden="true"><div id="dvBar"></div><span class="tk" style="left:0">0</span><span class="tk" style="left:50%">128</span><span class="tk" style="right:0">255</span></div>
+     <dl class="lread" id="dvOut"></dl>
+    </div>
+    <div class="notes">
+     <h4>Ohm's law</h4>
+     <p class="f">V = I × R</p>
+     <p>The same current I flows through R7 and R17, one after the other. Each resistor takes a share of the voltage, in proportion to its resistance:</p>
+     <p class="f">V<sub>sense</sub> = V<sub>cell</sub> × R17 ÷ (R7 + R17)</p>
+     <p>With two equal resistors the sense point is always at exactly <b>half</b> the cell voltage. 4.2 V becomes 2.1 V, under the 2.5 V limit.</p>
+     <h4>From volts to a number</h4>
+     <p>The ADS7830 is an 8-bit converter, so it answers with a whole number from 0 to 255:</p>
+     <p class="f">n = V<sub>sense</sub> ÷ 2.5 V × 255</p>
+     <p>The firmware works backwards: <b>V<sub>cell</sub> = n × 2.5 ÷ 255 × 2</b>. Change R7 and see what happens when that "× 2" is no longer true.</p>
+     <p class="muted">Why 470 kΩ, not 470 Ω? The divider is always connected to the cell, even when NEO is off. Look at the current it takes.</p>
+    </div>
+   </div>
+   <div class="chal"><b>Problem:</b> NEO switches itself off when the cell reaches 3.25 V. What number does the ADS7830 send at that moment?
+    <span class="ans"><input type="number" id="dvAns" inputmode="numeric" aria-label="ADC number"><button class="btn sm" id="dvChk">Check</button></span>
+    <span class="cstate" data-c="div">Not solved</span><span class="hint" id="dvHint"></span></div>
+  </article>
+
+  <!-- ============ LAB 3: H-bridge ============ -->
+  <article class="lab" id="lab-hb" role="tabpanel" hidden>
+   <div class="labhead"><span class="labno">Lab 3 · Physics</span><h3>Motors: the H-bridge and PWM</h3><span class="labchip">L9110S · U13 · PCA9685</span></div>
+   <p class="q"><b>Question:</b> a motor turns one way when current goes one way through it. How does a chip make it turn backwards, slower, or stop hard?</p>
+   <div class="labgrid">
+    <div>
+     <svg id="hbSvg" class="labsvg" viewBox="0 0 400 318" role="img" aria-label="H-bridge: four switches around the motor, VSYS at the top, ground at the bottom."></svg>
+     <div class="row"><button class="btn" id="hbIA" aria-pressed="false">IA = 0</button><button class="btn" id="hbIB" aria-pressed="false">IB = 0</button><span class="pill" id="hbState">Coasting</span></div>
+     <label class="sl">PCA9685 duty: <b id="hbDV">2048 / 4096 (50 %)</b><input type="range" id="hbD" min="0" max="4096" step="64" value="2048"></label>
+     <canvas id="hbCv" class="scope" width="640" height="150" aria-label="Signals on IA and IB"></canvas>
+     <p class="say" id="hbSay" aria-live="polite"></p>
+    </div>
+    <div class="notes">
+     <h4>The four switches</h4>
+     <table class="hbt" id="hbTT"><thead><tr><th>IA</th><th>IB</th><th>Result</th></tr></thead><tbody>
+      <tr data-s="10"><td>1</td><td>0</td><td>Current left → right: forward</td></tr>
+      <tr data-s="01"><td>0</td><td>1</td><td>Current right → left: backward</td></tr>
+      <tr data-s="00"><td>0</td><td>0</td><td>No current: the wheel rolls on (coast)</td></tr>
+      <tr data-s="11"><td>1</td><td>1</td><td>Both ends joined: brake</td></tr></tbody></table>
+     <h4>Why the brake works</h4>
+     <p>A spinning motor is also a <b>generator</b>. When both of its wires are joined, its own current flows through the coil and pushes against the turning, so the wheel stops in a fraction of a second.</p>
+     <h4>PWM: a fast on/off switch</h4>
+     <p>The PCA9685 switches the input on and off 1526 times a second. The wheel is too heavy to follow each pulse, so it feels the <b>average</b>:</p>
+     <p class="f">V<sub>average</sub> = duty ÷ 4096 × V<sub>SYS</sub></p>
+     <p class="muted">On NEO, the front-left wheel's IA is PCA9685 channel 3 and its IB is channel 2. The firmware always sets one input low before raising the other, so the wheel never brakes by accident.</p>
+    </div>
+   </div>
+   <div class="chal"><b>Problem:</b> make the wheel turn <b>backward at about half speed</b>, then stop it in less than half a second. <span class="cstate" data-c="hb">Not solved</span></div>
+  </article>
+
+  <!-- ============ LAB 4: sound ============ -->
+  <article class="lab" id="lab-echo" role="tabpanel" hidden>
+   <div class="labhead"><span class="labno">Lab 4 · Physics</span><h3>The speed of sound</h3><span class="labchip">HC-SR04P · J24</span></div>
+   <p class="q"><b>Question:</b> the sonar only measures a time. How do you turn a time into a distance, and does the weather matter?</p>
+   <div class="labgrid">
+    <div>
+     <canvas id="ecCv" class="labcv" width="720" height="250" aria-label="Sonar facing a wall hidden in fog"></canvas>
+     <div class="row"><button class="btn go" id="ecPing">📡 Ping</button><button class="btn" id="ecNew">New wall</button></div>
+     <label class="sl">Air temperature: <b id="ecTV">20 °C</b><input type="range" id="ecT" min="-20" max="40" step="1" value="20"></label>
+     <dl class="lread" id="ecOut"></dl>
+     <div class="row"><label class="ans">Distance to the wall: <input type="number" id="ecGuess" inputmode="decimal" aria-label="Your distance in centimetres"> cm</label><button class="btn sm" id="ecChk">Check</button></div>
+     <p class="say" id="ecSay" aria-live="polite">Press Ping.</p>
+    </div>
+    <div class="notes">
+     <h4>Out and back</h4>
+     <p>The sonar sends a click of 40 kHz sound, too high to hear, and measures how long the echo takes. The sound travels to the wall <b>and back</b>:</p>
+     <p class="f">2 × d = v × t &nbsp;→&nbsp; d = v × t ÷ 2</p>
+     <h4>The speed depends on the air</h4>
+     <p class="f">v ≈ 331 + 0.6 × T &nbsp;(m/s, T in °C)</p>
+     <p>At 20 °C, v = 343 m/s = 0.0343 cm per µs. So one centimetre there and back takes 58 µs, and the firmware simply calculates <b>d = t ÷ 58</b>. Change the temperature and compare what the firmware says with the real distance.</p>
+     <h4>And in space?</h4>
+     <p>Sound needs air to travel. On the Moon there is no air, so a sonar hears nothing at all. To measure distances there you need light: see Lab 5.</p>
+    </div>
+   </div>
+   <div class="chal"><b>Problem:</b> find 3 walls to within 3 cm, and at least one of them with the air at 0 °C or colder. <span class="cstate" data-c="echo">Not solved</span> <span class="hint" id="ecScore"></span></div>
+  </article>
+
+  <!-- ============ LAB 5: light ============ -->
+  <article class="lab" id="lab-laser" role="tabpanel" hidden>
+   <div class="labhead"><span class="labno">Lab 5 · Space</span><h3>The speed of light: from NEO to Voyager</h3><span class="labchip">VL53L0X · J23</span></div>
+   <p class="q"><b>Question:</b> NEO's laser sensor times a flash of light. The same idea measures the distance to the Moon. How long does light take to get there and back?</p>
+   <div class="labgrid">
+    <div>
+     <div class="chips" id="lzT"></div>
+     <canvas id="lzCv" class="labcv" width="720" height="220" aria-label="A light pulse travelling to the target and back"></canvas>
+     <dl class="lread" id="lzOut"></dl>
+    </div>
+    <div class="notes">
+     <h4>The fastest thing there is</h4>
+     <p class="f">c = 299 792 km/s</p>
+     <p>Light goes round the Earth 7.5 times in one second. In <b>one nanosecond</b> (a billionth of a second) it moves only 30 cm.</p>
+     <p class="f">t = 2 × d ÷ c</p>
+     <p>For a wall 1 m away, the light is back after 6.7 ns. The VL53L0X has to time that to a small part of a nanosecond, so it repeats the flash thousands of times and averages.</p>
+     <h4>Mirrors on the Moon</h4>
+     <p>Apollo 11, 14 and 15 left mirrors on the Moon. Observatories still fire lasers at them and time the echo, which measures the distance to the Moon to within a few millimetres. That is how we know the Moon moves away from Earth by about 3.8 cm a year.</p>
+    </div>
+   </div>
+   <div class="chal"><b>Problem:</b> NEO's laser flash came back after <b>10 nanoseconds</b>. How far away is the wall, in centimetres?
+    <span class="ans"><input type="number" id="lzAns" inputmode="decimal" aria-label="Distance in centimetres"> cm <button class="btn sm" id="lzChk">Check</button></span>
+    <span class="cstate" data-c="laser">Not solved</span><span class="hint" id="lzHint"></span></div>
+  </article>
+
+  <!-- ============ LAB 6: gravity ============ -->
+  <article class="lab" id="lab-tilt" role="tabpanel" hidden>
+   <div class="labhead"><span class="labno">Lab 6 · Maths</span><h3>Gravity and trigonometry</h3><span class="labchip">GY-521 · J12</span></div>
+   <p class="q"><b>Question:</b> the accelerometer feels gravity pulling down. How does NEO work out how far it is tilted, and how does it know it fell over?</p>
+   <div class="labgrid">
+    <div>
+     <canvas id="tiCv" class="labcv" width="560" height="340" aria-label="NEO seen from the side, tilted, with the gravity arrow split along its two axes. Drag to tilt."></canvas>
+     <label class="sl">Tilt: <b id="tiAV">0°</b><input type="range" id="tiA" min="-180" max="180" step="1" value="0"></label>
+     <div class="row"><label class="sl inl">Place: <select id="tiG"><option value="1">Earth (1 g)</option><option value="0.38">Mars (0.38 g)</option><option value="0.165">The Moon (0.165 g)</option><option value="0">In orbit (free fall)</option></select></label><button class="btn" id="tiBump">💥 Bump</button></div>
+     <dl class="lread" id="tiOut"></dl>
+    </div>
+    <div class="notes">
+     <h4>Splitting gravity</h4>
+     <p>The sensor measures acceleration along its own axes: x points forward, z points up through the board. Tilted by an angle θ, the gravity arrow splits into two parts:</p>
+     <p class="f">a<sub>x</sub> = g × sin θ &nbsp;&nbsp; a<sub>z</sub> = g × cos θ</p>
+     <p>Divide one by the other and g disappears:</p>
+     <p class="f">tan θ = a<sub>x</sub> ÷ a<sub>z</sub> &nbsp;→&nbsp; θ = atan2(a<sub>x</sub>, a<sub>z</sub>)</p>
+     <p>That is why the angle comes out the same on the Moon or on Mars: only the <b>ratio</b> matters, not how strong gravity is.</p>
+     <h4>Fall detection</h4>
+     <p>More than 55° for 0.3 s means NEO has fallen over. Under 30° for 0.5 s means it is upright again. A bump is a short shock, so the firmware smooths the readings and a bump alone doesn't count as a fall.</p>
+     <p class="muted">In orbit, the robot and the sensor fall together, so the sensor reads 0 g: there is no "down". Spacecraft use gyroscopes and star cameras instead.</p>
+    </div>
+   </div>
+   <div class="chal"><b>Problem:</b> the sensor reads a<sub>x</sub> = 0.94 g and a<sub>z</sub> = 0.34 g. What is the tilt angle, and does NEO raise the fall alarm?
+    <span class="ans"><input type="number" id="tiAns" inputmode="decimal" aria-label="Angle in degrees"> ° <select id="tiAl" aria-label="Fall alarm?"><option value="">Alarm?</option><option value="y">Yes, alarm</option><option value="n">No alarm</option></select> <button class="btn sm" id="tiChk">Check</button></span>
+    <span class="cstate" data-c="tilt">Not solved</span><span class="hint" id="tiHint"></span></div>
+  </article>
+
+  <!-- ============ LAB 7: control ============ -->
+  <article class="lab" id="lab-ds" role="tabpanel" hidden>
+   <div class="labhead"><span class="labno">Lab 7 · Engineering</span><h3>Feedback control: driving straight</h3><span class="labchip">GY-521 gyro · firmware</span></div>
+   <p class="q"><b>Question:</b> no two motors are exactly the same, so a robot never drives perfectly straight on its own. How can a gyroscope fix that?</p>
+   <div class="labgrid">
+    <div>
+     <canvas id="dsCv" class="labcv" width="720" height="300" aria-label="Top view of a 3 metre track with the paths NEO took"></canvas>
+     <div class="row"><button class="btn go" id="dsGo">▶ Drive 3 m</button><button class="btn" id="dsFw">Use the firmware's numbers</button><button class="btn" id="dsClr">Clear paths</button></div>
+     <label class="sl">Right motors weaker by: <b id="dsWV">15 %</b><input type="range" id="dsW" min="0" max="30" step="1" value="15"></label>
+     <label class="chk"><input type="checkbox" id="dsG"> Gyro steering on</label>
+     <label class="sl">P (steer per degree of error): <b id="dsPV">0.025</b><input type="range" id="dsP" min="0" max="0.15" step="0.005" value="0.025"></label>
+     <label class="sl">D (damping per degree/s): <b id="dsDV">0.001</b><input type="range" id="dsD" min="0" max="0.01" step="0.0005" value="0.001"></label>
+     <label class="chk"><input type="checkbox" id="dsI" checked> Trim: learn the weak side slowly</label>
+     <dl class="lread" id="dsOut"></dl>
+    </div>
+    <div class="notes">
+     <h4>A loop that never stops</h4>
+     <p>About 100 times a second, the firmware does this:</p>
+     <ol class="lsteps"><li>Read the gyro: how fast is NEO turning?</li><li>Add it up to get the heading.</li><li>error = heading now − heading at the start</li><li>steering = P × error + D × turn rate + trim</li><li>Speed up one side and slow the other.</li></ol>
+     <p><b>P</b> too small: NEO still drifts. P too big: it overcorrects and zig-zags, because the wheels can't react instantly.</p>
+     <p><b>D</b> works like a shock absorber: it resists turning fast.</p>
+     <p><b>Trim</b> slowly learns that one side is weaker and keeps that correction. Engineers call P, I and D together a <b>PID controller</b>.</p>
+     <p class="muted">Drones, rockets and the Hubble telescope hold their direction with the same kind of loop. The firmware uses P = 0.025 and D = 0.001, with the trim on.</p>
+    </div>
+   </div>
+   <div class="chal"><b>Problem:</b> with the right motors at least 15 % weaker, finish the 3 m track less than 5 cm from the centre line. <span class="cstate" data-c="ds">Not solved</span></div>
+  </article>
+
+  <!-- ============ LAB 8: Mars ============ -->
+  <article class="lab" id="lab-mars" role="tabpanel" hidden>
+   <div class="labhead"><span class="labno">Lab 8 · Space</span><h3>Driving a rover on Mars</h3><span class="labchip">Same rules as NEO's safety</span></div>
+   <p class="q"><b>Question:</b> radio waves travel at the speed of light, but Mars is so far away that each order takes minutes to arrive. How do you drive a rover you can only see in the past?</p>
+   <div class="labgrid">
+    <div>
+     <canvas id="mrCv" class="labcv" width="720" height="430" aria-label="Mars ground seen from above: the rover, rocks and the sample to collect"></canvas>
+     <div class="row"><label class="sl inl">Where: <select id="mrW"><option value="0">Earth test field: no delay</option><option value="2.6">The Moon: 2.6 s</option><option value="8" selected>Mars: 8 s (really 6 to 44 min)</option></select></label></div>
+     <div class="row" id="mrCmd"><button class="btn" data-c="f">⬆ Forward 20 cm</button><button class="btn" data-c="l">↶ Left 30°</button><button class="btn" data-c="r">↷ Right 30°</button><button class="btn" data-c="s">⏹ Stop</button><button class="btn" id="mrRe">↺ Restart</button></div>
+     <label class="chk"><input type="checkbox" id="mrB"> Rover brain: stop by itself before a rock</label>
+     <label class="chk"><input type="checkbox" id="mrX"> Show where the rover really is now</label>
+     <div class="flight" id="mrFl" aria-live="polite"></div>
+     <p class="say" id="mrSay" aria-live="polite"></p>
+    </div>
+    <div class="notes">
+     <h4>The delay</h4>
+     <p>Mars is between 55 and 400 million km away. Radio at the speed of light needs <b>3 to 22 minutes one way</b>. Your order needs that long to arrive, and the rover's photos need as long again to come back.</p>
+     <p class="f">delay there and back = 2 × d ÷ c</p>
+     <h4>So rovers think for themselves</h4>
+     <p>Engineers send a short list of steps, and the rover checks its own cameras for danger as it drives. Turn on the <b>rover brain</b> and try again.</p>
+     <p>NEO has the same idea built in: it brakes by itself 12 cm before a wall. It also stops if no order arrives for 1 second. A Mars rover with that rule could never move, because its next order is minutes away.</p>
+    </div>
+   </div>
+   <div class="chal"><b>Problem:</b> with the Mars delay, reach the blue sample without hitting a rock. <span class="cstate" data-c="mars">Not solved</span></div>
+  </article>
+ </div>
+</section>
+
+<section class="band" id="help">
+ <div class="in">
+  <span class="kicker">Part 18</span>
   <h2>Something is wrong?</h2>
   <p class="lead">Open the problem that matches yours. Most of them have a quick fix.</p>
   <div class="cols2" style="margin-top:16px" id="trouble"></div>
@@ -919,7 +1240,7 @@ Pick a number: </pre></div></details>
 
 <section class="band sunb" id="words">
  <div class="in">
-  <span class="kicker">Part 18</span>
+  <span class="kicker">Part 19</span>
   <h2>Robot words</h2>
   <dl class="gl" style="margin-top:16px" id="gloss"></dl>
  </div>
@@ -1799,6 +2120,271 @@ $('#gloss').innerHTML=WORDS.map(([w,d])=>`<div><dt>${w}</dt><dd>${d}</dd></div>`
 const navLinks=$$('nav.scroll a[href^="#"]').filter(a=>a.getAttribute('href').length>1);
 const secIO=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){navLinks.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id));const on=navLinks.find(a=>a.classList.contains('on'));if(on){const nv=on.parentElement;nv.scrollTo({left:on.offsetLeft-nv.clientWidth/2+on.clientWidth/2,behavior:'auto'})}}}),{rootMargin:'-45% 0px -50% 0px'});
 navLinks.forEach(a=>{const s=$(a.getAttribute('href'));if(s)secIO.observe(s)});
+
+/* ================================================================ SCIENCE LAB */
+const LABS=[
+ {k:'bits',n:'Binary numbers',t:'The byte that keeps NEO alive'},
+ {k:'div',n:"Ohm's law",t:'Measuring the battery'},
+ {k:'hb',n:'Motors',t:'H-bridge and PWM'},
+ {k:'echo',n:'Sound',t:'The speed of sound'},
+ {k:'laser',n:'Light · space',t:'From NEO to Voyager'},
+ {k:'tilt',n:'Trigonometry',t:'Gravity and tilt'},
+ {k:'ds',n:'Control',t:'Driving straight'},
+ {k:'mars',n:'Space',t:'A rover on Mars'}];
+let SOLVED={};try{SOLVED=JSON.parse(localStorage.getItem('neo-lab')||'{}')||{}}catch(e){}
+const labPick=$('#labPick');
+labPick.innerHTML=LABS.map((L,i)=>`<button role="tab" id="tab-${L.k}" aria-controls="lab-${L.k}" aria-selected="false" tabindex="-1" data-k="${L.k}"><span class="n">Lab ${i+1} · ${L.n}</span><span class="t">${L.t}</span></button>`).join('');
+LABS.forEach(L=>$('#lab-'+L.k).setAttribute('aria-labelledby','tab-'+L.k));
+function labScore(){const n=LABS.filter(L=>SOLVED[L.k]).length;
+ $('#labScore').textContent=`Problems solved: ${n} of 8.`+(n===8?' Every lab done.':'');
+ LABS.forEach(L=>{$('#tab-'+L.k).classList.toggle('solved',!!SOLVED[L.k]);const c=$(`.cstate[data-c="${L.k}"]`);if(c){c.textContent=SOLVED[L.k]?'✓ Solved':'Not solved';c.classList.toggle('ok',!!SOLVED[L.k])}})}
+function labSolve(k){if(SOLVED[k])return;SOLVED[k]=1;try{localStorage.setItem('neo-lab',JSON.stringify(SOLVED))}catch(e){}labScore();toast('Problem solved ✓')}
+const LABON={};
+function openLab(k){LABS.forEach(L=>{const on=L.k===k,b=$('#tab-'+L.k);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('#lab-'+L.k).hidden=!on});if(LABON[k])LABON[k]()}
+labPick.addEventListener('click',e=>{const b=e.target.closest('button');if(b)openLab(b.dataset.k)});
+labPick.addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const i=LABS.findIndex(L=>$('#tab-'+L.k).getAttribute('aria-selected')==='true');const j=(i+(e.key==='ArrowRight'?1:-1)+LABS.length)%LABS.length;openLab(LABS[j].k);$('#tab-'+LABS[j].k).focus();e.preventDefault()});
+const hx=v=>'0x'+v.toString(16).toUpperCase().padStart(2,'0'),bn8=v=>'0b'+v.toString(2).padStart(8,'0');
+const rows=(el,arr)=>{el.innerHTML=arr.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')};
+const num=v=>v.toLocaleString('en-GB');
+const zig=(x,y1,y2)=>{const p=[[x,y1],[x,y1+6]],n=8,h=(y2-y1-12)/n;for(let i=0;i<n;i++)p.push([x+(i%2?-9:9),y1+6+h*(i+.5)]);p.push([x,y2-6],[x,y2]);return p.map(q=>q.join(',')).join(' ')};
+const txt=(p,x,y,cls,s)=>{const t=sv('text',{x,y,class:cls},p);t.textContent=s||'';return t};
+
+/* ---------------- Lab 1: binary ---------------- */
+{const BN=['Gyro INT','Bumper RL','SW2 sense','Bumper RR','USER1','Sonar TRIG','free','HOLD'];
+ const B={sw2:false,chip:null,d:{cfg:0xFF,out:0xFF},busy:false,tm:0,hold:false};
+ const REG={cfg:{el:$('#regCfg'),reg:0x06,title:'Direction',help:'1 = listens · 0 = drives'},out:{el:$('#regOut'),reg:0x02,title:'Level',help:'1 = high · 0 = low'}};
+ for(const k in REG){const R=REG[k];R.el.innerHTML=`<div class="reghead"><b>${R.title}</b> · <code>register ${hx(R.reg)}</code> · <span class="muted">${R.help}</span></div><div class="bits">${[7,6,5,4,3,2,1,0].map(i=>`<button class="bit${i===7?' p7':''}" data-k="${k}" data-i="${i}" aria-label="${R.title} bit for P0${i}, ${BN[i]}"><span class="bv"></span><span class="bn">P0${i}</span><span class="bl">${BN[i]}</span></button>`).join('')}</div><div class="regval"></div><button class="btn sm" data-send="${k}">Send the ${R.title.toLowerCase()} byte</button>`}
+ const say=s=>$('#bitsSay').textContent=s;
+ const S=$('#bitsSvg'),W={};
+ const ln=(id,pts,c='wire')=>W[id]=sv('polyline',{points:pts,class:c},S);
+ ln('w1','80,46 150,46');ln('w2','230,46 330,46');ln('g','190,70 190,120');ln('bus','60,120 300,120');ln('s','60,120 60,142');ln('q','300,120 300,142');ln('p7','360,166 336,166');
+ sv('polyline',{points:'348,166 348,176 341,180 355,186 341,192 355,198 348,202 348,212',class:'wire thin'},S);sv('line',{x1:338,y1:212,x2:358,y2:212,class:'wire thin'},S);sv('line',{x1:342,y1:217,x2:354,y2:217,class:'wire thin'},S);
+ const box=(id,x,y,w,h,a,b)=>{W[id]=sv('rect',{x,y,width:w,height:h,rx:9,class:'part'},S);txt(S,x+w/2,y+h/2+(b?-2:5),'pt',a);if(b)txt(S,x+w/2,y+h/2+14,'ps',b)};
+ box('cell',16,24,64,44,'Cell','BAT+');box('q1',150,24,80,46,'Q1','power switch');box('sw2',22,142,76,44,'SW2','your finger');box('q3',264,142,72,44,'Q3','power hold');box('xl',360,140,74,56,'XL9535','pin P07');
+ W.neo=sv('rect',{x:330,y:10,width:96,height:72,rx:12,class:'part'},S);W.face=txt(S,378,54,'face','💤');txt(S,378,76,'ps','NEO');
+ txt(S,198,104,'ps l','gate of Q1');txt(S,356,230,'ps r','R19 100 kΩ to GND');
+ function draw(){const on=!!B.chip,set=(id,c,v)=>W[id].classList.toggle(c,v);
+  ['w1','w2','g'].forEach(i=>set(i,'live',on));set('bus','live',B.sw2||B.hold);set('s','live',B.sw2);set('q','live',B.hold);set('p7','live',B.hold);
+  set('sw2','act',B.sw2);set('q3','act',B.hold);set('q1','act',on);set('neo','act',on);set('xl','act',on);W.face.textContent=on?'🤖':'💤'}
+ function render(){for(const k in REG){const R=REG[k],v=B.d[k];R.el.querySelectorAll('.bit').forEach(b=>{const x=v>>b.dataset.i&1;b.querySelector('.bv').textContent=x;b.setAttribute('aria-pressed',x?'true':'false')});
+   R.el.querySelector('.regval').innerHTML=`${bn8(v)} = ${hx(v)} = ${v}<br><span class="muted">Inside the chip now: ${B.chip?hx(B.chip[k]):'nothing (no power)'}</span>`}draw()}
+ function update(){B.hold=!!B.chip&&!(B.chip.cfg>>7&1)&&!!(B.chip.out>>7&1);const on=B.sw2||B.hold;
+  if(on&&!B.chip){B.chip={cfg:0xFF,out:0xFF};say('NEO is on. The XL9535 starts with both registers at 0xFF, so all its pins listen.')}
+  if(!on&&B.chip){B.chip=null;B.hold=false;say('NEO switched off. The XL9535 lost its power and forgot both bytes.')}
+  const p=$('#bitsPow');p.textContent=on?(B.sw2?'NEO is on: you are holding SW2':'NEO is on, held by P07'):'NEO is off';p.classList.toggle('on',on);
+  clearTimeout(B.tm);if(on&&!B.sw2)B.tm=setTimeout(()=>{if(B.chip&&!B.sw2){labSolve('bits');say('NEO stayed on by itself. P07 drives Q3, and Q3 keeps Q1 on: exactly what the firmware does when it starts.')}},2000);
+  render()}
+ function explain(k){const c=B.chip,m=[],p7out=!(c.cfg>>7&1),p7hi=c.out>>7&1;
+  m.push(!p7out?'P07 still listens (bit 7 of 0x06 is 1), so it can\'t drive Q3. R19 keeps Q3 off.':p7hi?'P07 drives HIGH: Q3 is on and holds the power, just like your finger on SW2.':'P07 drives, but LOW (bit 7 of 0x02 is 0). Q3 stays off.');
+  if(k==='cfg'){const f=[0,1,2,3,4].filter(i=>!(c.cfg>>i&1));if(f.length)m.push(`Careful: ${f.map(i=>'P0'+i).join(', ')} ${f.length>1?'are':'is'} connected to a switch or sensor that sets the voltage itself. A pin that also drives would fight it. Keep ${f.length>1?'those bits':'that bit'} at 1.`)}
+  say(m.join(' '))}
+ function send(k){if(B.busy)return;if(!B.chip){say('NEO is off, so the XL9535 has no power and hears nothing. Press SW2 first.');return}
+  B.busy=true;const m=$('#bitsMsg');m.innerHTML=['START','0x20 + write',hx(REG[k].reg),hx(B.d[k]),'STOP'].map(p=>`<span>${p}</span>`).join('');const sp=[...m.children];let i=0;
+  const step=()=>{sp.forEach((s,j)=>s.classList.toggle('lit',j<=i));if(++i<sp.length)setTimeout(step,RM?0:260);else{B.busy=false;if(!B.chip){say('The power went off before the message arrived.');return}B.chip[k]=B.d[k];explain(k);update()}};step()}
+ $('#lab-bits').addEventListener('click',e=>{const b=e.target.closest('.bit');if(b){B.d[b.dataset.k]^=1<<b.dataset.i;render();return}const s=e.target.closest('[data-send]');if(s)send(s.dataset.send)});
+ $('#bitsSw2').addEventListener('click',()=>{B.sw2=!B.sw2;const b=$('#bitsSw2');b.setAttribute('aria-pressed',B.sw2);b.textContent=B.sw2?'👆 Let go of SW2':'✋ Press SW2';update()});
+ render()}
+
+/* ---------------- Lab 2: Ohm's law ---------------- */
+{const S=$('#divSvg'),T={};
+ sv('circle',{cx:120,cy:26,r:6,class:'dot'},S);T.top=txt(S,136,31,'pt l','');
+ sv('line',{x1:120,y1:26,x2:120,y2:58,class:'wire'},S);
+ T.r7=sv('polyline',{points:zig(120,58,118),class:'wire'},S);T.r7w=sv('line',{x1:120,y1:58,x2:120,y2:118,class:'wire'},S);T.r7l=txt(S,140,92,'ps l','');
+ sv('line',{x1:120,y1:118,x2:120,y2:145,class:'wire'},S);sv('line',{x1:120,y1:145,x2:300,y2:145,class:'wire'},S);sv('circle',{cx:120,cy:145,r:6,class:'dot'},S);
+ txt(S,132,138,'ps l','BAT_SENSE');T.mid=txt(S,132,166,'v l','');
+ T.low=sv('g',{},S);sv('line',{x1:120,y1:145,x2:120,y2:172,class:'wire'},T.low);sv('polyline',{points:zig(120,172,232),class:'wire'},T.low);txt(T.low,140,206,'ps l','R17 470 kΩ');
+ sv('line',{x1:120,y1:232,x2:120,y2:252,class:'wire'},T.low);sv('line',{x1:104,y1:252,x2:136,y2:252,class:'wire'},T.low);sv('line',{x1:110,y1:259,x2:130,y2:259,class:'wire thin'},T.low);sv('line',{x1:115,y1:265,x2:125,y2:265,class:'wire thin'},T.low);txt(T.low,142,262,'ps l','GND, 0 V');
+ T.arrow=sv('g',{},S);sv('line',{x1:86,y1:70,x2:86,y2:214,class:'wire thin',style:'stroke:#3f5da8'},T.arrow);sv('polygon',{points:'80,206 92,206 86,220',style:'fill:#3f5da8'},T.arrow);T.i=txt(T.arrow,78,150,'ps r','');
+ sv('rect',{x:300,y:108,width:124,height:76,rx:10,class:'part act'},S);txt(S,362,132,'pt','ADS7830');txt(S,362,150,'ps','input CH6 · 2.5 V max');T.n=txt(S,362,172,'v','');T.n.setAttribute('text-anchor','middle');T.n.style.textAnchor='middle';
+ function upd(){const V=+$('#dvV').value,R7=+$('#dvR').value,R17=470e3,plain=R7===0,Vs=plain?V:V*R17/(R7+R17),I=plain?0:V/(R7+R17),n=Math.min(255,Math.round(Vs/2.5*255)),fw=n*2.5/255*2;
+  $('#dvVV').textContent=V.toFixed(2)+' V';T.top.textContent=`BAT+  ${V.toFixed(2)} V`;T.mid.textContent=Vs.toFixed(3)+' V'+(Vs>2.5?'  > 2.5 V!':'');T.n.textContent='n = '+n;
+  T.r7.style.display=plain?'none':'';T.r7w.style.display=plain?'':'none';T.low.style.opacity=plain?.15:1;T.arrow.style.display=plain?'none':'';T.r7l.textContent=plain?'R7 replaced by a wire, R17 removed':'R7 '+(R7>=1e6?R7/1e6+' MΩ':R7/1e3+' kΩ');
+  T.i.textContent=plain?'':'I = '+(I*1e6).toFixed(1)+' µA';$('#dvBar').style.width=(n/255*100)+'%';
+  const life=plain?null:3000/(I*1e3),yrs=life&&life/8766;
+  rows($('#dvOut'),[['Voltage at BAT_SENSE',Vs.toFixed(3)+' V'+(Vs>2.5?' (more than the chip can measure)':'')],['ADS7830 sends',n+(n===255&&Vs>2.5?' (stuck at the maximum)':'')],['Firmware calculates',`${n} × 2.5 ÷ 255 × 2 = ${fw.toFixed(3)} V`],['Real cell voltage',V.toFixed(3)+' V'],['Error',((fw-V)*1000).toFixed(0)+' mV'],['Battery shown on the page',Math.round(pct(fw))+' %'],['Current through the divider',plain?'almost none':(I*1e6).toFixed(2)+' µA'],['This current alone would empty a 3000 mAh cell in',plain?'—':yrs>=1?'about '+Math.round(yrs)+' years':Math.round(life/24)+' days']])}
+ $('#dvV').addEventListener('input',upd);$('#dvR').addEventListener('change',upd);upd();
+ $('#dvChk').addEventListener('click',()=>{const a=Math.round(+$('#dvAns').value),h=$('#dvHint');
+  if(!$('#dvAns').value)h.textContent='Type a whole number first.';
+  else if(a===165||a===166){labSolve('div');h.textContent='Correct. 3.25 V ÷ 2 = 1.625 V at BAT_SENSE, and 1.625 ÷ 2.5 × 255 = 165.75. A converter gives whole numbers, so it sends 166 (or 165 if it rounds down).'}
+  else if(a>=320&&a<=340)h.textContent='That would be more than 255, the biggest 8-bit number. The divider halves the voltage before it reaches the chip.';
+  else h.textContent='Not quite. Find the voltage at BAT_SENSE first (the divider halves it), then turn it into a number with n = V ÷ 2.5 × 255.'})}
+
+/* ---------------- Lab 3: H-bridge ---------------- */
+{const H={ia:0,ib:0,duty:2048,w:0,ang:0,ph:0,hold:0,leave:0},S=$('#hbSvg'),E={};
+ sv('line',{x1:70,y1:34,x2:330,y2:34,class:'wire'},S);txt(S,200,24,'ps','VSYS, about 4.1 V');sv('line',{x1:70,y1:268,x2:330,y2:268,class:'wire'},S);txt(S,200,290,'ps','GND, 0 V');
+ const leg=(x,n)=>{sv('line',{x1:x,y1:34,x2:x,y2:64,class:'wire'},S);sv('line',{x1:x,y1:110,x2:x,y2:190,class:'wire'},S);sv('line',{x1:x,y1:236,x2:x,y2:268,class:'wire'},S);
+  for(const[y1,y2,id]of[[64,110,n+'T'],[190,236,n+'B']]){E[id]=sv('line',{x1:x,y1:y1,x2:x,y2:y2,class:'sw'},S);sv('circle',{cx:x,cy:y1,r:5,class:'term'},S);sv('circle',{cx:x,cy:y2,r:5,class:'term'},S);E[id].dataset.x=x;E[id].dataset.y1=y1;E[id].dataset.y2=y2}
+  sv('circle',{cx:x,cy:150,r:5,class:'dot'},S)};
+ leg(110,'L');leg(290,'R');txt(S,96,155,'pt r','OA');txt(S,304,155,'pt l','OB');
+ E.flow=sv('polyline',{points:'',class:'flow'},S);
+ sv('line',{x1:110,y1:150,x2:160,y2:150,class:'wire'},S);sv('line',{x1:240,y1:150,x2:290,y2:150,class:'wire'},S);
+ sv('circle',{cx:200,cy:150,r:40,class:'part'},S);E.spk=sv('g',{},S);for(let i=0;i<3;i++)sv('line',{x1:200,y1:150,x2:200+34*Math.cos(i*2.094),y2:150+34*Math.sin(i*2.094),class:'sw',style:'stroke:#9aa6bf'},E.spk);txt(S,200,156,'pt','M');
+ txt(S,64,90,'ps r','IA');txt(S,336,90,'ps l','IB');txt(S,200,312,'ps','the 4 switches are inside the L9110S chip');
+ const CLOSED={'10':['LT','RB'],'01':['RT','LB'],'00':[],'11':['LT','RT']};
+ const PATH={'10':'110,40 110,150 160,150 240,150 290,150 290,262','01':'290,40 290,150 240,150 160,150 110,150 110,262','11':'160,150 110,150 110,40 290,40 290,150 240,150'};
+ const st=()=>''+H.ia+H.ib,say=s=>$('#hbSay').textContent=s;
+ function swDraw(){const c=CLOSED[st()];for(const id of['LT','LB','RT','RB']){const e=E[id],x=+e.dataset.x,y1=+e.dataset.y1,y2=+e.dataset.y2,on=c.includes(id);e.setAttribute('x2',on?x:x+(x<200?24:-24));e.setAttribute('y2',on?y2:y2-10);e.style.stroke=on?'#ff6b4a':'#1d1a2b'}
+  $$('#hbTT tr[data-s]').forEach(r=>r.classList.toggle('cur',r.dataset.s===st()))}
+ function scope(){const c=$('#hbCv').getContext('2d'),W=640,d=H.duty/4096;c.fillStyle='#0f1a2e';c.fillRect(0,0,W,150);c.font='bold 15px ui-monospace,monospace';
+  [['IA',H.ia,48],['IB',H.ib,112]].forEach(([n,b,y])=>{c.fillStyle='#8fb3ff';c.fillText(n,10,y-10);c.strokeStyle=b?'#ffc93c':'#5a6a8f';c.lineWidth=3;c.beginPath();const x0=50,per=145;let x=x0;c.moveTo(x,y);
+   for(let k=0;k<4;k++){if(b&&d>0){c.lineTo(x,y-30);c.lineTo(x+per*d,y-30);c.lineTo(x+per*d,y)}c.lineTo(x+per,y);x+=per}c.stroke()});
+  c.fillStyle='#cfe0ff';c.font='12px ui-monospace,monospace';c.fillText('one period = 0.66 ms (1526 per second)',50,144)}
+ function ui(){const s=st(),d=H.duty/4096;$('#hbIA').textContent='IA = '+H.ia;$('#hbIB').textContent='IB = '+H.ib;$('#hbIA').setAttribute('aria-pressed',!!H.ia);$('#hbIB').setAttribute('aria-pressed',!!H.ib);
+  $('#hbDV').textContent=`${H.duty} / 4096 (${Math.round(d*100)} %)`;$('#hbState').textContent=s==='10'?`Forward · average ${(d*4.1).toFixed(2)} V`:s==='01'?`Backward · average ${(d*4.1).toFixed(2)} V`:s==='11'?'Brake':'Coast';swDraw();scope()}
+ $('#hbIA').addEventListener('click',()=>{H.ia^=1;ui()});$('#hbIB').addEventListener('click',()=>{H.ib^=1;ui()});$('#hbD').addEventListener('input',e=>{H.duty=+e.target.value;ui()});
+ addLoop(S,(t,dt)=>{const s=st(),d=H.duty/4096,k=dt/1000;
+  if(s==='10'||s==='01'){const tg=(s==='10'?1:-1)*d;H.w+=(tg-H.w)*Math.min(1,k/.25)}else if(s==='11')H.w-=H.w*Math.min(1,k/.08);else H.w-=H.w*Math.min(1,k/1.5);
+  if(Math.abs(H.w)<.002)H.w=0;H.ang+=H.w*k*420;E.spk.setAttribute('transform',`rotate(${H.ang.toFixed(1)} 200 150)`);
+  const p=s==='11'?(Math.abs(H.w)>.02?PATH['11']:''):(d>0?PATH[s]||'':'');E.flow.setAttribute('points',p);E.flow.classList.toggle('rev',s==='11'&&H.w<0);E.flow.style.opacity=s==='11'?Math.min(1,Math.abs(H.w)*2):.3+.7*d;
+  if(H.ph===0){if(s==='01'&&d>=.4&&d<=.6&&Math.abs(H.w+d)<.04){H.hold+=dt;if(H.hold>1000){H.ph=1;H.hold=0;say('Backward at half speed ✓. Now stop the wheel as fast as you can.')}}else H.hold=0}
+  else if(H.ph===1){if(s!=='01'&&!H.leave&&Math.abs(H.w)>.3)H.leave=t;if(s==='01')H.leave=0;
+   if(H.leave&&Math.abs(H.w)<.02&&(s==='11'||s==='00'||d===0)){const el=(t-H.leave)/1000;H.leave=0;
+    if(el<=.6){labSolve('hb');H.ph=2;say(`Stopped in ${el.toFixed(2)} s. The brake joins the motor's two wires, and the motor's own current stops it.`)}
+    else{H.ph=0;say(`That took ${el.toFixed(1)} s: the wheel just rolled to a stop. Spin it backward at half speed again and find a faster way.`)}}}});
+ say('Set IA and IB to drive the wheel. The duty slider sets the speed.');ui()}
+
+/* ---------------- Lab 4: speed of sound ---------------- */
+{const cv=$('#ecCv'),c=cv.getContext('2d'),E={d:0,t:null,pT:20,ping:0,rev:false,chk:false,good:0,cold:false};
+ const vs=T=>331.3+.606*T,X=d=>90+d*3,say=s=>$('#ecSay').textContent=s;
+ function newWall(){E.d=Math.round(rnd(25,195));E.t=null;E.rev=false;E.chk=false;E.ping=0;$('#ecGuess').value='';say('A new wall is hidden in the fog. Press Ping.');out()}
+ function out(){const T=+$('#ecT').value,v=vs(T);$('#ecTV').textContent=T+' °C';
+  rows($('#ecOut'),[['Speed of sound now',v.toFixed(1)+' m/s'],['Echo time',E.t&&!E.ping?num(E.t)+' µs':'—'],['Firmware says (t ÷ 58)',E.t&&!E.ping?(E.t/58).toFixed(1)+' cm':'—'],['Air when you pinged',E.t?E.pT+' °C':'—']]);
+  $('#ecScore').textContent=`Good answers: ${E.good} of 3 · one in cold air: ${E.cold?'yes':'not yet'}`}
+ $('#ecPing').addEventListener('click',()=>{if(E.ping)return;if(E.chk){say('You already answered for this wall. Press New wall.');return}const T=+$('#ecT').value;E.pT=T;E.t=Math.round(2*E.d/(vs(T)/1e4)+rnd(-12,12));E.ping=performance.now();out();if(RM){E.ping=0;out()}});
+ $('#ecNew').addEventListener('click',newWall);$('#ecT').addEventListener('input',out);
+ $('#ecChk').addEventListener('click',()=>{const g=parseFloat($('#ecGuess').value);if(!E.t||E.ping){say('Ping first, and wait for the echo.');return}if(E.chk){say('Press New wall for the next one.');return}if(isNaN(g)){say('Type a distance in centimetres.');return}
+  E.chk=true;E.rev=true;const err=g-E.d,ok=Math.abs(err)<=3;if(ok){E.good++;if(E.pT<=0)E.cold=true}
+  say(`The wall was at ${E.d} cm. You said ${g} cm: ${ok?'✓ within 3 cm.':'✗ off by '+Math.abs(err).toFixed(1)+' cm.'}`+(!ok&&E.pT!==20&&Math.abs(E.t/58-g)<3?` You used the 20 °C rule, but the air was at ${E.pT} °C.`:''));
+  if(E.good>=3&&E.cold)labSolve('echo');out()});
+ addLoop(cv,t=>{const now=performance.now();c.fillStyle='#f3f6fc';c.fillRect(0,0,720,250);c.fillStyle='#d9e1f0';c.fillRect(0,168,720,6);
+  c.fillStyle='#1d3f8f';rrect(c,22,96,46,64,6);c.fill();c.fillStyle='#cfd6e2';c.strokeStyle='#1d1a2b';c.lineWidth=2;[112,144].forEach(y=>{c.beginPath();c.arc(70,y,13,0,7);c.fill();c.stroke()});
+  let f=E.ping?(now-E.ping)/1400:0;if(f>=1){E.ping=0;f=0;out()}
+  if(E.ping){const wx=X(E.d),r=f<.5?70+(wx-70)*f*2:wx-(wx-70)*(f-.5)*2;c.strokeStyle='#3fa7f5';c.lineWidth=3;for(let k=0;k<3;k++){const rr=r-k*12;if(rr>70){c.beginPath();c.arc(f<.5?70:wx,128,f<.5?rr-70:wx-rr,f<.5?-.5:Math.PI-.5,f<.5?.5:Math.PI+.5);c.stroke()}}}
+  if(E.rev){c.fillStyle='#c9a06a';c.strokeStyle='#1d1a2b';c.lineWidth=2.5;c.fillRect(X(E.d),60,16,108);c.strokeRect(X(E.d),60,16,108)}
+  else{c.fillStyle='#c9d4eaee';c.fillRect(140,40,580,128);c.fillStyle='#5a6478';c.font='bold 16px Nunito,sans-serif';c.textAlign='center';c.fillText('fog: the wall is somewhere in here',430,108)}
+  c.fillStyle='#1d1a2b';c.font='12px ui-monospace,monospace';c.textAlign='center';for(let d=0;d<=200;d+=20){c.fillRect(X(d),174,2,8);c.fillText(d,X(d)+1,195)}c.textAlign='left';c.fillText('cm',X(200)+12,195);
+  c.font='bold 13px ui-monospace,monospace';c.fillText('TRIG',8,222);c.fillText('ECHO',8,244);c.strokeStyle='#1d1a2b';c.lineWidth=2;c.beginPath();c.moveTo(60,226);c.lineTo(90,226);c.lineTo(90,212);c.lineTo(96,212);c.lineTo(96,226);c.lineTo(700,226);c.stroke();
+  if(E.t){const full=E.t/12000*580,w=E.ping?full*f:full;c.beginPath();c.moveTo(60,246);c.lineTo(100,246);c.lineTo(100,232);c.lineTo(100+w,232);c.lineTo(100+w,246);c.lineTo(700,246);c.stroke();if(!E.ping){c.fillStyle='#d8452a';c.fillText(num(E.t)+' µs',Math.min(600,108+w),242)}}
+  else{c.beginPath();c.moveTo(60,246);c.lineTo(700,246);c.stroke()}});
+ newWall()}
+
+/* ---------------- Lab 5: speed of light ---------------- */
+{const C=299792458,LZ=[
+  {n:'Box, 30 cm',d:.3,u:'30 cm',ic:'box'},{n:'NEO\'s laser limit',d:1.9,u:'1.9 m',ic:'wall'},{n:'Football pitch',d:105,u:'105 m',ic:'wall'},
+  {n:'The Moon',d:3.844e8,u:'384 400 km',ic:'moon'},{n:'Mars, closest',d:5.46e10,u:'54.6 million km',ic:'mars'},{n:'The Sun',d:1.496e11,u:'149.6 million km',ic:'sun'},
+  {n:'Mars, farthest',d:4.01e11,u:'401 million km',ic:'mars'},{n:'Voyager 1',d:2.58e13,u:'about 25.8 billion km (late 2026)',ic:'probe'}];
+ const L={i:3,t0:0},cv=$('#lzCv'),c=cv.getContext('2d');
+ const ft=s=>s<1e-6?(s*1e9).toFixed(1)+' ns':s<1e-3?(s*1e6).toFixed(2)+' µs':s<1?(s*1e3).toFixed(2)+' ms':s<120?s.toFixed(2)+' s':s<7200?Math.floor(s/60)+' min '+Math.round(s%60)+' s':s<172800*2?(s/3600).toFixed(1)+' hours':(s/86400).toFixed(1)+' days';
+ const big=x=>x>=1e9?(x/1e9).toFixed(x>=1e10?0:1)+' billion':x>=1e6?(x/1e6).toFixed(x>=1e7?0:1)+' million':x>=1e3?num(Math.round(x)):x.toFixed(x<10?1:0);
+ $('#lzT').innerHTML=LZ.map((z,i)=>`<button data-i="${i}" aria-pressed="false">${z.n}</button>`).join('');
+ function pickT(i){L.i=i;L.t0=performance.now();$$('#lzT button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));const z=LZ[i],rt=2*z.d/C,play=rt>=1&&rt<=4?rt:3,f=rt/play;
+  L.rt=rt;L.play=play;rows($('#lzOut'),[['Distance',z.u],['Light there and back',ft(rt)],['One way',ft(rt/2)],['This animation',Math.abs(f-1)<1e-9?'real speed: watch a real round trip':f<1?'slowed down '+big(1/f)+' times':'sped up '+big(f)+' times']])}
+ $('#lzT').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickT(+b.dataset.i)});
+ function icon(k,x,y){c.lineWidth=2.5;c.strokeStyle='#1d1a2b';
+  if(k==='box'){c.fillStyle='#c9a06a';c.fillRect(x-22,y-22,44,44);c.strokeRect(x-22,y-22,44,44)}else if(k==='wall'){c.fillStyle='#c9a06a';c.fillRect(x-8,y-50,16,100);c.strokeRect(x-8,y-50,16,100)}
+  else if(k==='probe'){c.fillStyle='#cfd6e2';c.beginPath();c.arc(x,y,18,0,7);c.fill();c.stroke();c.beginPath();c.moveTo(x+18,y);c.lineTo(x+46,y);c.moveTo(x,y+18);c.lineTo(x-6,y+44);c.stroke()}
+  else{const col={moon:'#cfcfcf',mars:'#d0603a',sun:'#ffc93c'}[k],r=k==='sun'?40:k==='moon'?26:30;c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.stroke()}}
+ addLoop(cv,()=>{const z=LZ[L.i],space=z.d>1e6;c.fillStyle=space?'#0b1222':'#f3f6fc';c.fillRect(0,0,720,220);
+  if(space){c.fillStyle='#ffffff99';for(let k=0;k<60;k++){c.fillRect((k*97)%720,(k*53)%200,1.5,1.5)}c.fillStyle='#3fa7f5';c.beginPath();c.arc(56,105,30,0,7);c.fill();c.fillStyle='#2ec4a0';c.beginPath();c.arc(48,98,12,0,7);c.fill()}
+  else{c.fillStyle='#1d3f8f';rrect(c,30,80,50,50,8);c.fill();c.fillStyle='#ff6b4a';c.fillRect(76,100,8,10)}
+  icon(z.ic,650,105);const e=(performance.now()-L.t0)/1000,f=e/L.play;c.font='bold 14px Nunito,sans-serif';c.textAlign='center';c.fillStyle=space?'#e8eefc':'#1d1a2b';c.fillText(space?'Earth':'NEO',56,170);c.fillText(z.n,650,180);
+  const x0=92,x1=space?615:625,ph=f%1.25,on=ph<1,x=ph<.5?x0+(x1-x0)*ph*2:x1-(x1-x0)*(ph-.5)*2;
+  if(on){c.strokeStyle='#ff4a3d';c.lineWidth=3;c.globalAlpha=.6;c.beginPath();c.moveTo(ph<.5?x0:x1,105);c.lineTo(x,105);c.stroke();c.globalAlpha=1;c.fillStyle='#ff4a3d';c.beginPath();c.arc(x,105,7,0,7);c.fill()}
+  const sim=Math.min(ph,1)*L.rt;c.font='bold 16px ui-monospace,monospace';c.textAlign='left';c.fillStyle=space?'#ffc93c':'#d8452a';c.fillText('clock: '+ft(sim),18,28);if(!on){c.fillText('back home ✓',18,50)}});
+ pickT(3);
+ $('#lzChk').addEventListener('click',()=>{const a=parseFloat($('#lzAns').value),h=$('#lzHint');if(isNaN(a)){h.textContent='Type a number of centimetres.';return}
+  if(a>=148&&a<=152){labSolve('laser');h.textContent='Correct: in 10 ns light travels 3 m (30 cm per nanosecond). That is there and back, so the wall is 1.5 m = 150 cm away.'}
+  else if(a>=295&&a<=305)h.textContent='That is the whole trip, there and back. The wall is only half of it.';
+  else h.textContent='Not quite. Light moves 30 cm in 1 ns. How far does it go in 10 ns, and how much of that is the way there?'})}
+
+/* ---------------- Lab 6: gravity and trigonometry ---------------- */
+{const cv=$('#tiCv'),c=cv.getContext('2d'),G={A:0,g:1,bump:0,fx:0,fz:1,over:0,under:0,fell:false};
+ const R=Math.PI/180,arrow=(x1,y1,x2,y2,col,w=4)=>{c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);if(Math.hypot(x2-x1,y2-y1)>8){c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-12*Math.cos(a-.4),y2-12*Math.sin(a-.4));c.lineTo(x2-12*Math.cos(a+.4),y2-12*Math.sin(a+.4));c.fill()}};
+ const setA=a=>{G.A=Math.round(((a+540)%360)-180);$('#tiA').value=G.A;$('#tiAV').textContent=G.A+'°'};
+ $('#tiA').addEventListener('input',e=>setA(+e.target.value));$('#tiG').addEventListener('change',e=>G.g=+e.target.value);$('#tiBump').addEventListener('click',()=>G.bump=performance.now());
+ let drag=false;const pa=e=>{const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*560-280,y=(e.clientY-r.top)/r.height*340-185;setA(Math.atan2(-y,x)/R-90)};
+ cv.addEventListener('pointerdown',e=>{drag=true;cv.setPointerCapture(e.pointerId);pa(e)});cv.addEventListener('pointermove',e=>{if(drag)pa(e)});cv.addEventListener('pointerup',()=>drag=false);
+ addLoop(cv,(t,dt)=>{const g=G.g,b=G.bump?Math.max(0,1-(performance.now()-G.bump)/250):0,nz=()=>g?(Math.random()-.5)*.02:0;
+  const ax=g*Math.sin(G.A*R)+b*1.8+nz(),az=g*Math.cos(G.A*R)-b*.5+nz(),k=Math.min(1,dt/300);G.fx+=(ax-G.fx)*k;G.fz+=(az-G.fz)*k;
+  const free=Math.hypot(G.fx,G.fz)<.05,raw=Math.atan2(ax,az)/R,fil=Math.atan2(G.fx,G.fz)/R,tilt=Math.abs(fil);
+  if(!free){if(!G.fell){G.over=tilt>55?G.over+dt:0;if(G.over>=300){G.fell=true;G.under=0}}else{G.under=tilt<30?G.under+dt:0;if(G.under>=500){G.fell=false;G.over=0}}}
+  c.fillStyle='#f3f6fc';c.fillRect(0,0,560,340);c.save();c.translate(280,185);
+  c.strokeStyle='#c9d4ea';c.lineWidth=1.5;c.setLineDash([5,5]);c.beginPath();c.moveTo(-250,0);c.lineTo(250,0);c.moveTo(0,-170);c.lineTo(0,150);c.stroke();c.setLineDash([]);
+  c.save();c.rotate(-G.A*R);c.fillStyle='#2b2b30';[[-62,22],[62,22]].forEach(([x,y])=>{c.beginPath();c.arc(x,y,20,0,7);c.fill()});c.fillStyle='#1f7a4d';c.strokeStyle='#1d1a2b';c.lineWidth=3;rrect(c,-95,-10,190,22,6);c.fill();c.stroke();
+  c.fillStyle='#1d3f8f';c.fillRect(48,-52,40,40);c.fillStyle='#000';c.fillRect(52,-46,32,20);c.fillStyle='#1d1a2b';c.font='bold 13px Nunito,sans-serif';c.textAlign='center';c.fillText('front',68,-58);
+  c.fillStyle='#ffc93c';c.fillRect(-14,-8,28,16);c.restore();
+  const L=110,xb=[Math.cos(-G.A*R),Math.sin(-G.A*R)],zb=[Math.sin(-G.A*R),-Math.cos(-G.A*R)];
+  arrow(0,0,xb[0]*150,xb[1]*150,'#7b5cff',2.5);arrow(0,0,zb[0]*150,zb[1]*150,'#7b5cff',2.5);c.fillStyle='#7b5cff';c.font='bold 15px ui-monospace,monospace';c.fillText('x',xb[0]*166,xb[1]*166+5);c.fillText('z',zb[0]*166,zb[1]*166+5);
+  if(g>0){arrow(0,0,0,-g*L,'#ff6b4a',5);c.setLineDash([4,4]);c.strokeStyle='#ff6b4a99';c.lineWidth=2;const px=[xb[0]*ax*L,xb[1]*ax*L],pz=[zb[0]*az*L,zb[1]*az*L];c.beginPath();c.moveTo(0,-g*L);c.lineTo(px[0],px[1]);c.moveTo(0,-g*L);c.lineTo(pz[0],pz[1]);c.stroke();c.setLineDash([]);
+   arrow(0,0,px[0],px[1],'#3fa7f5',4);arrow(0,0,pz[0],pz[1],'#2ec4a0',4);c.font='bold 14px ui-monospace,monospace';c.fillStyle='#ff6b4a';c.textAlign='left';c.fillText('felt: '+g+' g',8,-g*L-8)}
+  else{c.fillStyle='#5a6478';c.font='bold 16px Nunito,sans-serif';c.textAlign='center';c.fillText('free fall: the sensor feels nothing',0,-120)}
+  c.restore();c.fillStyle='#1d1a2b';c.font='bold 14px Nunito,sans-serif';c.textAlign='left';c.fillText('Drag to tilt NEO',12,22);
+  if(G.fell){c.fillStyle='#d8452a';c.font='bold 18px Nunito,sans-serif';c.fillText('🆘 Fall alarm',12,326)}
+  if(t-(G.rt||0)>120){G.rt=t;rows($('#tiOut'),[['a_x (forward)',ax.toFixed(2)+' g'],['a_z (up through the board)',az.toFixed(2)+' g'],['atan2(a_x, a_z), raw',free?'no "down" to measure':raw.toFixed(1)+'°'],['Smoothed, used by NEO',free?'—':fil.toFixed(1)+'°'],['Fall alarm',G.fell?'ON: "Help! I fell over"':G.over>0?'counting… '+Math.round(G.over)+' ms of 300':'off']])}});
+ $('#tiChk').addEventListener('click',()=>{const a=parseFloat($('#tiAns').value),al=$('#tiAl').value,h=$('#tiHint');if(isNaN(a)||!al){h.textContent='Give the angle and choose whether the alarm goes off.';return}
+  const okA=a>=69&&a<=71,okL=al==='y';
+  if(okA&&okL){labSolve('tilt');h.textContent='Correct: atan(0.94 ÷ 0.34) = 70°. That is more than 55°, so after 0.3 s NEO raises the fall alarm. Check: 0.94² + 0.34² ≈ 1, so this is plain gravity, not a bump.'}
+  else if(a>=19&&a<=21)h.textContent='You worked out atan(a_z ÷ a_x). The tilt is θ = atan(a_x ÷ a_z): forward over up.';
+  else if(okA)h.textContent='The angle is right. Now compare it with the 55° limit.';
+  else h.textContent='Not quite. Use θ = atan(a_x ÷ a_z), then compare with 55°. You can check with the slider: find the tilt where a_x and a_z look like these numbers.'})}
+
+/* ---------------- Lab 7: feedback control ---------------- */
+{const cv=$('#dsCv'),c=cv.getContext('2d'),COL=['#ff6b4a','#3fa7f5','#7b5cff','#2ec4a0','#d9a400'];let paths=[],run=null,ci=0;
+ const lab=()=>{$('#dsWV').textContent=$('#dsW').value+' %';$('#dsPV').textContent=(+$('#dsP').value).toFixed(3);$('#dsDV').textContent=(+$('#dsD').value).toFixed(4)};
+ ['dsW','dsP','dsD'].forEach(i=>$('#'+i).addEventListener('input',lab));lab();
+ $('#dsFw').addEventListener('click',()=>{$('#dsP').value=.025;$('#dsD').value=.001;$('#dsI').checked=true;$('#dsG').checked=true;lab()});
+ $('#dsClr').addEventListener('click',()=>{paths=[];rows($('#dsOut'),[])});
+ $('#dsGo').addEventListener('click',()=>{run={p:{w:$('#dsW').value/100,g:$('#dsG').checked,P:+$('#dsP').value,D:+$('#dsD').value,I:$('#dsI').checked},yaw:0,x:0,y:0,vL:0,vR:0,cl:0,cr:0,trim:0,hist:[],t:0,max:0,pts:[[0,0]],col:COL[ci++%COL.length],done:false};paths.push(run);if(paths.length>5)paths.shift()});
+ function step(R){const dt=.01,Wt=.13,vmax=.55,tau=.12,lag=8,p=R.p;R.hist.push([R.yaw,(R.vR-R.vL)/Wt*57.3]);const m=R.hist[Math.max(0,R.hist.length-1-lag)];if(R.hist.length>20)R.hist.shift();
+  let cx=0;if(p.g){const err=m[0];if(p.I)R.trim=clamp(R.trim+err*.05*dt,-.25,.25);cx=clamp(err*p.P+m[1]*p.D+(p.I?R.trim:0),-.35,.35)}
+  let wl=.8+cx,wr=.8-cx;const mm=Math.max(Math.abs(wl),Math.abs(wr));if(mm>1){wl/=mm;wr/=mm}
+  const r=2.5*dt;R.cl+=clamp(wl-R.cl,-r,r);R.cr+=clamp(wr-R.cr,-r,r);R.vL+=(R.cl*vmax-R.vL)*dt/tau;R.vR+=(R.cr*vmax*(1-p.w)-R.vR)*dt/tau;
+  R.yaw+=(R.vR-R.vL)/Wt*57.3*dt;const v=(R.vL+R.vR)/2;R.x+=-v*Math.sin(R.yaw/57.3)*dt;R.y+=v*Math.cos(R.yaw/57.3)*dt;R.t+=dt;R.max=Math.max(R.max,Math.abs(R.x))}
+ function finish(R,why){R.done=true;const off=R.x*100,ok=why==='fin'&&Math.abs(off)<=5;
+  rows($('#dsOut'),[['Result',why==='fin'?'reached the finish':why==='off'?'left the track':'took too long'],['Distance from the centre line',why==='fin'?Math.abs(off).toFixed(1)+' cm '+(off>0?'right':'left'):'—'],['Biggest swing',(R.max*100).toFixed(1)+' cm'],['Settings',`weak ${Math.round(R.p.w*100)} %, gyro ${R.p.g?'on':'off'}, P ${R.p.P}, D ${R.p.D}, trim ${R.p.I?'on':'off'}`]]);
+  if(ok&&R.p.w>=.15&&R.p.g)labSolve('ds')}
+ addLoop(cv,(t,dt)=>{if(run&&!run.done){for(let k=0;k<Math.round(dt/5);k++){step(run);if(run.y>=3){finish(run,'fin');break}if(Math.abs(run.x)>.58||run.y<-.3){finish(run,'off');break}if(run.t>25){finish(run,'slow');break}}run.pts.push([run.x,run.y])}
+  const px=y=>40+y*200,py=x=>150+x*200;c.fillStyle='#f3f6fc';c.fillRect(0,0,720,300);c.fillStyle='#e2e8f4';c.fillRect(40,30,600,240);
+  c.fillStyle='#c9f5e6';c.fillRect(628,140,24,20);c.strokeStyle='#1d1a2b';c.lineWidth=3;c.beginPath();c.moveTo(640,26);c.lineTo(640,274);c.stroke();
+  c.setLineDash([8,8]);c.strokeStyle='#9aa6bf';c.lineWidth=2;c.beginPath();c.moveTo(40,150);c.lineTo(700,150);c.stroke();c.setLineDash([]);
+  c.fillStyle='#1d1a2b';c.font='bold 13px Nunito,sans-serif';c.textAlign='left';c.fillText('Start',44,22);c.textAlign='right';c.fillText('Finish: 3 m',700,22);c.textAlign='left';
+  c.font='11px ui-monospace,monospace';for(let k=-50;k<=50;k+=25){c.fillRect(30,py(k/100)-1,8,2);c.fillText((k>0?'+':'')+k,2,py(k/100)+4)}c.fillText('cm',2,292);
+  for(const R of paths){c.strokeStyle=R.col;c.lineWidth=R===run?3.5:2;c.globalAlpha=R===run?1:.55;c.beginPath();R.pts.forEach(([x,y],i)=>i?c.lineTo(px(y),py(x)):c.moveTo(px(y),py(x)));c.stroke();c.globalAlpha=1}
+  const R=run||{x:0,y:0,yaw:0};c.save();c.translate(px(R.y),py(R.x));c.rotate(-R.yaw*Math.PI/180);c.fillStyle='#2b2b30';[[-9,-11],[9,-11],[-9,11],[9,11]].forEach(([x,y])=>c.fillRect(x-5,y-3,10,6));c.fillStyle='#1f7a4d';c.strokeStyle='#1d1a2b';c.lineWidth=2;rrect(c,-13,-9,26,18,4);c.fill();c.stroke();c.fillStyle='#ffc93c';c.fillRect(9,-4,4,8);c.restore()})}
+
+/* ---------------- Lab 8: Mars rover ---------------- */
+{const cv=$('#mrCv'),c=cv.getContext('2d'),K=2,RR=9;let M;
+ const say=s=>$('#mrSay').textContent=s,now=()=>performance.now()/1000;
+ function reset(){const d=+$('#mrW').value,rocks=[],start={x:34,y:180},goal={x:325,y:36};
+  for(let n=0;n<400&&rocks.length<11;n++){const r={x:rnd(20,340),y:rnd(15,200),r:rnd(8,17)};if(Math.hypot(r.x-start.x,r.y-start.y)<48+r.r||Math.hypot(r.x-goal.x,r.y-goal.y)<40+r.r)continue;if(rocks.some(o=>Math.hypot(o.x-r.x,o.y-r.y)<o.r+r.r+26))continue;rocks.push(r)}
+  M={d,rocks,goal,rv:{x:start.x,y:start.y,h:0},cur:null,q:[],fly:[],hist:[],crash:false,got:false,msg:'',t0:now()};say(d?`Orders take ${(d/2).toFixed(1)} s to arrive, and you see the rover as it was ${(d/2).toFixed(1)} s ago.`:'No delay: the rover obeys at once.')}
+ $('#mrW').addEventListener('change',reset);$('#mrRe').addEventListener('click',reset);
+ $('#mrCmd').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b||!M)return;M.fly.push({c:b.dataset.c,at:now()+M.d/2,sent:now()})});
+ const free=(rv)=>{let best=1e9;const hx=Math.cos(rv.h*Math.PI/180),hy=Math.sin(rv.h*Math.PI/180);for(const o of M.rocks){const dx=o.x-rv.x,dy=o.y-rv.y,along=dx*hx+dy*hy,side=Math.abs(-dx*hy+dy*hx);if(along>0&&side<o.r+RR)best=Math.min(best,along-Math.sqrt(Math.max(0,(o.r+RR)**2-side*side)))}return best};
+ function sim(dt){const T=now();M.fly=M.fly.filter(f=>{if(f.at<=T){if(f.c==='s'){M.q=[];M.cur=null}else M.q.push({c:f.c,left:f.c==='f'?20:30});return false}return true});
+  if(M.crash||M.got)return;if(!M.cur&&M.q.length){M.cur=M.q.shift();M.msg=''}const rv=M.rv,C=M.cur;
+  if(C){if(C.c==='f'){if($('#mrB').checked&&free(rv)<12){M.cur=null;M.q=[];M.msg='Rover: rock ahead, I stopped and dropped my orders.'}else{const s=Math.min(C.left,10*dt);rv.x+=Math.cos(rv.h*Math.PI/180)*s;rv.y+=Math.sin(rv.h*Math.PI/180)*s;C.left-=s}}
+   else{const s=Math.min(C.left,30*dt);rv.h+=C.c==='l'?-s:s;C.left-=s}if(C.left<=1e-6&&M.cur===C)M.cur=null}
+  rv.x=clamp(rv.x,RR,360-RR);rv.y=clamp(rv.y,RR,215-RR);
+  if(M.rocks.some(o=>Math.hypot(o.x-rv.x,o.y-rv.y)<o.r+RR-1)){M.crash=true;M.cur=null;M.q=[]}
+  if(Math.hypot(M.goal.x-rv.x,M.goal.y-rv.y)<16){M.got=true;M.cur=null;M.q=[]}}
+ function drawRover(s,ghost){c.save();c.translate(s.x*K,s.y*K);c.rotate(s.h*Math.PI/180);c.globalAlpha=ghost?.35:1;c.fillStyle='#2b2b30';[[-10,-13],[0,-13],[10,-13],[-10,13],[0,13],[10,13]].forEach(([x,y])=>{c.beginPath();c.arc(x*K/2*1.1,y*K/2*1.1,5,0,7);c.fill()});
+  c.fillStyle=ghost?'#fff':'#e8eefc';c.strokeStyle='#1d1a2b';c.lineWidth=2.5;rrect(c,-RR*K*.9,-RR*K*.7,RR*K*1.8,RR*K*1.4,5);c.fill();c.stroke();c.fillStyle='#1d3f8f';c.fillRect(RR*K*.35,-6,10,12);c.restore();c.globalAlpha=1}
+ addLoop(cv,(t,dt)=>{if(!M)reset();sim(Math.min(.1,dt/1000));const T=now();M.hist.push({t:T,x:M.rv.x,y:M.rv.y,h:M.rv.h,crash:M.crash,got:M.got,msg:M.msg});while(M.hist.length>2&&M.hist[1].t<T-M.d/2-.5)M.hist.shift();
+  let seen=M.hist[M.hist.length-1];if(M.d){for(let i=M.hist.length-1;i>=0;i--)if(M.hist[i].t<=T-M.d/2){seen=M.hist[i];break}if(seen.t>T-M.d/2)seen={...M.hist[0],x:M.hist[0].x,y:M.hist[0].y,h:M.hist[0].h,crash:false,got:false,msg:''}}
+  c.fillStyle='#c8794c';c.fillRect(0,0,720,430);c.fillStyle='#b86a40';for(let k=0;k<140;k++)c.fillRect((k*137)%720,(k*71)%430,3,3);
+  c.strokeStyle='#ffffff22';c.lineWidth=1;for(let x=0;x<=720;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,430);c.stroke()}for(let y=0;y<=430;y+=40){c.beginPath();c.moveTo(0,y);c.lineTo(720,y);c.stroke()}
+  for(const o of M.rocks){c.fillStyle='#6d4c3d';c.strokeStyle='#3b2a22';c.lineWidth=2.5;c.beginPath();c.arc(o.x*K,o.y*K,o.r*K,0,7);c.fill();c.stroke();c.fillStyle='#8a6450';c.beginPath();c.arc(o.x*K-o.r*.6,o.y*K-o.r*.6,o.r*K*.35,0,7);c.fill()}
+  c.fillStyle='#3fa7f5';c.strokeStyle='#0b1222';c.lineWidth=2.5;c.beginPath();c.moveTo(M.goal.x*K,M.goal.y*K-16);c.lineTo(M.goal.x*K+13,M.goal.y*K);c.lineTo(M.goal.x*K,M.goal.y*K+16);c.lineTo(M.goal.x*K-13,M.goal.y*K);c.closePath();c.fill();c.stroke();
+  if($('#mrX').checked&&M.d)drawRover(M.rv,true);drawRover(seen,false);
+  c.fillStyle='#0b1222cc';rrect(c,8,8,300,30,8);c.fill();c.fillStyle='#ffc93c';c.font='bold 14px Nunito,sans-serif';c.textAlign='left';c.fillText(M.d?`Picture from ${(M.d/2).toFixed(1)} s ago`:'Live picture',18,28);
+  c.fillStyle='#fff';c.fillRect(620,404,40,4);c.font='bold 12px Nunito,sans-serif';c.fillText('20 cm',620,422);
+  if(t-(M.ft||0)>150){M.ft=t;$('#mrFl').innerHTML=(M.fly.length?M.fly.map(f=>`<span style="--p:${Math.round(clamp((T-f.sent)/(f.at-f.sent||1),0,1)*100)}%">${{f:'⬆ forward',l:'↶ left',r:'↷ right',s:'⏹ stop'}[f.c]}: arrives in ${Math.max(0,f.at-T).toFixed(1)} s</span>`).join(''):'<span>No orders on the way.</span>')+(M.q.length||M.cur?`<span>Rover still has ${M.q.length+(M.cur?1:0)} order${M.q.length+(M.cur?1:0)>1?'s':''} to do</span>`:'');
+   if(seen.crash)say('Crash! The rover hit a rock.'+(M.d?' You are only seeing it now.':'')+' Press Restart.');else if(seen.got){say(M.d===8?'Sample collected on Mars ✓':'Sample collected. Now try it with the Mars delay.');if(M.d===8)labSolve('mars')}else if(seen.msg)say(seen.msg)}})}
+
+labScore();
+{const fromHash=()=>{const h=location.hash.replace('#lab-','');if(LABS.some(L=>L.k===h)){openLab(h);requestAnimationFrame(()=>$('#lab-'+h).scrollIntoView());return true}return false};
+ if(!fromHash())openLab('bits');addEventListener('hashchange',fromHash)}
 }</script>
 </body>
 </html>
