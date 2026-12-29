@@ -10,6 +10,13 @@ rings with NeoPixels, two OLED eyes, a time-of-flight or ultrasonic distance sen
 buttons. Designed in KiCad 9, parts chosen for hand
 soldering.
 
+## Workshop kit
+
+A robot club of 8 two-hour sessions for teens aged 14 and up, in French, English and Arabic: teasers, a mission
+book (also as an interactive page with animated labs), a facilitator guide and 20 s vertical videos.
+Online: [abourdim.github.io/workshop-diy-kits/neo-robot](https://abourdim.github.io/workshop-diy-kits/neo-robot/)
+(sources in [abourdim/workshop-diy-kits](https://github.com/abourdim/workshop-diy-kits/tree/main/neo-robot)).
+
 ## Status: v1 (checked 11 December 2026)
 
 - Schematic done: **ERC 0** (one intended error excluded: U1 pin 16 goes to GND through solder jumper JP1,
