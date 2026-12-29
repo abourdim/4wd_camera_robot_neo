@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wake up NEO</title>
 <meta name="claude:search" content="An illustrated, interactive guide for young makers (about 13) to the firmware of the NEO 4WD camera robot: how the program wakes the robot, how to install it, the control web page, driving, demos, lights, eyes and safety. Bright cartoon drawings, animations, a drive simulator, a turtle programming playground, a Simon game and a battery simulator.">
+<script>try{const l=localStorage.getItem('neo-fw-lang')||(navigator.language||'').slice(0,2).toLowerCase();if(l==='fr'||l==='ar')location.replace(l+'.html'+location.hash)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@600;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -61,6 +62,7 @@ svg{display:block;max-width:100%;height:auto}
 nav.scroll{position:sticky;top:0;z-index:20;display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px);background:var(--ink);scrollbar-width:thin}
 nav.scroll a{flex:none;color:var(--bg);text-decoration:none;padding:6px 12px;border-radius:999px;font-size:15px}
 nav.scroll a:hover,nav.scroll a.on{background:var(--sun);color:var(--ink)}
+.langs{display:flex;gap:2px;flex:none;margin-inline-start:6px;position:sticky;inset-inline-end:0;z-index:1;background:var(--ink);padding-inline-start:6px;box-shadow:-10px 0 10px var(--ink),120px 0 0 var(--ink)}html[dir=rtl] .langs{box-shadow:10px 0 10px var(--ink),-120px 0 0 var(--ink)}nav.scroll .langs a{font-weight:800;padding:6px 10px}nav.scroll .langs a[aria-current="page"]{background:#fff;color:var(--ink)}
 .kicker{display:inline-block;font:800 15px/1 "Baloo Bhaijaan 2",Nunito,sans-serif;background:var(--ink);color:var(--bg);border-radius:999px;padding:7px 14px 5px;margin-bottom:12px}
 .night .kicker{background:var(--sun);color:var(--ink)}
 /* stage for illustrations */
@@ -381,7 +383,7 @@ dl.gl dd{margin:2px 0 0;font-size:15.5px}
 .lab .i2cm span{font:700 13px ui-monospace,Menlo,monospace;border:1.5px solid #9fb0cf;border-radius:7px;padding:5px 8px;background:#fff;opacity:.35;transition:opacity .15s,background .15s}
 .lab .i2cm span.lit{opacity:1;background:#fff3c4;border-color:var(--ink)}
 .lab .say{font-weight:700;min-height:2.6em;margin:6px 0}
-.lab .lread{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;margin:10px 0;font-size:15px}
+.lab .lread{display:grid;grid-template-columns:fit-content(60%) minmax(0,1fr);gap:5px 14px;margin:10px 0;font-size:15px}
 .lab .lread dt{color:#4a5468;font-weight:700}.lread dd{margin:0;font:700 15px ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
 .lab .adcbar{position:relative;height:26px;border:2px solid var(--ink);border-radius:8px;background:#fff;margin:24px 0 4px}
 .lab .adcbar>div{height:100%;background:linear-gradient(90deg,#3fa7f5,#7b5cff);border-radius:5px 0 0 5px;width:0}
@@ -449,6 +451,7 @@ dl.gl dd{margin:2px 0 0;font-size:15.5px}
 <nav class="scroll" aria-label="Sections">
  <a href="#fw">Firmware</a><a href="#chips">Chips</a><a href="#deps">Who needs whom</a><a href="#wake">Wake up</a><a href="#install">Install</a><a href="#page">Web page</a><a href="#wheels">Wheel setup</a><a href="#drive">Drive</a><a href="#buttons">Buttons</a><a href="#demos">Demos</a><a href="#turtle">Turtle</a><a href="#simon">Simon</a><a href="#lights">Lights</a><a href="#eyes">Eyes</a><a href="#senses">Senses</a><a href="#safety">Safety</a><a href="#labs">Science lab</a><a href="#help">Help</a><a href="#words">Words</a>
  <a href="#" id="soundBtn" role="button" aria-pressed="true" style="margin-inline-start:auto">🔊 Sound on</a>
+ <span class="langs"><a href="index.html" data-lang="en" lang="en" aria-current="page">EN</a><a href="fr.html" data-lang="fr" lang="fr">FR</a><a href="ar.html" data-lang="ar" lang="ar">عربي</a></span>
 </nav>
 <main>
 
@@ -2385,6 +2388,8 @@ const txt=(p,x,y,cls,s)=>{const t=sv('text',{x,y,class:cls},p);t.textContent=s||
 labScore();
 {const fromHash=()=>{const h=location.hash.replace('#lab-','');if(LABS.some(L=>L.k===h)){openLab(h);requestAnimationFrame(()=>$('#lab-'+h).scrollIntoView());return true}return false};
  if(!fromHash())openLab('bits');addEventListener('hashchange',fromHash)}
+/* language switch: keep the section you are reading */
+$$('.langs a').forEach(a=>a.addEventListener('click',()=>{a.href=a.getAttribute('href').split('#')[0]+location.hash;try{localStorage.setItem('neo-fw-lang',a.dataset.lang)}catch(e){}}));
 }</script>
 </body>
 </html>
