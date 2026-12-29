@@ -68,7 +68,7 @@ Online: [abourdim.github.io/workshop-diy-kits/neo-robot](https://abourdim.github
 | `chassis/` | Laser-cut chassis: LightBurn file `chassis.lbrn2` and the latest outline `chassis27.svg` |
 | `chassis/iterations/` | Earlier outline iterations `chassis*.svg` (`chassis10.svg` is the one imported into the board) |
 | `chassis/holes/` | Hole and cut-out templates (3.6 mm, 7 mm, 25 × 50 mm, M3 pairs) |
-| `media/` | Robot videos (French, English, Arabic; 9:16 and 4:5) and the French teaser |
+| `media/` | The NEO teaser (43.5 s, music only) in French, English and Arabic, in 4:5 and 9:16, and its music. Made with `tools/neo_teaser/`. The videos of the 3 mm LED and mecanum version are in [4wd_camera_robot_leds](https://github.com/abourdim/4wd_camera_robot_leds); the NEO workshop videos (French, English, Arabic, 9:16, with voice) are on [the workshop kit](https://abourdim.github.io/workshop-diy-kits/neo-robot/) |
 | `archive/` | Old snapshots and leftovers: zip snapshots, the 6 Dec `v1/` copy, KiCad 5 `.pro` (not tracked by git) |
 
 ## Docs
