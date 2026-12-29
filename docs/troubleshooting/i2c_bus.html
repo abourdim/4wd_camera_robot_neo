@@ -1,0 +1,277 @@
+<!doctype html><html><head><meta charset="utf-8"><title>I²C bus does not work: review and troubleshooting</title><style>body{font-family:system-ui,sans-serif;max-width:960px;margin:2em auto;padding:0 1em;line-height:1.55;color:#222;background:#fafaf7}
+h1,h2,h3{line-height:1.25}h2{border-bottom:1px solid #ddd;padding-bottom:.2em;margin-top:1.6em}
+table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #ccc;padding:.3em .6em;vertical-align:top}th{background:#f1efe8;text-align:left}
+code{background:#f1efe8;padding:0 .25em;border-radius:3px}pre{background:#f1efe8;padding:.7em;overflow:auto;border-radius:6px}pre code{background:none;padding:0}
+a{color:#185fa5}img{max-width:100%}footer{margin-top:3em;font-size:.8em;color:#888}</style></head><body><h1 id="i2c-bus-does-not-work-review-and-troubleshooting">I²C bus does not work: review and troubleshooting</h1>
+<p>Opened 29 December 2026. <strong>Symptom:</strong> on the robot's web page, 🧰 Test → <strong>Missing parts</strong> lists every
+I²C chip (XL9535, PCA9685, ADS7830, PCA9546A, GY-521, distance sensor, OLEDs). When every chip is missing,
+the fault is on the shared SDA/SCL lines, not in one chip.</p>
+<p>See also <a href="../../kicad/README.html">../../kicad/README.md</a> (board) and
+<a href="../../firmware/README.html">../../firmware/README.md</a> (firmware).</p>
+<h2 id="1-design-review-no-error-found">1. Design review: no error found</h2>
+<p>The schematic was checked from a fresh netlist (<code>kicad-cli sch export netlist</code>, not the saved copy in
+<code>kicad/outputs/</code>), then the PCB and the firmware. Nothing in the design explains a dead bus.</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ESP32-CAM pins</td>
+<td>IO14 = SDA (U1 pin 3), IO15 = SCL (U1 pin 4). Same as the firmware (<code>sda: GPIO14</code>, <code>scl: GPIO15</code>)</td>
+</tr>
+<tr>
+<td>ESP32-CAM footprint</td>
+<td>Header order matches the AI-Thinker module. A module plugged in or footprinted the wrong way round would put its power pins on the wrong nets and would not start, so a module that boots is oriented right</td>
+</tr>
+<tr>
+<td>U7 ADS7830</td>
+<td>SCL pin 14, SDA pin 15, VDD pin 16. A0 = A1 = GND → <strong>0x48</strong></td>
+</tr>
+<tr>
+<td>U8 PCA9685</td>
+<td>SCL pin 26, SDA pin 27, VDD pin 28. A0–A5 = GND → <strong>0x40</strong>. /OE and EXTCLK to GND (correct). Also answers at <strong>0x70</strong> (All Call) at power-up: normal</td>
+</tr>
+<tr>
+<td>U9 XL9535</td>
+<td>SCL pin 22, SDA pin 23, VCC pin 24. A0–A2 = GND → <strong>0x20</strong>. /INT to IO13 with R5 10k pull-up</td>
+</tr>
+<tr>
+<td>U12 PCA9546A</td>
+<td>SCL pin 14, SDA pin 15, VDD pin 16. A0 = 3V3, A1 = A2 = GND → <strong>0x71</strong> (clear of the PCA9685 All Call 0x70). /RESET pulled up by R45 10k</td>
+</tr>
+<tr>
+<td>Pull-ups</td>
+<td>Main bus R3 (SDA) and R4 (SCL), 4.7k to 3V3. OLED channels R41–R44, 4.7k</td>
+</tr>
+<tr>
+<td>J12 GY-521</td>
+<td>VCC, GND, SCL, SDA, XDA, XCL, AD0 (= GND → <strong>0x68</strong>), INT. Matches the module</td>
+</tr>
+<tr>
+<td>J23 VL53L0X</td>
+<td>VIN, GND, SCL, SDA, GPIO1, XSHUT (XL9535 P11). Matches the module. <strong>0x29</strong></td>
+</tr>
+<tr>
+<td>J10/J11 OLEDs</td>
+<td>SDA, SCL, VCC, GND from pin 1. Right for modules marked <strong>GND-VCC-SCL-SDA</strong>, standing upside down (firmware <code>rotation: 180</code>)</td>
+</tr>
+<tr>
+<td>Address clashes</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Decoupling</td>
+<td>A 100 nF within 5 mm of each VDD pin: U7 C18 (3.2 mm), U8 C19 (3.7 mm), U9 C17 (4.7 mm), U12 C25 (2.9 mm)</td>
+</tr>
+<tr>
+<td>ERC</td>
+<td>Clean (only the planned JP1 exclusion)</td>
+</tr>
+<tr>
+<td>DRC with schematic parity</td>
+<td>0 unconnected pads, no shorts, no parity errors (29 December 2026)</td>
+</tr>
+<tr>
+<td>Firmware</td>
+<td>The camera has its own bus (<code>cam_i2c</code>, IO26/IO27), separate from <code>bus_main</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-likely-causes-on-the-built-board">2. Likely causes on the built board</h2>
+<ol>
+<li><strong>Solder bridge on a TSSOP chip (most likely).</strong> On all four chips SDA sits next to the supply pin and SCL
+   next to a ground pin, 0.65 mm apart. One bridge stops the whole bus:</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>Chip</th>
+<th>SDA next to VDD</th>
+<th>SCL next to GND</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U7 ADS7830</td>
+<td>pins 15 and 16</td>
+<td>pins 14 and 13 (A1)</td>
+</tr>
+<tr>
+<td>U8 PCA9685</td>
+<td>pins 27 and 28</td>
+<td>pins 26 and 25 (EXTCLK)</td>
+</tr>
+<tr>
+<td>U9 XL9535</td>
+<td>pins 23 and 24</td>
+<td>pins 22 and 21 (A0)</td>
+</tr>
+<tr>
+<td>U12 PCA9546A</td>
+<td>pins 15 and 16</td>
+<td>pins 14 and 13 (A2)</td>
+</tr>
+</tbody>
+</table>
+<ol start="2">
+<li><strong>A plug-in module reversed, or with another pin order.</strong> A module with no power, or power the wrong way,
+   pulls SDA and SCL down through its protection diodes.
+   - The GY-521 (J12) and VL53L0X (J23) sit in single-row sockets and can go in backwards.
+   - Some 0.96" OLEDs are marked VCC-GND-SCL-SDA. In J10/J11 they get reverse power. They sit behind the
+     PCA9546A, so the bus can work for a moment and fail when the firmware opens their channel.</li>
+<li><strong>A microSD card in the ESP32-CAM.</strong> IO14 and IO15 are also wired to the card slot. Keep it empty.</li>
+<li><strong>A bad contact between the ESP32-CAM and its sockets,</strong> or a dry joint on the IO14/IO15 socket pins.</li>
+<li><strong>R3 or R4 missing or badly soldered.</strong></li>
+</ol>
+<h2 id="3-getting-debug-information">3. Getting debug information</h2>
+<h3 id="without-a-cable-the-web-page">Without a cable: the web page</h3>
+<p>Open http://neo-robot.local, group 🧰 Test, line <strong>Missing parts</strong>:</p>
+<ul>
+<li>every chip listed: the whole bus is down (section 2)</li>
+<li>only some listed: the bus works; look at those chips (soldering, address pins)</li>
+</ul>
+<p>The page's live log shows only new messages. The bus scan runs at boot, so it does not appear there.</p>
+<h3 id="without-a-cable-full-log-over-wi-fi">Without a cable: full log over Wi-Fi</h3>
+<pre><code class="language-bash">cd firmware &amp;&amp; ./launch.sh robot logs
+</code></pre>
+<p>Answer <strong>yes</strong> to "Over Wi-Fi?". When the log connects, ESPHome prints its setup report again, including the
+boot scan (<code>Results from bus scanning</code>) and any <code>SDA is held LOW</code> / <code>SCL is held LOW</code> recovery warnings. If
+<code>neo-robot.local</code> does not resolve, give the address:</p>
+<pre><code class="language-bash">cd firmware &amp;&amp; ROBOT_IP=192.168.1.42 ./launch.sh robot logs
+</code></pre>
+<h3 id="with-the-cable-in-j4">With the cable in J4</h3>
+<p>Same command, answer <strong>no</strong> to "Over Wi-Fi?", then pick the serial port.</p>
+<h3 id="power-while-testing">Power while testing</h3>
+<p>With the push button SW2, the board stays on only when the firmware turns on the power hold through the XL9535
+(P07), over I²C. With a dead bus it switches off as soon as the button is released. Use the slide switch SW3
+while testing.</p>
+<h2 id="4-finding-the-fault-step-by-step">4. Finding the fault, step by step</h2>
+<h3 id="step-1-unplug-the-modules">Step 1: unplug the modules</h3>
+<ol>
+<li>Power off.</li>
+<li>Unplug both OLEDs, the GY-521 and the VL53L0X. Take out any microSD card.</li>
+<li>Power on and read <strong>Missing parts</strong> again.</li>
+</ol>
+<p>If XL9535, PCA9685, ADS7830 and PCA9546A are no longer listed, one of the modules was pulling the bus down.
+Plug them back one at a time, restarting after each one. If all chips are still missing, go on.</p>
+<h3 id="step-2-sda-and-scl-voltages-power-on">Step 2: SDA and SCL voltages, power on</h3>
+<p>Measure against GND, at the ESP32-CAM socket (IO14 = SDA, IO15 = SCL) or at J12 (pin 3 SCL, pin 4 SDA).</p>
+<table>
+<thead>
+<tr>
+<th>Reading</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A line at <strong>0 V</strong></td>
+<td>Held down: SCL bridged to its ground neighbour (section 2 table), or a damaged chip</td>
+</tr>
+<tr>
+<td>A line <strong>between 0.5 and 2.5 V</strong></td>
+<td>A fight on the line: a part powered the wrong way, or a short through a chip</td>
+</tr>
+<tr>
+<td>Both at <strong>3.3 V</strong></td>
+<td>The lines are free: do step 3 and step 4</td>
+</tr>
+</tbody>
+</table>
+<h3 id="step-3-resistance-checks-power-off">Step 3: resistance checks, power off</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Normal</th>
+<th>Fault</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDA to +3V3</td>
+<td>about 4.7 kΩ (R3)</td>
+<td>about 0 Ω: SDA bridged to the VDD pin next to it</td>
+</tr>
+<tr>
+<td>SCL to +3V3</td>
+<td>about 4.7 kΩ (R4)</td>
+<td>open: R4 missing or badly soldered</td>
+</tr>
+<tr>
+<td>SCL to GND</td>
+<td>high</td>
+<td>about 0 Ω: SCL bridged to the ground pin next to it</td>
+</tr>
+<tr>
+<td>SDA to SCL</td>
+<td>high</td>
+<td>about 0 Ω: SDA and SCL bridged together</td>
+</tr>
+</tbody>
+</table>
+<h3 id="step-4-esp32-cam-contacts">Step 4: ESP32-CAM contacts</h3>
+<p>From the IO14 pin on the module itself (not the socket) to U9 pin 23, and from IO15 to U9 pin 22: both should
+read about 0 Ω. Otherwise the socket contact or its solder joint is bad.</p>
+<h3 id="step-5-look">Step 5: look</h3>
+<p>With a magnifier, check the pin pairs in the section 2 table on U7, U8, U9 and U12.</p>
+<h2 id="5-expected-bus-scan">5. Expected bus scan</h2>
+<p>With every chip fitted and the modules in:</p>
+<table>
+<thead>
+<tr>
+<th>Address</th>
+<th>Part</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0x20</td>
+<td>U9 XL9535</td>
+</tr>
+<tr>
+<td>0x29</td>
+<td>VL53L0X (J23)</td>
+</tr>
+<tr>
+<td>0x40</td>
+<td>U8 PCA9685</td>
+</tr>
+<tr>
+<td>0x48</td>
+<td>U7 ADS7830</td>
+</tr>
+<tr>
+<td>0x68</td>
+<td>GY-521 (J12)</td>
+</tr>
+<tr>
+<td>0x70</td>
+<td>U8 PCA9685 All Call (normal, until the firmware turns it off)</td>
+</tr>
+<tr>
+<td>0x71</td>
+<td>U12 PCA9546A</td>
+</tr>
+</tbody>
+</table>
+<p>The two OLEDs (0x3C) sit behind the PCA9546A and appear only when a channel is open.</p>
+<h2 id="6-log">6. Log</h2>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>29 December 2026</td>
+<td>Design review: no error found (section 1). Web page: <strong>Missing parts</strong> lists all chips. Next: step 1</td>
+</tr>
+</tbody>
+</table><footer>Generated from i2c_bus.md by kicad/scripts/md2html.py. Edit the .md file, then run the script again.</footer></body></html>

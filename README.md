@@ -60,6 +60,7 @@ Online: [abourdim.github.io/workshop-diy-kits/neo-robot](https://abourdim.github
 | `kicad/svg/` | SVG exports of board layers and LightBurn parts |
 | `kicad/adapters/` | Add-on boards: `adapter_c3_supermini/` (ESP32-C3 SuperMini plug-in adapter), `adapter_sr04_riser/` and `adapter_vl53l0x_riser/` (risers that lift the HC-SR04P and the VL53L0X above the OLEDs) |
 | `docs/` | [To do before selling](docs/todo.md) |
+| `docs/troubleshooting/` | [I²C bus does not work](docs/troubleshooting/i2c_bus.md): design review, debug info, step-by-step checks |
 | `docs/design/` | [Spec](docs/design/4wd_camera_robot_spec.html), [enhancements](docs/design/enhancements.md), [two-cell battery study](docs/design/battery_2cell_study.md), [ESP32-C3 SuperMini study](docs/design/esp32c3_supermini_study.md), hardware explainers, LED ring channel map |
 | `docs/ordering/` | [Order and cost](docs/ordering/order_and_cost.html), [LCSC cart for 5 robots](docs/ordering/lcsc_cart_5_robots.html), [LCSC order after the last order](docs/ordering/lcsc_order_after_last_order.html) |
 | `docs/videos/` | Video scripts (promo, kit, makers, Facebook) in French, English and Arabic |
