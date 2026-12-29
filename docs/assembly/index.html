@@ -112,6 +112,7 @@ ul.c li::before{background:#e9b949;border-radius:2px}
     <h1 id="h1">NEO board assembly</h1>
     <p class="sub" id="hsub">4WD camera robot, board v1 · hand soldering, top side first · drawn from the KiCad board</p>
     <p class="sub"><a id="kidl" href="enfants.html" style="color:inherit;font-weight:700"></a></p>
+    <p class="sub"><a id="fwl" href="../firmware/index.html" style="color:inherit;font-weight:700"></a></p>
   </div>
   <div class="top">
     <div class="seg" id="lang" aria-label="Language"><button data-v="en">EN</button><button data-v="fr">FR</button><button data-v="ar" lang="ar">عربي</button></div>
@@ -691,6 +692,9 @@ function applyLang(l) {
   $('lang').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.v === lang));
   document.title = T('title'); $('h1').textContent = T('title'); $('hsub').textContent = T('sub');
   $('kidl').textContent = {en: 'Version for young makers (14+), with missions and animated pictures →', fr: 'Version pour les jeunes makers (dès 14 ans), en missions et images animées →', ar: 'نسخة للصانعين الصغار (من 14 سنة)، بالمهام والصور المتحركة ←'}[lang];
+  $('fwl').textContent = {en: 'Board finished? Wake it up: the firmware guide, with 8 science labs →', fr: 'Carte terminée ? Réveille-la : le guide du firmware, avec 8 labos de sciences →', ar: 'انتهت اللوحة؟ أيقِظها: دليل البرنامج الثابت مع 8 مختبرات علمية ←'}[lang];
+  $('fwl').href = '../firmware/' + {en: 'index.html', fr: 'fr.html', ar: 'ar.html'}[lang];
+  $('fwl').onclick = () => { try { localStorage.setItem('neo-fw-lang', lang) } catch (e) {} };
   $('play').textContent = T(playing ? 'pause' : 'play'); $('tipbtn').textContent = T('tips');
   const lb = {val: 'values', ref: 'refs', '': 'none', follow: 'follow', all: 'whole'};
   document.querySelectorAll('#lab button, #cam button').forEach(b => b.textContent = T(lb[b.dataset.v]));
