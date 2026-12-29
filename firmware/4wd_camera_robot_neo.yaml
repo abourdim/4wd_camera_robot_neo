@@ -9,6 +9,7 @@
 #   neo_robot.h    driving, safety, demos, what the buttons do
 #   neo_lights.h   24 NeoPixels        neo_eyes.h   the eyes      neo_ui.h   the two screens
 #   neo_vision.h   camera picture      neo_games.h  Turtle, Morse, Simon
+#   neo_apps.h     the 26 apps of the Apps page (http://neo-robot.local/neo/), page in neo_apps_page.h
 #
 # Pins (from 4wd_camera_robot_neo.kicad_pcb)
 #   IO14 / IO15  I2C (400 kHz): XL9535 0x20, PCA9685 0x40, ADS7830 0x48, GY-521 0x68,
@@ -43,6 +44,8 @@ esphome:
     - neo_lights.h
     - neo_robot.h
     - neo_ui.h
+    - neo_apps_page.h
+    - neo_apps.h
   on_boot:
     # Right after the I2C bus: motors off, keep the power on (SW2), eyes behind the I2C switch
     - priority: 950
@@ -59,6 +62,7 @@ esphome:
             neo::ui::info.big = id(f_big);
             neo::robot.last_use = millis();
             neo::robot.happy_until = millis() + 5000;
+            neo::apps::begin();
             id(boot_done) = true;
             id(battery_test_boot).execute();
         - rtttl.play: "boot:d=16,o=6,b=200:c,e,g,c7"
@@ -170,7 +174,7 @@ font:
   - file: "gfonts://Roboto@700"
     id: f_big
     size: 50
-    glyphs: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
+    glyphs: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "-", ".", "%"]   # the apps show - . %
 
 display:
   # Both answer at 0x3C, behind the I2C switch (see on_boot). "left" = the robot's own left.
@@ -330,6 +334,14 @@ interval:
             c.perform();
           }
           if (ask.prod_test) { ask.prod_test = false; id(prod_test).execute(); }
+          // from the apps: the motor test bench and the car lights change the robot's own settings
+          if (ask.motor_start >= 0) { auto c = id(motor_start).make_call(); c.set_value(ask.motor_start); c.perform(); ask.motor_start = -1; }
+          if (ask.invert >= 0) {
+            switch_::Switch *inv[4] = {id(inv_fl), id(inv_fr), id(inv_rl), id(inv_rr)};
+            inv[ask.invert]->toggle();
+            ask.invert = -1;
+          }
+          if (ask.headlights >= 0) { if (ask.headlights) id(headlights).turn_on(); else id(headlights).turn_off(); ask.headlights = -1; }
           if (ask.stopped) {
             ask.stopped = false;
             if (id(num_drive_x).state != 0) id(num_drive_x).publish_state(0);
@@ -383,7 +395,7 @@ interval:
           const uint32_t now = millis();
           if (!left) {
             const int s = ui::screen(now);
-            if (s == ui::EYES || s == ui::BYE) {
+            if (s == ui::EYES || s == ui::BYE || s == ui::APP) {
               float sx = 0, sy = 0;
               const bool steer = robot.look(now, sx, sy);
               eyes::animate(robot.mood(now), steer, sx, sy, now);
@@ -1335,7 +1347,7 @@ sensor:
     i2c_id: bus_main
     address: 0x29
     update_interval: never                # see the interval above
-    on_raw_value: [lambda: "id(tof_waiting) = false;"]
+    on_raw_value: [lambda: "id(tof_waiting) = false; neo::robot.range_seq++;"]
   - { platform: template, id: s_battery, name: "Battery", icon: mdi:battery, unit_of_measurement: "%", accuracy_decimals: 0, update_interval: never, web_server: { sorting_group_id: g_sense, sorting_weight: 2 } }
   - { platform: template, id: s_vsys, name: "System voltage", icon: mdi:flash, unit_of_measurement: "V", accuracy_decimals: 2, update_interval: never, web_server: { sorting_group_id: g_sense, sorting_weight: 3 } }
   - { platform: template, id: s_distance, name: "Distance", icon: mdi:ruler, unit_of_measurement: "cm", accuracy_decimals: 0, update_interval: never, web_server: { sorting_group_id: g_sense, sorting_weight: 4 } }
@@ -1400,6 +1412,7 @@ esp32_camera:
           if (vision::submit(image.data, image.length, vision::JOB_PHOTO, false)) id(photo_pending) = false;
           return;
         }
+        if (apps::on_frame(image.data, image.length)) return;   // an app of the Apps page uses the camera
         const bool max_power = robot.demo == D_MAX;
         const bool want_vf = id(vf_switch).state || max_power;
         const bool want_track = robot.demo == D_FOLLOW || (id(eyes_switch).state && id(eyes_follow).state && robot.standing());

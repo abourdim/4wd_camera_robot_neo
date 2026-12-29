@@ -32,7 +32,7 @@ struct Scene {                                    // filled by the robot before 
   int mode = AUTO;
   float l = 0, r = 0;                             // wheel speeds -1 .. 1
   float turn = 0;                                 // -1 left .. 1 right
-  bool braking = false, dark = false, headlights = false;
+  bool braking = false, dark = false, headlights = false, hazard = false;
   bool link = false, link_lost = false, low_batt = false, fallen = false, busy = false;
   float distance = NAN;                           // cm
   uint32_t bump_ms[4] = {0, 0, 0, 0};             // last hit, by ring
@@ -40,7 +40,7 @@ struct Scene {                                    // filled by the robot before 
   float brightness = 0.5f;                        // slider, 0..1
   int max_ma = 500;                               // limit for all LEDs together
   // special effects that cover everything
-  enum Cover : uint8_t { NONE, FLASH, COUNTDOWN, SIREN, MORSE, SIMON, GAUGE, HUE, SOS, TEST, FULL } cover = NONE;
+  enum Cover : uint8_t { NONE, FLASH, COUNTDOWN, SIREN, MORSE, SIMON, GAUGE, HUE, SOS, TEST, FULL, APP } cover = NONE;
   float value = 0;                                // meaning depends on the cover
   int lit = -1;
 };
@@ -67,6 +67,7 @@ static const Rgb BLACK{0, 0, 0}, WHITE{1, 1, 1}, RED{1, 0, 0}, GREEN{0, 1, 0}, B
 static const Rgb SIMON_COL[4] = {{0, 1, 0}, {1, 0, 0}, {1, 0.75f, 0}, {0, 0.2f, 1}};
 
 static Rgb buf[24];
+static Rgb app_px[24];                            // drawn by the running app (neo_apps.h), cover APP
 inline void all(Rgb c) { for (auto &p : buf) p = c; }
 inline void ring(int r, Rgb c) { for (int i = 0; i < 6; i++) buf[r * 6 + i] = c; }
 inline void put(int r, int spot, Rgb c) { buf[px(r, spot)] = c; }
@@ -99,7 +100,10 @@ inline void draw_auto(const Scene &s, uint32_t now) {
   if (s.braking) {
     for (int r : {(int) R_RL, (int) R_RR}) { put(r, REAR, RED); put(r, LEFT, RED); put(r, RIGHT, RED); }
   }
-  if (fabsf(s.turn) > 0.3f && moving) {           // turn signals on the outer side
+  if (s.hazard) {                                 // hazard lights: all four sides blink together
+    const bool on = (now / 320) % 2 == 0;
+    for (int r = 0; r < 4; r++) put(r, r == R_FL || r == R_RL ? LEFT : RIGHT, on ? AMBER : BLACK);
+  } else if (fabsf(s.turn) > 0.3f && moving) {    // turn signals on the outer side
     const bool on = (now / 320) % 2 == 0;
     const int a = s.turn > 0 ? R_FR : R_FL, b = s.turn > 0 ? R_RR : R_RL, side = s.turn > 0 ? RIGHT : LEFT;
     put(a, side, on ? AMBER : BLACK);
@@ -230,6 +234,7 @@ inline void draw_cover(const Scene &s, uint32_t now) {
     }
     case Scene::HUE: all(s.value < 0 ? dim(BLUE, 0.1f) : hsv(s.value, 1, 1)); break;
     case Scene::SOS: all((now % 700) < 350 ? RED : BLACK); break;
+    case Scene::APP: for (int i = 0; i < 24; i++) buf[i] = app_px[i]; break;
     case Scene::TEST: {                           // value = seconds since the start
       const int k = (int) s.value;
       all(k == 0 ? RED : k == 1 ? GREEN : k == 2 ? BLUE : WHITE);

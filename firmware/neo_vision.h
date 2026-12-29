@@ -145,7 +145,7 @@ inline bool viewfinder_pixel(int x, int y) { return bit_at(vf_bits, x, y); }
 // Decoding + dithering takes 60-200 ms. Doing it in on_image stalls the main
 // loop (OLED, motors, web page), so frames are copied and decoded by a task
 // on core 0. The main loop only picks up the results.
-enum JobKind : uint8_t { JOB_TRACK = 0, JOB_VIEWFINDER, JOB_PHOTO };
+enum JobKind : uint8_t { JOB_TRACK = 0, JOB_VIEWFINDER, JOB_PHOTO, JOB_ANALYSE };
 static uint8_t *job_buf = nullptr;
 static size_t job_cap = 0, job_len = 0;
 static bool job_still = false;
@@ -155,11 +155,50 @@ static volatile bool vf_new = false;           // a new viewfinder picture is re
 static volatile bool photo_done = false;       // the photo booth picture is ready
 static TaskHandle_t job_task = nullptr;
 
+// ------------------------------------------------------------------ for the apps (neo_apps.h)
+// JOB_ANALYSE decodes at 1/4 scale (80 x 60) and measures two things:
+//   line : where the dark (or light) tape is, in a band across the bottom third of the picture
+//   colour : the average colour of the 20 x 20 square in the middle
+// The motion grid above runs too: track_strength is the part of the picture that changed.
+static volatile uint32_t ana_seq = 0;            // counts the analysed frames
+static int line_thr_user = 0;                    // 0 = automatic threshold
+static bool line_dark = true;                    // a dark line on a light floor
+static float line_cx = NAN;                      // 0 .. ana_w, NAN = no line seen
+static int line_thr = 0, ana_w = 80, ana_h = 60;
+static float col_r = 0, col_g = 0, col_b = 0;    // 0 .. 255
+
+inline void rgb_at(const uint16_t *p, int &r, int &g, int &b) {
+  r = (*p >> 11) << 3; g = ((*p >> 5) & 0x3F) << 2; b = (*p & 0x1F) << 3;
+}
+inline void analyse(int w, int h) {
+  int r, g, b;
+  long sr = 0, sg = 0, sb = 0, n = 0;
+  for (int y = h / 2 - 10; y < h / 2 + 10; y++)
+    for (int x = w / 2 - 10; x < w / 2 + 10; x++) { rgb_at(vf_rgb + y * w + x, r, g, b); sr += r; sg += g; sb += b; n++; }
+  col_r = (float) sr / n; col_g = (float) sg / n; col_b = (float) sb / n;
+  const int y0 = h * 2 / 3, y1 = h - 2;
+  long sum = 0; n = 0;
+  for (int y = y0; y < y1; y++)
+    for (int x = 0; x < w; x++) { rgb_at(vf_rgb + y * w + x, r, g, b); sum += (r * 77 + g * 150 + b * 29) >> 8; n++; }
+  const int mean = n ? (int) (sum / n) : 128;
+  line_thr = line_thr_user ? line_thr_user : line_dark ? mean * 6 / 10 : (mean * 14 / 10 > 255 ? 255 : mean * 14 / 10);
+  long sx = 0, cnt = 0;
+  for (int y = y0; y < y1; y++)
+    for (int x = 0; x < w; x++) {
+      rgb_at(vf_rgb + y * w + x, r, g, b);
+      const int v = (r * 77 + g * 150 + b * 29) >> 8;
+      if (line_dark ? v < line_thr : v > line_thr) { sx += x; cnt++; }
+    }
+  line_cx = cnt > n / 50 && cnt < n * 6 / 10 ? (float) sx / cnt : NAN;   // a few pixels = noise, most = no line
+  ana_w = w; ana_h = h;
+}
+
 inline void job_loop(void *) {
   for (;;) {
     ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     const JobKind kind = job_kind;
-    const bool ok = decode_gray(job_buf, job_len, job_still && kind != JOB_PHOTO, millis(), kind != JOB_TRACK);
+    const bool ok = decode_gray(job_buf, job_len, job_still && kind != JOB_PHOTO, millis(), kind != JOB_TRACK && kind != JOB_ANALYSE);
+    if (ok && kind == JOB_ANALYSE) { analyse(SRC_W / 2, SRC_H / 2); ana_seq = ana_seq + 1; }
     if (ok && kind == JOB_VIEWFINDER) { dither(vf_bits); vf_valid = true; vf_new = true; }
     if (ok && kind == JOB_PHOTO) { dither(photo_bits); photo_valid = true; }
     if (kind == JOB_PHOTO) photo_done = true;    // also on failure, so the booth goes on

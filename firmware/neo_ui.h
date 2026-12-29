@@ -26,12 +26,26 @@ struct Info {                                     // filled by the YAML
 };
 static Info info;
 
-enum Screen : int { EYES, INFO, VIEWFINDER, CLOCK, PHOTO, MORSE, SIMON, TEST, POWER, CHOOSE, BYE };
+// What an app of the Apps page shows (neo_apps.h): one panel per screen.
+// panel[0] is the screen on the left when you look at the robot: read first, so it gets the main value.
+struct Panel {
+  enum Kind : uint8_t { EYES, TEXT, BIG, LEVEL, BARS } kind = EYES;
+  std::string line[4];                            // TEXT: four lines
+  std::string big, caption;                       // BIG: a number (digits, - . %) and a word under it
+  float pitch = 0, roll = 0;                      // LEVEL: a bubble level, degrees
+  float bar[4] = {0, 0, 0, 0}, bar_max = 1;       // BARS: four bars
+  const char *bar_names = "FL FR RL RR";
+};
+static Panel panel[2];
+static bool app_screen = false;                   // the running app shows its panels
+
+enum Screen : int { EYES, INFO, VIEWFINDER, CLOCK, PHOTO, MORSE, SIMON, TEST, POWER, CHOOSE, BYE, APP };
 
 inline Screen screen(uint32_t now) {
   const Robot &b = robot;
   if (b.going_off) return BYE;
   if (now < info.test_until) return TEST;
+  if (b.app_on && app_screen) return APP;
   if (b.photo > -2) return PHOTO;
   if (b.next_demo != 0) return CHOOSE;
   if (b.demo == D_MAX) return POWER;
@@ -52,6 +66,46 @@ inline void bits(Display &it, const uint8_t *b) {
 }
 inline void line(Display &it, int n, const std::string &s) { it.print(0, n * 16, info.small, s.c_str()); }
 
+inline void draw_panel(Display &it, const Panel &p, int side, uint32_t now) {
+  const int W = it.get_width(), H = it.get_height();
+  char t[24];
+  switch (p.kind) {
+    case Panel::EYES: eyes::draw(it, side, robot.mood(now), now); break;
+    case Panel::TEXT: for (int k = 0; k < 4; k++) line(it, k, p.line[k]); break;
+    case Panel::BIG:
+      it.print(W / 2, 24, info.big, COLOR_ON, TextAlign::CENTER, p.big.c_str());
+      it.print(W / 2, H, info.small, COLOR_ON, TextAlign::BOTTOM_CENTER, p.caption.c_str());
+      break;
+    case Panel::LEVEL: {                          // bubble: it moves to the high side, like a real one
+      const int cx = W / 2, cy = H / 2, R = H / 2 - 2;
+      it.circle(cx, cy, R);
+      it.circle(cx, cy, 6);
+      it.line(cx - R, cy, cx - 8, cy);
+      it.line(cx + 8, cy, cx + R, cy);
+      const float k = R / 15.0f;                  // 15 degrees reach the edge
+      const int bx = cx + (int) clampf(-p.roll * k, -R + 5, R - 5), by = cy + (int) clampf(-p.pitch * k, -R + 5, R - 5);
+      it.filled_circle(bx, by, 5);
+      snprintf(t, sizeof(t), "%+.1f", p.pitch);
+      it.print(0, 0, info.small, t);
+      snprintf(t, sizeof(t), "%+.1f", p.roll);
+      it.print(W, H, info.small, COLOR_ON, TextAlign::BOTTOM_RIGHT, t);
+      break;
+    }
+    case Panel::BARS: {
+      const int bw = W / 4, top = 14, bottom = H - 15;
+      for (int i = 0; i < 4; i++) {
+        const int h = (int) ((bottom - top) * clampf(p.bar[i] / (p.bar_max > 0 ? p.bar_max : 1), 0, 1));
+        it.filled_rectangle(i * bw + 4, bottom - h, bw - 8, h);
+        snprintf(t, sizeof(t), "%d", (int) p.bar[i]);
+        it.print(i * bw + bw / 2, 0, info.small, COLOR_ON, TextAlign::TOP_CENTER, t);
+        snprintf(t, sizeof(t), "%.2s", p.bar_names + 3 * i);
+        it.print(i * bw + bw / 2, H, info.small, COLOR_ON, TextAlign::BOTTOM_CENTER, t);
+      }
+      break;
+    }
+  }
+}
+
 inline void draw(Display &it, int side) {
   const uint32_t now = millis();
   const Robot &b = robot;
@@ -59,6 +113,7 @@ inline void draw(Display &it, int side) {
   char t[40];
   switch (screen(now)) {
     case EYES: eyes::draw(it, side, b.mood(now), now); break;
+    case APP: draw_panel(it, panel[side < 0 ? 0 : 1], side, now); break;
     case BYE:
       if (now - b.going_off < 900) eyes::draw(it, side, eyes::SLEEPY, now);
       else if (side < 0) it.print(W / 2, H / 2, info.small, COLOR_ON, TextAlign::CENTER, b.message.c_str());

@@ -1,4 +1,5 @@
 // drive.js - "🎮 Drive pad" for the NEO robot's web page (web_server js_include).
+// Also the "🔬 Apps" button: the 26 apps of neo_apps.h (page /neo/, French, English, Arabic), full screen.
 //
 // A full-screen pad: camera, touch joystick, keyboard (arrows or WASD, space = stop), phone tilt,
 // horn, lights, demos, and what the robot measures. One request at a time goes to the "Joystick"
@@ -32,6 +33,13 @@
   .dp-row button,.dp-row select{min-height:44px;padding:0 14px;border:0;border-radius:10px;font:600 15px system-ui;background:#333;color:#eee;cursor:pointer}
   .dp-row button.act{background:#2e7d32}
   #dp-stop{background:#c62828}
+  #ap-btn{position:fixed;right:16px;bottom:76px;z-index:9998;padding:14px 18px;border:0;border-radius:28px;
+    background:#ffd400;color:#111;font:600 16px system-ui;box-shadow:0 4px 14px #0005;cursor:pointer}
+  #ap{position:fixed;inset:0;z-index:10000;background:#ececec;display:none}
+  #ap.on{display:block}
+  #ap iframe{border:0;width:100%;height:100%}
+  #ap-close{position:fixed;left:10px;bottom:10px;z-index:10001;padding:10px 14px;border:0;border-radius:20px;
+    background:#333;color:#fff;font:600 14px system-ui;cursor:pointer;opacity:.85}
   #dp-hint{opacity:.7;font-size:13px;text-align:center;max-width:480px}
   #bd{max-width:540px;margin:12px auto 4px;padding:10px 12px 12px;border-radius:14px;background:#f2f4f7;
     color:#222;font:600 14px system-ui;box-shadow:0 1px 4px #0002}
@@ -69,6 +77,22 @@
     try { side = localStorage.getItem("bd-side") || ""; } catch (e) {}
     show(side);
     bd.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => show(b.dataset.s)));
+
+    // ---- the Apps page, full screen over this one. Closing it ends the app (back to "home").
+    const abtn = document.createElement("button");
+    abtn.id = "ap-btn";
+    abtn.textContent = "\u{1F52C} Apps";
+    document.body.appendChild(abtn);
+    const ap = document.createElement("div");
+    ap.id = "ap";
+    ap.innerHTML = `<iframe title="Apps"></iframe><button id="ap-close">\u{2715} Robot page</button>`;
+    document.body.appendChild(ap);
+    abtn.addEventListener("click", () => { ap.querySelector("iframe").src = "/neo/"; ap.classList.add("on"); });
+    ap.querySelector("#ap-close").addEventListener("click", () => {
+      ap.classList.remove("on");
+      ap.querySelector("iframe").src = "about:blank";
+      fetch("/neo/app?id=home").catch(() => {});
+    });
 
     const btn = document.createElement("button");
     btn.id = "dp-btn";

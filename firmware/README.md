@@ -54,6 +54,39 @@ four notes. With the slide switch **SW3**, the firmware never touches the power 
 
 Also: photo booth, peekaboo, eyes that follow motion, Morse key and sender, clock on the two screens.
 
+## Apps 🔬
+
+The **🔬 Apps** button (above the Drive pad) opens 26 apps for learning, in French, English or Arabic. The page is
+also at `http://neo-robot.local/neo/`. Each app says what it does and what it teaches, shows its values live, and
+most can download their measurements as a CSV file for a spreadsheet. The big **STOP** button stops the app and the
+wheels. The demos above stay as they are.
+
+| | Apps |
+|---|---|
+| **Control** | 1 Video driving · 2 Telemetry dashboard (every sensor live) · 3 Status screens · 4 Car lights · 5 Emergency stop (measures the reaction time) |
+| **Measuring lab** | 6 Distance sensor test (against a ruler, on different materials) · 7 Light logger · 8 Inclinometer · 9 Wi-Fi signal map · 10 Motor test bench · 11 Speed test · 12 Battery endurance |
+| **Autonomy** | 13 Obstacle avoidance · 14 Parking assistant · 15 Straight line (with and without the gyro) · 16 Precise turns · 17 Radar scan · 18 Follow a target · 19 Line follower (camera) · 20 Colour-card commands (camera) |
+| **Security** | 21 Intrusion guard (photo + siren) · 22 Lift and fall alarm · 23 Collision log · 24 Timelapse |
+| **Programming** | 25 Record and replay · 26 Waypoint mission (`forward 50`, `turn 90`, `wait 2`… in French or English) |
+
+- An app keeps the safety rules of the robot (falls, low battery, wheels in the air) but not the obstacle brake:
+  avoidance, parking and following do their own. Apps that drive towards a wall stop at their set distance.
+- Photos (timelapse, guard) stay in the robot's memory, 20 at most, and are lost when it switches off: the microSD
+  pins are used by the board.
+- Settings that the apps change (wheel directions, *Wheels start turning at*, headlights) are the robot's own
+  settings, so they are kept.
+- Closing the Apps page, driving with the Drive pad, or starting a demo ends the running app.
+
+**Not yet tried on a real robot.** To check on the first one, in `neo_apps.h`:
+- how the GY-521 is mounted (`IMU_FWD`, `IMU_LEFT`, `IMU_UP`): in the Inclinometer, the nose up must give a
+  positive angle, the left side up a positive roll;
+- that the XL9535 interrupt reaches IO13: without it, the Emergency stop app shows `--` for the reaction time
+  (the stop itself still works);
+- the line follower and colour cards: the thresholds depend on the floor and the light.
+
+To try the page without a robot: copy the HTML between the two `NEOHTML` markers of `neo_apps_page.h` into a file
+and open it in a browser with `?demo` at the end of the address. It then answers with made-up values.
+
 ## Safety
 
 - Motors are off at start, and stop when no command arrives for 1 s or the connection drops.
@@ -98,7 +131,8 @@ from 1.5 kHz to 50 Hz, and the motors run a little rougher. Leave it off without
 | `neo_robot.h` | Driving, safety, demos |
 | `neo_lights.h`, `neo_eyes.h`, `neo_ui.h` | NeoPixels, eyes, screens |
 | `neo_vision.h`, `neo_games.h` | Camera picture; Turtle, Morse, Simon |
-| `drive.js` | The 🎮 Drive pad |
+| `neo_apps.h`, `neo_apps_page.h` | The 26 apps and their page |
+| `drive.js` | The 🎮 Drive pad and the 🔬 Apps button |
 | `launch.sh` | Everything from the command line |
 | `*_test.*` | The board tests |
 

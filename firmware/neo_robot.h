@@ -55,6 +55,9 @@ struct Ask {                     // requests to the YAML, taken once
   int speed = -1;                // percent
   bool photo = false, lights_next = false, prod_test = false, sleep = false, stopped = false;
   std::string turtle;            // status line
+  int motor_start = -1;          // percent, from the motor test bench app
+  int invert = -1;               // wheel whose "reversed" switch the motor test bench flips
+  int headlights = -1;           // 0 / 1, from the car lights app
 };
 static Ask ask;
 
@@ -78,6 +81,24 @@ class Robot {
   int next_demo = 0;             // being chosen with USER1
   uint32_t choose_ms = 0;
   uint32_t dizzy_until = 0, happy_until = 0, surprised_until = 0, last_use = 0, test_t0 = 0, going_off = 0;
+  uint32_t range_seq = 0;        // counts the distance readings (the YAML counts the VL53L0X ones)
+
+  // ---- the apps of the Apps page (neo_apps.h). While one runs (app_on), it drives the wheels itself:
+  // no obstacle braking, bumper blocking or gyro straight line here, the app does what it teaches.
+  bool app_on = false;
+  bool app_joy = false;           // the app is driven with the joystick
+  bool app_catch_stop = false;    // stop() is an event for the app (emergency stop app), not the end of it
+  bool app_stop_event = false;
+  float app_l = 0, app_r = 0;     // left and right wheels, -1 .. 1
+  bool app_wheels = false, app_raw = false;   // one value per wheel; raw = without the start lift
+  float app_w[4] = {0, 0, 0, 0};
+  bool app_lights = false;        // the app draws the NeoPixels (lights::app_px)
+  bool app_hazard = false;
+  bool app_cam = false;           // the app needs camera frames
+  int app_mood = -1;              // eyes, -1 = as usual
+  float app_tone = 0;             // buzzer, Hz
+  void (*app_tick)(uint32_t now, float dt) = nullptr;
+  void (*app_end)() = nullptr;    // a person took over: back to the apps' home
 
   void begin(I2CBus *bus) {
     gpio_reset_pin(GPIO_NUM_4);
@@ -88,11 +109,13 @@ class Robot {
   // ---------------------------------------------------------------- commands
   void drive(float nx, float ny) {               // from a person: a demo gives way
     if (demo != D_OFF && (nx != 0 || ny != 0)) { ask.demo = D_OFF; end_demo_(); }
+    if (app_on && !app_joy && (nx != 0 || ny != 0) && app_end) app_end();   // so does an app
     go_(nx, ny);
     if (nx != 0 || ny != 0) last_use = clock_();
   }
   void stop() {
     if (demo != D_OFF) { ask.demo = D_OFF; end_demo_(); }
+    if (app_on) { if (app_catch_stop) app_stop_event = true; else if (app_end) app_end(); }
     go_(0, 0);
     test_wheel_ = -1;
     gesture_ = 0;
@@ -114,6 +137,7 @@ class Robot {
     const uint32_t now = clock_();
     if (d == demo) return;
     end_demo_();
+    if (d != D_OFF && app_on && app_end) app_end();   // a demo and an app never run together
     ask.demo = -1;                               // a "stop" from a moment ago must not end the new demo
     demo = d;
     state = 0;
@@ -148,7 +172,7 @@ class Robot {
     if (slot_ % 2 == 0) board.read_imu(l == 0 && r == 0 && now - stopped_ms_ > 800);
     if (slot_ % 3 == 0) board.read_adc();
     const bool sonar = cfg.sensor == 2 || (cfg.sensor == 0 && !tof_ok);
-    if (sonar && slot_ % 5 == 0) board.read_sonar(now);
+    if (sonar && slot_ % 5 == 0) { board.read_sonar(now); range_seq++; }
     distance = sonar ? board.sonar_cm : tof_cm;
 
     buttons_(now);
@@ -156,6 +180,7 @@ class Robot {
     motion_(now);
     morse_(now);
     if (demo != D_OFF && !going_off) demo_(now);
+    if (app_tick != nullptr && !going_off) app_tick(now, dt);
     steer_(now, dt);
     servos_(now, dt);
     scene_(now);
@@ -169,12 +194,13 @@ class Robot {
   int percent() const { return Board::percent(rest_v_); }
   bool battery_known() const { return !std::isnan(rest_v_) && rest_v_ > 2.5f; }
   uint32_t demo_ms() const { return clock_() - start_; }
-  bool camera_wanted() const { return demo == D_GUARD || demo == D_FOLLOW || demo == D_MAX; }
+  bool camera_wanted() const { return demo == D_GUARD || demo == D_FOLLOW || demo == D_MAX || (app_on && app_cam); }
 
   // what the eyes show
   int mood(uint32_t now) const {
     using namespace eyes;
     if (going_off) return SLEEPY;
+    if (app_on && app_mood >= 0) return app_mood;
     if (cfg.eyes_mood >= 0) return cfg.eyes_mood;
     if (now < dizzy_until || fallen) return DIZZY;
     if (alarm(now)) return ANGRY;
@@ -335,7 +361,7 @@ class Robot {
     if (board.v_sys < 3.25f) { if (empty_ms_ == 0) empty_ms_ = now; } else empty_ms_ = 0;
     if (empty_ms_ != 0 && now - empty_ms_ > 10000) { empty = true; switch_off(now, "Battery empty"); }
     // nobody plays with it: save the battery
-    if (cfg.idle_off_min > 0 && demo == D_OFF && standing() && now - last_use > (uint32_t) (cfg.idle_off_min * 60000))
+    if (cfg.idle_off_min > 0 && demo == D_OFF && standing() && now - last_use > (uint32_t) (cfg.idle_off_min * 60000))   // busy apps touch last_use
       switch_off(now, "Asleep");
   }
 
@@ -391,8 +417,9 @@ class Robot {
   void steer_(uint32_t now, float dt) {
     if ((x != 0 || y != 0) && now - cmd_ms_ > (uint32_t) (cfg.timeout_s * 1000)) {
       ESP_LOGI(TAG, "No command for %.1f s: stop", cfg.timeout_s);
-      stop();
+      if (app_on) go_(0, 0); else stop();        // an app goes on, only the joystick is let go
     }
+    if (app_on && test_wheel_ < 0) { app_steer_(now, dt); return; }
     float cx = x, cy = y;
     if (fallen || going_off || (low_batt && demo != D_MAX)) cx = cy = 0;
     const bool rough = demo == D_SUMO || demo == D_MAX;      // these are meant to touch things
@@ -442,6 +469,39 @@ class Robot {
     const float v[4] = {l, r, l, r};             // FL FR RL RR
     for (int i = 0; i < 4; i++) board.wheel((Wheel) i, duty_(v[i]) * (cfg.invert[i] ? -1 : 1));
   }
+  // An app drives: its wheel values go to the motors, only the robot's own safety stays (fallen, switching
+  // off, battery low). The same acceleration ramp and motor voltage limit as for driving by hand.
+  void app_steer_(uint32_t now, float dt) {
+    const bool hold = fallen || going_off || (low_batt && demo != D_MAX);
+    blocked = false;
+    holding_ = false;
+    const bool was = !standing();
+    if (app_wheels) {                            // one value per wheel (motor test bench)
+      float m = 0;
+      for (float v : app_w) m = fmaxf(m, fabsf(v));
+      l = r = hold ? 0 : m;                      // standing() must know: the gyro calibrates only at rest
+      if (was && standing()) stopped_ms_ = now;
+      if (!standing()) {
+        const float vs = board.v_sys > 2.8f ? board.v_sys : 4.1f, lim = clampf(cfg.motor_volts / vs, 0.3f, 1);
+        for (int i = 0; i < 4; i++) {
+          const float v = clampf(app_w[i], -1, 1), d = app_raw ? v * lim : duty_(v);
+          board.wheel((Wheel) i, d * (cfg.invert[i] ? -1 : 1));
+        }
+        return;
+      }
+    } else {
+      l = ramp_(l, hold ? 0 : clampf(app_l, -1, 1), dt * 2.5f);
+      r = ramp_(r, hold ? 0 : clampf(app_r, -1, 1), dt * 2.5f);
+      if (was && standing()) stopped_ms_ = now;
+      if (!standing()) {
+        const float v[4] = {l, r, l, r};         // FL FR RL RR
+        for (int i = 0; i < 4; i++) board.wheel((Wheel) i, duty_(v[i]) * (cfg.invert[i] ? -1 : 1));
+        return;
+      }
+    }
+    if (now - stopped_ms_ < 600 && stopped_ms_ != 0) board.brake(); else board.coast();
+  }
+
   // The motors are 3 V types on a 3.4 to 4.8 V rail: limit their average voltage, so the speed is
   // also the same with a full and a half empty battery.
   float duty_(float v) const {
@@ -721,6 +781,8 @@ class Robot {
     auto &s = lights::scene;
     using S = lights::Scene;
     s.mode = demo == D_DANCE ? (int) lights::PARTY : demo == D_THEREMIN ? (int) lights::RADAR : cfg.lights;
+    if (app_on) s.mode = lights::AUTO;           // the apps use the car lights, or draw their own
+    s.hazard = app_on && app_hazard;
     s.l = l; s.r = r;
     s.turn = x;
     s.braking = standing() && stopped_ms_ != 0 && now - stopped_ms_ < 700;
@@ -730,7 +792,7 @@ class Robot {
     if (d == s.dark) dark_ms_ = now; else if (now - dark_ms_ > 3000) s.dark = d;
     s.headlights = cfg.headlights;
     s.link = link; s.link_lost = link_lost; s.low_batt = low_batt; s.fallen = fallen;
-    s.busy = demo != D_OFF;
+    s.busy = demo != D_OFF || app_on;
     s.distance = distance;
     for (int i = 0; i < 4; i++) s.bump_ms[i] = bump_ms_[i];
     s.cover = S::NONE;
@@ -740,6 +802,7 @@ class Robot {
     else if (photo == 0) s.cover = S::FLASH;
     else if (test_t0 != 0 && now - test_t0 < 2800) { s.cover = S::TEST; s.value = (now - test_t0) / 700; }
     else if (fallen) s.cover = S::SOS;
+    else if (app_on && app_lights) s.cover = S::APP;
     else if (demo == D_MAX) s.cover = S::FULL;
     else if (alarm(now)) s.cover = S::SIREN;
     else if (morse::sending_index >= 0) { s.cover = S::MORSE; s.value = morse_on_; }
@@ -749,6 +812,7 @@ class Robot {
     else if (now < 6000 && battery_known()) { s.cover = S::GAUGE; s.value = percent() / 100.0f; }
   }
   void tone_(uint32_t now) {
+    if (app_on) { tone_hz = app_tone; return; }
     if (morse::sending_index >= 0) tone_hz = morse_on_ ? 750 : 0;
     else if (cfg.morse_key && demo == D_OFF) tone_hz = u2_ ? 750 : 0;
     else if (demo == D_SIMON) tone_hz = simon::beep_hz;

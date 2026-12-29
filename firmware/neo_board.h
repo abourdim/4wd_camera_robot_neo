@@ -79,6 +79,7 @@ class Board {
   float yaw = 0, yaw_rate = 0;                   // degrees, degrees/s
   float tilt = 0;                                // degrees away from the position at power-on
   float jerk = 0;                                // |acceleration| - 1 g
+  float accel_g = 1;                             // |acceleration| in g (1 = lying still)
   bool imu_ready = false;                        // calibrated (robot stood still for 1 s)
 
   // ---- HC-SR04P
@@ -204,6 +205,7 @@ class Board {
     }
     const float len = sqrtf(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
     jerk = fabsf(len - 1);
+    accel_g = len;
     if (len < 0.2f) return;
     // where is up? (slow filter, so bumps do not count)
     const float k = imu_ready ? 0.05f : 0.3f;
@@ -234,6 +236,9 @@ class Board {
     yaw += yaw_rate * dt;
     tilt = acosf(clampf(dot / (n * sqrtf(hn) + 1e-6f), -1, 1)) * 57.2958f;
   }
+
+  // Where "up" is, in the module's own axes (slow filter, length about 1). The apps turn it into pitch and roll.
+  float up(int i) const { return up_[i]; }
 
   // ---------------------------------------------------------------- HC-SR04P: TRIG on XL9535 P05, ECHO on IO4
   // Waits for the echo, at most 14 ms (about 2 m).
