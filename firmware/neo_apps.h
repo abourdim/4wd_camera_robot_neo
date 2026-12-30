@@ -46,8 +46,11 @@ using esphome::web_server_idf::AsyncWebHandler;
 using esphome::web_server_idf::AsyncWebServerRequest;
 using lights::Rgb;
 
-// How the GY-521 is mounted (TO CHECK on the first robot): which of its axes points forward, left, up.
-static const int IMU_FWD = 0, IMU_LEFT = 1, IMU_UP = 2;
+// How the GY-521 is mounted. "Up" is measured when the robot starts standing level, so the module may lie flat or
+// stand on edge. "Forward" is a guess (TO CHECK on the first robot): the sensor axis IMU_X, or IMU_Z if X points up.
+// If the inclinometer shows a negative angle with the nose up, set IMU_FLIP to -1.
+static const int IMU_X = 0, IMU_Z = 2, IMU_FLIP = 1;
+enum Axis { IMU_FWD, IMU_LEFT, IMU_UP };            // axes of the robot, for up()
 static const gpio_num_t PIN_IO_INT = GPIO_NUM_13;   // XL9535 interrupt (any input changed)
 
 static std::recursive_mutex lock_;
@@ -103,16 +106,28 @@ struct Log {
   }
   int size() const { return n; }
   float get(int i, int c) const { return d[((start + i) % cap) * 4 + c]; }
-  std::string csv() const {
-    std::lock_guard<std::recursive_mutex> g(lock_);
-    std::string s = head + "\n";
-    char b[20];
-    for (int i = 0; i < n; i++)
-      for (int c = 0; c < cols; c++) {
-        snprintf(b, sizeof(b), "%.3g%c", get(i, c), c + 1 < cols ? ',' : '\n');
-        s += b;
-      }
-    return s;
+  // The table as text, in PSRAM (up to 70 kB: too much for the internal memory). Free it with heap_caps_free.
+  // The rows are copied first, so the robot's loop never waits for the slow part.
+  char *csv(size_t &len) const {
+    len = 0;
+    float *rows = nullptr;
+    int nr = 0, nc = 1;
+    std::string h;
+    {
+      std::lock_guard<std::recursive_mutex> g(lock_);
+      nr = n; nc = cols; h = head;
+      if (nr > 0) rows = (float *) heap_caps_malloc(nr * nc * sizeof(float), MALLOC_CAP_SPIRAM);
+      if (rows == nullptr) nr = 0;
+      for (int i = 0; i < nr; i++) for (int c = 0; c < nc; c++) rows[i * nc + c] = get(i, c);
+    }
+    const size_t cap = h.size() + 2 + (size_t) nr * nc * 14;   // -1.23456e-05 and a comma
+    char *out = (char *) heap_caps_malloc(cap, MALLOC_CAP_SPIRAM);
+    if (out != nullptr) {
+      len = snprintf(out, cap, "%s\n", h.c_str());
+      for (int i = 0; i < nr * nc; i++) len += snprintf(out + len, cap - len, "%.6g%c", rows[i], (i + 1) % nc ? ',' : '\n');
+    }
+    if (rows != nullptr) heap_caps_free(rows);
+    return out;
   }
 };
 static Log tab;
@@ -143,6 +158,16 @@ struct Saved { float cmps = 60; float pitch0 = 0, roll0 = 0; };   // speed at 10
 static Saved saved;
 static esphome::ESPPreferenceObject pref;
 inline void save() { pref.save(&saved); }
+// The battery test usually ends with the robot off, and the table is lost then: its result stays in flash
+struct LastRun { float minutes = -1, volts = 0; };
+static LastRun last_run;
+static esphome::ESPPreferenceObject run_pref;
+inline void save_run(float minutes, float volts) {
+  last_run.minutes = minutes;
+  last_run.volts = volts;
+  run_pref.save(&last_run);
+  esphome::global_preferences->sync();
+}
 
 // ------------------------------------------------------------------ what the robot measures, for the apps
 inline Board &board() { return robot.board; }
@@ -151,7 +176,22 @@ inline bool range_ok() { return robot.tof_ok || robot.board.sonar_seen; }
 inline const char *range_name() { return cfg.sensor != 2 && robot.tof_ok ? "VL53L0X" : robot.board.sonar_seen ? "HC-SR04P" : "none"; }
 inline bool gyro_ok() { return robot.board.imu_ready; }
 inline float heading() { return robot.board.yaw; }             // degrees, + = turned left
-inline float up(int axis) { return robot.board.up(axis); }
+// Part of gravity along one axis of the robot (level: 0, 0, 1)
+inline float up(Axis axis) {
+  const Board &b = robot.board;
+  float u[3] = {b.home(0), b.home(1), b.home(2)};
+  const float n = sqrtf(u[0] * u[0] + u[1] * u[1] + u[2] * u[2]);
+  if (n < 0.1f) { u[0] = u[1] = 0; u[2] = 1; } else for (float &c : u) c /= n;   // not calibrated yet
+  const int a = fabsf(u[IMU_X]) < 0.8f ? IMU_X : IMU_Z;
+  float f[3] = {0, 0, 0};
+  f[a] = IMU_FLIP;
+  float dot = f[a] * u[a], fn = 0;
+  for (int i = 0; i < 3; i++) { f[i] -= dot * u[i]; fn += f[i] * f[i]; }          // level part of that axis
+  for (float &c : f) c /= sqrtf(fn);
+  const float l[3] = {u[1] * f[2] - u[2] * f[1], u[2] * f[0] - u[0] * f[2], u[0] * f[1] - u[1] * f[0]};
+  const float *v = axis == IMU_UP ? u : axis == IMU_FWD ? f : l;
+  return b.up(0) * v[0] + b.up(1) * v[1] + b.up(2) * v[2];
+}
 inline float pitch() { return atan2f(up(IMU_FWD), up(IMU_UP)) * 57.2958f - saved.pitch0; }   // + = nose up
 inline float roll() { return atan2f(up(IMU_LEFT), up(IMU_UP)) * 57.2958f - saved.roll0; }    // + = left side up
 inline float battery() { return robot.board.v_bat > 2.5f ? robot.board.v_bat : robot.board.v_sys; }
@@ -161,6 +201,7 @@ inline int rssi() {
   return r < 0 && r > -120 ? r : 0;
 }
 static uint32_t now_ms = 0;                        // time of this tick
+static volatile uint32_t page_ms = 0;              // last request of the Apps page (written by the web server)
 
 // ------------------------------------------------------------------ what the apps do with the robot
 inline void drive(float l, float r) { robot.app_l = l; robot.app_r = r; robot.app_wheels = false; }
@@ -229,13 +270,13 @@ struct HeadingHold {
 struct Turner {
   float target = 0, start = 0, err = 0, kp = 0.012f;
   bool active = false;
-  uint32_t ok_since = 0, began = 0;
-  void begin(float delta) { start = heading(); target = start + delta; active = true; ok_since = 0; began = now_ms; }
+  uint32_t ok_since = 0, began = 0, limit = 0;
+  void begin(float delta) { start = heading(); target = start + delta; active = true; ok_since = 0; began = now_ms; limit = 4000 + (uint32_t) (fabsf(delta) * 25); }
   float turned() const { return heading() - start; }
   bool step() {                                    // true when finished
     if (!active) return true;
     err = target - heading();
-    if (!gyro_ok() || now_ms - began > 6000) { stop_wheels(); active = false; return true; }   // give up
+    if (!gyro_ok() || now_ms - began > limit) { stop_wheels(); active = false; return true; }   // give up
     if (fabsf(err) < 2.5f && fabsf(robot.board.yaw_rate) < 15) {
       stop_wheels();
       if (ok_since == 0) ok_since = now_ms;
@@ -255,6 +296,7 @@ class NeoApp {
  public:
   const char *id;
   bool joy = false, cam = false;
+  bool carry = false;                              // made to be carried or tipped: a tilt is no accident
   explicit NeoApp(const char *i) : id(i) {}
   virtual ~NeoApp() {}
   virtual void start() {}
@@ -263,6 +305,7 @@ class NeoApp {
   virtual void cmd(const std::string &k, const std::string &v) {}
   virtual void telemetry(Json &j) {}
   virtual bool busy() const { return false; }      // runs on its own: no switching off for "unused"
+  virtual bool unattended() const { return false; }  // may turn the wheels while no phone is watching
 };
 inline float num(const std::string &v) { return strtof(v.c_str(), nullptr); }
 inline int inum(const std::string &v) { return (int) lroundf(num(v)); }
@@ -288,7 +331,7 @@ class DriveApp : public NeoApp {
 class TelemetryApp : public NeoApp {
   uint32_t t0 = 0, tl = 0;
  public:
-  TelemetryApp() : NeoApp("telemetry") {}
+  TelemetryApp() : NeoApp("telemetry") { carry = true; }
   void start() override { tab.begin("t,mm,pitch,roll", 4, 600); t0 = now_ms; tl = 0; }
   void loop() override {
     if (now_ms - tl >= 200) { tl = now_ms; tab.add((now_ms - t0) / 1000.0f, dist_mm(), pitch(), roll()); }   // 2 minutes
@@ -314,7 +357,7 @@ class StatusApp : public NeoApp {
   bool auto_ = true;
   uint32_t turned_ = 0;
  public:
-  StatusApp() : NeoApp("status") {}
+  StatusApp() : NeoApp("status") { carry = true; }
   void start() override { turned_ = now_ms; }
   void loop() override {
     if (auto_ && now_ms - turned_ > 4000) { page_ = (page_ + 1) % 4; turned_ = now_ms; }
@@ -414,7 +457,7 @@ class DistLab : public NeoApp {
   int buf_[N], n_ = 0, head_ = 0, seen_ = 0, missing_ = 0;
   uint32_t seq_ = 0;
  public:
-  DistLab() : NeoApp("distlab") {}
+  DistLab() : NeoApp("distlab") { carry = true; }
   void start() override { n_ = head_ = seen_ = missing_ = 0; seq_ = robot.range_seq; if (!range_ok()) note = "nosensor"; }
   void loop() override {
     if (robot.range_seq != seq_) {                 // a new reading
@@ -445,7 +488,7 @@ class LightLog : public NeoApp {
   int every_ = 2;
   uint32_t t0_ = 0, last_ = 0;
  public:
-  LightLog() : NeoApp("lightlog") {}
+  LightLog() : NeoApp("lightlog") { carry = true; }
   void start() override { tab.begin("t,light", 2, 900); t0_ = now_ms; last_ = 0; lights_own(true); px_clear(); }
   bool busy() const override { return true; }
   void loop() override {
@@ -466,7 +509,7 @@ class Incline : public NeoApp {
   uint32_t tb_ = 0;
   bool level() const { return fabsf(pitch()) < 0.5f && fabsf(roll()) < 0.5f; }
  public:
-  Incline() : NeoApp("incline") {}
+  Incline() : NeoApp("incline") { carry = true; }
   void start() override { lights_own(true); px_clear(); }
   void loop() override {
     Panel &p = main_panel();
@@ -489,7 +532,7 @@ class WifiMap : public NeoApp {
   int samples_ = 0;
   uint32_t t_ = 0;
  public:
-  WifiMap() : NeoApp("wifimap") {}
+  WifiMap() : NeoApp("wifimap") { carry = true; }
   void start() override { tab.begin("cell,rssi", 2, 100); avg_ = 0; samples_ = 0; lights_own(true); px_clear(); }
   void loop() override {
     const int r = rssi();
@@ -616,9 +659,12 @@ class SpeedTest : public NeoApp {
 class Endurance : public NeoApp {
   bool run_ = false;
   int load_ = 0, every_ = 10;                      // load: 0 idle, 1 lights, 2 motors (wheels in the air)
-  uint32_t t0_ = 0, last_ = 0;
+  uint32_t t0_ = 0, last_ = 0, kept_ = 0;
+  void keep() { kept_ = now_ms; save_run((now_ms - t0_) / 60000.0f, battery()); }
  public:
   Endurance() : NeoApp("battery") {}
+  void stop() override { if (run_) { keep(); run_ = false; } }
+  bool unattended() const override { return true; }   // hours long, with the wheels in the air
   void start() override { run_ = false; tab.begin("min,volts,pct", 3, 720); lights_own(true); px_clear(); }
   bool busy() const override { return run_; }
   void loop() override {
@@ -627,7 +673,9 @@ class Endurance : public NeoApp {
       bumper_latch = load_ != 2;
       if (load_ == 2) drive(0.5f, 0.5f); else stop_wheels();
       if (now_ms - last_ >= (uint32_t) every_ * 1000) { last_ = now_ms; tab.add((now_ms - t0_) / 60000.0f, battery(), robot.percent()); }
+      if (now_ms - kept_ > 600000) keep();         // every 10 minutes, in case the power goes at once
       if (!robot.board.on_usb && (robot.low_batt || robot.board.v_sys < 3.43f)) {
+        keep();
         run_ = false;
         stop_wheels();
         px_clear();
@@ -641,11 +689,13 @@ class Endurance : public NeoApp {
   void cmd(const std::string &k, const std::string &v) override {
     if (k == "load" && !run_) load_ = clampi(inum(v), 0, 2);
     if (k == "int") every_ = clampi(inum(v), 5, 300);
-    if (k == "go") { tab.clear(); t0_ = last_ = now_ms; tab.add(0, battery(), robot.percent()); run_ = true; }
-    if (k == "halt") { run_ = false; stop_wheels(); px_clear(); }
+    if (k == "go") { tab.clear(); t0_ = last_ = kept_ = now_ms; tab.add(0, battery(), robot.percent()); run_ = true; }
+    if (k == "halt") { stop(); stop_wheels(); px_clear(); }
   }
   void telemetry(Json &j) override {
-    j.boolean("run", run_).integer("load", load_).integer("int", every_).num("min", run_ ? (now_ms - t0_) / 60000.0f : 0, 1);
+    char b[32] = "--";
+    if (last_run.minutes >= 0) snprintf(b, sizeof(b), "%.0f min, %.2f V", last_run.minutes, last_run.volts);
+    j.str("last", b).boolean("run", run_).integer("load", load_).integer("int", every_).num("min", run_ ? (now_ms - t0_) / 60000.0f : 0, 1);
   }
 };
 
@@ -697,7 +747,8 @@ class Avoid : public NeoApp {
     px_fronts(st_ == GO ? lights::GREEN : st_ == IDLE ? lights::BLACK : lights::AMBER);
   }
   void cmd(const std::string &k, const std::string &v) override {
-    if (k == "go" && range_ok()) { turns_ = 0; go(); }
+    if (k == "go" && !gyro_ok()) note = "nogyro";     // it could not look left and right
+    else if (k == "go" && range_ok()) { note = ""; turns_ = 0; go(); }
     if (k == "halt") st_ = IDLE;
     if (k == "dist") dist_ = clampi(inum(v), 10, 80) * 10;
     if (k == "speed") speed_ = clampf(num(v) / 100, 0.25f, 0.8f);
@@ -828,6 +879,8 @@ class Turns : public NeoApp {
     show_text(side_panel(), "TURNS", fmt("asked %.0f", asked_), std::isnan(got_) ? "" : fmt("got %.1f", got_));
   }
   void cmd(const std::string &k, const std::string &v) override {
+    if ((k == "turn" || k == "square") && !gyro_ok()) { note = "nogyro"; return; }
+    if (k == "turn" || k == "square") note = "";
     if (k == "turn") { asked_ = clampf(num(v), -180, 180); got_ = NAN; turner_.begin(asked_); st_ = TURN; }
     if (k == "kp") turner_.kp = clampf(num(v) / 1000, 0.002f, 0.05f);
     if (k == "square") {
@@ -879,7 +932,8 @@ class Radar : public NeoApp {
   }
   void cmd(const std::string &k, const std::string &v) override {
     if (k == "step") step_ = clampi(inum(v), 10, 45);
-    if (k == "go" && range_ok()) { tab.clear(); steps_ = 360 / step_; done_ = 0; angle_ = 0; sum_ = cnt_ = 0; t_ = now_ms; st_ = WAIT; }
+    if (k == "go" && !gyro_ok()) note = "nogyro";
+    else if (k == "go" && range_ok()) { note = ""; tab.clear(); steps_ = 360 / step_; done_ = 0; angle_ = 0; sum_ = cnt_ = 0; t_ = now_ms; st_ = WAIT; }
     if (k == "halt") st_ = IDLE;
   }
   void telemetry(Json &j) override {
@@ -1055,7 +1109,7 @@ class Guard : public NeoApp {
     photo_wanted = true;
   }
  public:
-  Guard() : NeoApp("guard") { cam = true; }
+  Guard() : NeoApp("guard") { cam = carry = true; }
   void start() override { st_ = OFF; lights_own(true); if (!robot.camera_ok) note = "nocam"; }
   void stop() override { siren = false; }
   bool busy() const override { return st_ != OFF; }
@@ -1106,7 +1160,7 @@ class LiftAlarm : public NeoApp {
   float p0_ = 0, r0_ = 0, tilt_ = 0;
   uint32_t over_ = 0, t0_ = 0, tl_ = 0;
  public:
-  LiftAlarm() : NeoApp("lift") {}
+  LiftAlarm() : NeoApp("lift") { carry = true; }
   void start() override { armed_ = alarm_ = false; tab.begin("t,g", 2, 600); t0_ = now_ms; lights_own(true); if (!gyro_ok()) note = "nogyro"; }
   void stop() override { siren = false; }
   bool busy() const override { return armed_; }
@@ -1184,7 +1238,7 @@ class Timelapse : public NeoApp {
   int every_ = 10;
   uint32_t next_ = 0, kept_ = 0, flash_until_ = 0;
  public:
-  Timelapse() : NeoApp("timelapse") { cam = true; }
+  Timelapse() : NeoApp("timelapse") { cam = carry = true; }
   void start() override { run_ = false; kept_ = photo_ms; lights_own(true); if (!robot.camera_ok) note = "nocam"; }
   bool busy() const override { return run_; }
   void loop() override {
@@ -1344,7 +1398,7 @@ class Mission : public NeoApp {
           if (board().rear_hit()) { fail("bumper"); break; }
           if (now_ms - t0_ >= dur_) { stop_wheels(); next(); } else hold_.drive(-speed_);
           break;
-        case 'L': case 'R': if (turner_.step()) next(); break;
+        case 'L': case 'R': if (!gyro_ok()) fail("nogyro"); else if (turner_.step()) next(); break;
         case 'W': stop_wheels(); if (now_ms - t0_ >= s.val * 1000) next(); break;
       }
     }
@@ -1355,6 +1409,9 @@ class Mission : public NeoApp {
   }
   void cmd(const std::string &k, const std::string &v) override {
     if (k == "prog") { st_ = IDLE; if (!parse(v)) st_ = FAIL; }
+    if (k == "run" && n_ && st_ != RUN && !gyro_ok())   // without the gyro a turn would be skipped: say so instead
+      for (int i = 0; i < n_; i++)
+        if (steps_[i].op == 'L' || steps_[i].op == 'R') { st_ = FAIL; error_ = "nogyro"; err_line_ = steps_[i].line; return; }
     if (k == "run" && n_ && st_ != RUN) { cur_ = -1; speed_ = 0.5f; st_ = RUN; bumper_latch = false; next(); }
     if (k == "halt") { st_ = IDLE; stop_wheels(); }
   }
@@ -1393,6 +1450,7 @@ inline void switch_to(NeoApp *a) {
   tab.begin("t", 1, 4);
   robot.app_joy = a->joy;
   robot.app_cam = a->cam;
+  robot.app_carry = a->carry;
   robot.app_on = a != home;
   if (robot.app_on && robot.demo != D_OFF) { robot.set_demo(D_OFF); ask.demo = D_OFF; }
   cur = a;
@@ -1413,8 +1471,13 @@ static std::string state_json = "{}";
 
 inline void handle(const Msg &m) {
   cmd_us = m.us;
+  robot.last_use = now_ms;                         // someone uses the robot
   if (m.k == "@app") { if (!switch_to(m.v)) switch_to(home); return; }
-  if (m.k == "@stop") { if (cur != nullptr && strcmp(cur->id, "estop") == 0) cur->cmd("phone", ""); else estop("phone"); robot.drive(0, 0); return; }
+  if (m.k == "@stop") {
+    if (cur != nullptr && strcmp(cur->id, "estop") == 0) cur->cmd("phone", ""); else if (robot.app_on) { estop("phone"); robot.drive(0, 0); }
+    else robot.stop();                              // no app: the button stops a demo and hand driving too
+    return;
+  }
   if (m.k == "@clear") { es.clear(); return; }
   if (cur != nullptr) cur->cmd(m.k, m.v);
 }
@@ -1458,12 +1521,18 @@ inline void tick(uint32_t now, float dt) {
     // safety, before the app moves: kept until Release
     const float fwd = robot.app_wheels ? 0 : (robot.app_l + robot.app_r) / 2;
     if (bumper_latch && ((fwd > 0.05f && board().front_hit()) || (fwd < -0.05f && board().rear_hit()))) estop("bumper");
-    if (gyro_ok() && board().tilt > 45) estop("tilt");
+    if (!cur->carry && gyro_ok() && board().tilt > 45) estop("tilt");
     if (robot.low_batt) estop("battery");
     if (robot.app_stop_event && strcmp(cur->id, "estop") != 0) { robot.app_stop_event = false; estop("button"); }
     cur->loop();
+    // The page asks for news 4 times a second. Silence = phone locked, out of range or page closed: no wheels
+    // without someone who can press STOP.
+    const bool watched = (int32_t) (now - page_ms) < 3000;
+    bool rolling = robot.app_l != 0 || robot.app_r != 0;
+    for (float w : robot.app_w) rolling |= w != 0;
+    if (rolling && !watched && !cur->unattended()) estop("link");
     if (!es.empty()) { stop_wheels(); for (auto &w : robot.app_w) w = 0; }
-    if (cur->busy()) robot.last_use = now;
+    if (cur->busy() || watched) robot.last_use = now;
   }
   robot.app_tone = siren ? ((now / 250) % 2 ? 1400.0f : 700.0f) : now < beep_until ? beep_hz : 0;
   static uint32_t last_pub = 0;
@@ -1492,6 +1561,7 @@ class Handler : public AsyncWebHandler {
   }
   void handleRequest(AsyncWebServerRequest *req) override {
     const int64_t us = esp_timer_get_time();
+    page_ms = millis();
     char b[AsyncWebServerRequest::URL_BUF_SIZE];
     const auto ref = req->url_to(b);
     const std::string url(ref.c_str(), ref.size());
@@ -1504,21 +1574,31 @@ class Handler : public AsyncWebHandler {
     }
     if (url == "/neo/state") { std::string s; { std::lock_guard<std::recursive_mutex> g(lock_); s = state_json; } json_(req, s); return; }
     if (url == "/neo/log") {
-      auto *r = req->beginResponse(200, "text/csv", tab.csv());
+      size_t len;
+      char *text = tab.csv(len);
+      if (text == nullptr) { req->send(503, "text/plain", "out of memory"); return; }
+      auto *r = req->beginResponse(200, "text/csv", (const uint8_t *) text, len);
       r->addHeader("Cache-Control", "no-store");
-      req->send(r);
+      req->send(r);                                // sent when this returns
+      heap_caps_free(text);
       return;
     }
     if (url == "/neo/photo") {
-      std::string jpg;
+      uint8_t *jpg = nullptr;                      // a copy: the robot may drop the photo meanwhile
+      size_t len = 0;
       {
         std::lock_guard<std::recursive_mutex> g(lock_);
         const int i = req->hasArg("i") ? atoi(req->arg("i").c_str()) : -1;
         const int k = i < 0 ? (int) photos.size() - 1 : i;
-        if (k >= 0 && k < (int) photos.size()) jpg.assign((const char *) photos[k].buf, photos[k].len);
+        if (k >= 0 && k < (int) photos.size()) {
+          len = photos[k].len;
+          jpg = (uint8_t *) heap_caps_malloc(len, MALLOC_CAP_SPIRAM);
+          if (jpg != nullptr) memcpy(jpg, photos[k].buf, len);
+        }
       }
-      if (jpg.empty()) { req->send(404, "text/plain", "no photo"); return; }
-      req->send(req->beginResponse(200, "image/jpeg", jpg));
+      if (jpg == nullptr) { req->send(404, "text/plain", "no photo"); return; }
+      req->send(req->beginResponse(200, "image/jpeg", (const uint8_t *) jpg, len));
+      heap_caps_free(jpg);
       return;
     }
     {
@@ -1553,6 +1633,8 @@ static void IRAM_ATTR on_io_irq(void *) { io_irq_us = esp_timer_get_time(); }
 inline void begin() {
   pref = esphome::global_preferences->make_preference<Saved>(esphome::fnv1_hash("neo_apps"));
   if (!pref.load(&saved) || !(saved.cmps > 1 && saved.cmps < 500)) saved = Saved();
+  run_pref = esphome::global_preferences->make_preference<LastRun>(esphome::fnv1_hash("neo_battery_run"));
+  if (!run_pref.load(&last_run)) last_run = LastRun();
   list = {home = new Home(), new DriveApp(), new TelemetryApp(), new StatusApp(), new LightsApp(), new EstopApp(),
           new DistLab(), new LightLog(), new Incline(), new WifiMap(), new MotorBench(), new SpeedTest(), new Endurance(),
           new Avoid(), new Parking(), new Straight(), new Turns(), new Radar(), new Follow(), new LineFollow(), new Colors(),

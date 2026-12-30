@@ -133,7 +133,39 @@ the fault is on the shared SDA/SCL lines, not in one chip.</p>
 <ul>
 <li>every chip listed: the whole bus is down (section 2)</li>
 <li>only some listed: the bus works; look at those chips (soldering, address pins)</li>
+<li>a line that starts with "I2C bus": the firmware tested the two wires itself (when no chip answers) and names the
+  fault:</li>
 </ul>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Look at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SDA / SCL stuck at 0 V</td>
+<td>SCL bridged to its ground neighbour, or a module or chip holding the line</td>
+</tr>
+<tr>
+<td>no pull-up on SDA / SCL</td>
+<td>R3 / R4</td>
+</tr>
+<tr>
+<td>SDA stuck at 3.3 V</td>
+<td>SDA bridged to the supply pin next to it (section 2 table). A voltmeter shows a normal 3.3 V</td>
+</tr>
+<tr>
+<td>SDA and SCL are joined</td>
+<td>a bridge between the SDA and SCL pins of one chip</td>
+</tr>
+<tr>
+<td>bus blocked</td>
+<td>the wires look free but the transfers hang: section 4</td>
+</tr>
+</tbody>
+</table>
 <p>The page's live log shows only new messages. The bus scan runs at boot, so it does not appear there.</p>
 <h3 id="without-a-cable-full-log-over-wi-fi">Without a cable: full log over Wi-Fi</h3>
 <pre><code class="language-bash">cd firmware &amp;&amp; ./launch.sh robot logs
@@ -178,7 +210,7 @@ Plug them back one at a time, restarting after each one. If all chips are still 
 </tr>
 <tr>
 <td>Both at <strong>3.3 V</strong></td>
-<td>The lines are free: do step 3 and step 4</td>
+<td>Free, <strong>or</strong> bridged to the 3.3 V supply (same reading): do step 3 and step 4</td>
 </tr>
 </tbody>
 </table>
@@ -209,7 +241,7 @@ Plug them back one at a time, restarting after each one. If all chips are still 
 </tr>
 <tr>
 <td>SDA to SCL</td>
-<td>high</td>
+<td>about 9.4 kΩ (R3 + R4 through 3V3)</td>
 <td>about 0 Ω: SDA and SCL bridged together</td>
 </tr>
 </tbody>

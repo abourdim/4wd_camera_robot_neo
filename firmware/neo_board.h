@@ -16,6 +16,8 @@
 #include <cstring>
 
 #include "driver/gpio.h"
+#include "soc/gpio_sig_map.h"
+#include "soc/gpio_struct.h"
 #include "esphome/components/i2c/i2c_bus.h"
 #include "esphome/core/hal.h"
 #include "esphome/core/log.h"
@@ -23,6 +25,7 @@
 namespace neo {
 
 using esphome::delay;
+using esphome::delayMicroseconds;
 using esphome::micros;
 using esphome::millis;
 using esphome::i2c::ERROR_OK;
@@ -65,6 +68,7 @@ enum Wheel : uint8_t { FL = 0, FR, RL, RR };
 class Board {
  public:
   bool has_io = false, has_pwm = false, has_adc = false, has_mux = false, has_imu = false;
+  const char *bus_fault = nullptr;               // what is wrong with the I2C wires themselves, nullptr = fine
 
   // ---- battery
   float v_bat = NAN, v_sys = NAN;                // filtered volts
@@ -100,8 +104,10 @@ class Board {
 
   // Look again for whatever is missing. One chip per call, so the loop is never held up.
   void find_missing(uint32_t now) {
-    if (now - last_find_ < 600) return;
+    if (now - last_find_ < (bus_error_ ? 10000 : 600)) return;
     last_find_ = now;
+    if (has_io && has_pwm && has_adc && has_imu && has_mux) { bus_fault = nullptr; bus_error_ = false; return; }
+    if (!wires_ok_()) return;
     switch (find_step_++ % 5) {
       case 0: if (!has_io) find_io_(); break;
       case 1: if (!has_pwm) find_pwm_(); break;
@@ -239,6 +245,7 @@ class Board {
 
   // Where "up" is, in the module's own axes (slow filter, length about 1). The apps turn it into pitch and roll.
   float up(int i) const { return up_[i]; }
+  float home(int i) const { return home_[i]; }   // up_ when the robot stood level at the start
 
   // ---------------------------------------------------------------- HC-SR04P: TRIG on XL9535 P05, ECHO on IO4
   // Waits for the echo, at most 14 ms (about 2 m).
@@ -265,7 +272,82 @@ class Board {
 
  protected:
   static bool bus_ok_(esphome::i2c::ErrorCode e) { return e == ERROR_OK; }
-  bool there_(uint8_t a) { return bus_ok_(bus_->write(a, nullptr, 0)); }
+  bool there_(uint8_t a) {
+    const uint32_t t0 = millis();
+    const auto err = bus_->write(a, nullptr, 0);
+    // A missing chip says no within 1 ms. A blocked bus takes 100 ms ("I2C software timeout" in the log),
+    // but ESPHome reports it as "not acknowledged" too: tell them apart by the time. Then ask less often.
+    if (err != ERROR_OK && (err != esphome::i2c::ERROR_NOT_ACKNOWLEDGED || millis() - t0 > 40)) {
+      bus_error_ = true;
+      if (bus_fault == nullptr) bus_fault = "I2C bus blocked: check R3, R4 and shorts on IO14 / IO15";
+    } else {
+      bus_error_ = false;
+      bus_fault = nullptr;
+    }
+    return err == ERROR_OK;
+  }
+  // Both wires rest at 3.3 V. One that stays low has a short, or a chip without power pulls it down:
+  // then no chip can answer, and asking would only fill the log with "I2C software timeout".
+  bool wires_ok_() {
+    bool sda = false, scl = false;
+    for (int i = 0; i < 20 && !(sda && scl); i++) {
+      sda |= gpio_get_level(GPIO_NUM_14) != 0;
+      scl |= gpio_get_level(GPIO_NUM_15) != 0;
+      if (!(sda && scl)) delayMicroseconds(10);
+    }
+    const char *f = nullptr;
+    if (sda && scl) {
+      // Are the 4.7k pull-ups there? The ESP32's own weak pull-up (45k) hides that they are missing, but it is
+      // too weak for data. Swap it for a weak pull-down for a moment: only a real pull-up holds the wire high.
+      sda = pulled_up_(GPIO_NUM_14);
+      scl = pulled_up_(GPIO_NUM_15);
+      if (sda && scl) {
+        f = has_io || has_pwm || has_adc || has_imu || has_mux ? nullptr : joined_();   // a chip answers: wires fine
+        if (f == nullptr) {
+          if (!bus_error_) bus_fault = nullptr;
+          return true;
+        }
+      } else f = !sda && !scl ? "I2C bus: no pull-ups on SDA and SCL, check R3, R4 and their 3.3 V"
+        : !sda ? "I2C bus: no pull-up on SDA (IO14), check R3" : "I2C bus: no pull-up on SCL (IO15), check R4";
+    } else f = !sda && !scl ? "I2C bus: SDA (IO14) and SCL (IO15) are both stuck at 0 V"
+                  : !sda ? "I2C bus: SDA (IO14) is stuck at 0 V" : "I2C bus: SCL (IO15) is stuck at 0 V";
+    if (f != bus_fault) ESP_LOGW("board", "%s", f);
+    bus_fault = f;
+    bus_error_ = false;
+    return false;
+  }
+  // Both wires rest high, but can they go low? On every chip SDA is next to the 3.3 V pin, SCL next to SDA: a solder
+  // bridge there looks fine with a multimeter on volts. Pull one wire low for 3 us and look at both.
+  static const char *joined_() {
+    bool sda, scl, scl_low, sda_low;                // *_low: does the other wire follow?
+    pull_low_(GPIO_NUM_14, GPIO_NUM_15, sda, scl_low);
+    pull_low_(GPIO_NUM_15, GPIO_NUM_14, scl, sda_low);
+    if (sda && scl) return "I2C bus: SDA and SCL are both stuck at 3.3 V, look for solder bridges";
+    if (sda) return "I2C bus: SDA (IO14) is stuck at 3.3 V, bridged to the supply pin next to it?";
+    if (scl) return "I2C bus: SCL (IO15) is stuck at 3.3 V, look for a solder bridge";
+    if (!scl_low && !sda_low) return "I2C bus: SDA and SCL are joined, look for a solder bridge";
+    return nullptr;
+  }
+  // The I2C driver keeps the pin: it is only taken over for a moment, then given back as it was.
+  static void pull_low_(gpio_num_t pin, gpio_num_t other, bool &own_level, bool &other_level) {
+    const uint32_t route = GPIO.func_out_sel_cfg[pin].val;
+    gpio_set_level(pin, 0);
+    GPIO.func_out_sel_cfg[pin].val = SIG_GPIO_OUT_IDX | (1 << 10);   // the plain output instead of the I2C signal
+    delayMicroseconds(3);
+    own_level = gpio_get_level(pin) != 0;
+    other_level = gpio_get_level(other) != 0;
+    GPIO.func_out_sel_cfg[pin].val = route;
+    gpio_set_level(pin, 1);
+    delayMicroseconds(10);
+  }
+  static bool pulled_up_(gpio_num_t pin) {
+    gpio_set_pull_mode(pin, GPIO_PULLDOWN_ONLY);
+    delayMicroseconds(60);
+    const bool high = gpio_get_level(pin) != 0;
+    gpio_set_pull_mode(pin, GPIO_PULLUP_ONLY);
+    delayMicroseconds(60);
+    return high;
+  }
   bool write8_(uint8_t a, uint8_t reg, uint8_t v) {
     const uint8_t b[2] = {reg, v};
     return bus_ok_(bus_->write(a, b, 2));
@@ -355,6 +437,7 @@ class Board {
 
   I2CBus *bus_ = nullptr;
   uint32_t last_find_ = 0;
+  bool bus_error_ = false;
   uint8_t find_step_ = 0;
   uint16_t in_ = 0xFFFF;
   uint8_t out0_ = 0xFF;

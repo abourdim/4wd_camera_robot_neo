@@ -476,6 +476,7 @@ interval:
           need(robot.tof_ok || b.sonar_seen, "distance sensor");
           need(!id(oled_left).is_failed() && !id(oled_right).is_failed(), "OLED (restart after plugging in)");
           need(!id(cam).is_failed(), "camera");
+          if (b.bus_fault != nullptr) miss = b.bus_fault;    // the wires come first: no chip can answer
           say(id(t_missing), miss.empty() ? "nothing" : miss);
           // for the screens
           ui::info.rssi = (int) id(rssi).state;

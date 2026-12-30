@@ -94,7 +94,7 @@ fr: {
  note_wheelsup: "Roues en l'air ! Pose NEO sur une boîte avant de faire tourner les moteurs.",
  note_nogyro: "Le gyroscope (GY-521) n'est pas prêt : laisse NEO immobile une seconde, ou vérifie qu'il est branché.",
  note_nocam: "La caméra ne répond pas. Vérifie sa nappe, puis redémarre NEO.",
- es_bumper: "pare-chocs touché", es_tilt: "NEO penche trop", es_phone: "STOP du téléphone", es_button: "bouton appuyé", es_battery: "batterie trop faible", es_lift: "NEO soulevé",
+ es_bumper: "pare-chocs touché", es_tilt: "NEO penche trop", es_phone: "STOP du téléphone", es_button: "bouton appuyé", es_battery: "batterie trop faible", es_lift: "NEO soulevé", es_link: "téléphone déconnecté",
  max: "Vitesse max", res: "Image", qvga: "QVGA 320×240 (fluide)", vga: "VGA 640×480 (net)", speed: "Vitesse", go: "Départ", halt: "Arrêt", reset: "Remettre à zéro", clear: "Effacer",
  zero: "Cap à zéro", cal: "Calibrer le gyroscope (NEO immobile)", level0: "Ce sol est plat", page: "Écran", p0: "Batterie", p1: "Wi-Fi", p2: "Distance", p3: "Système", auto: "Défilement automatique",
  head: "Phares", hazard: "Feux de détresse", phone: "STOP (téléphone)", rt: "Temps de réaction", best: "Record", n: "Essais", cause: "Cause", state: "État",
@@ -127,7 +127,7 @@ fr: {
  v_idle: "prêt", v_run: "en marche", v_done: "terminé", v_stopped: "arrêté", v_ramp: "rampe", v_test: "test", v_go: "avance", v_back: "recule", v_look: "regarde",
  v_turn: "tourne", v_off: "désarmé", v_arming: "armement…", v_armed: "armé", v_alarm: "ALARME", v_rec: "enregistre", v_play: "rejoue", v_fail: "erreur", v_stop: "stop",
  v_red: "rouge", v_green: "vert", v_blue: "bleu", v_yellow: "jaune", v_none: "aucune", v_dist: "la distance", v_cam: "la caméra", v_true: "oui", v_false: "non",
- v_phone: "téléphone", v_bumper: "pare-chocs", v_button: "bouton", v_unknown: "ordre inconnu", v_number: "il manque le nombre", v_toolong: "trop long (60 ordres max)",
+ v_phone: "téléphone", v_bumper: "pare-chocs", v_button: "bouton", v_unknown: "ordre inconnu", v_number: "il manque le nombre", v_toolong: "trop long (60 ordres max)", v_nogyro: "il faut le gyroscope", lastrun: "Dernier essai",
  v_empty: "programme vide", v_obstacle: "obstacle devant", "v_": "—"
 },
 en: {
@@ -139,7 +139,7 @@ en: {
  note_wheelsup: "Wheels in the air! Put NEO on a box before you spin the motors.",
  note_nogyro: "The gyroscope (GY-521) is not ready: keep NEO still for a second, or check that it is plugged in.",
  note_nocam: "The camera does not answer. Check its ribbon cable, then restart NEO.",
- es_bumper: "bumper hit", es_tilt: "NEO is tilted too far", es_phone: "phone STOP", es_button: "button pressed", es_battery: "battery too low", es_lift: "NEO lifted",
+ es_bumper: "bumper hit", es_tilt: "NEO is tilted too far", es_phone: "phone STOP", es_button: "button pressed", es_battery: "battery too low", es_lift: "NEO lifted", es_link: "phone disconnected",
  max: "Top speed", res: "Picture", qvga: "QVGA 320×240 (smooth)", vga: "VGA 640×480 (sharp)", speed: "Speed", go: "Start", halt: "Stop", reset: "Reset", clear: "Clear",
  zero: "Heading to zero", cal: "Calibrate the gyroscope (NEO still)", level0: "This floor is flat", page: "Screen", p0: "Battery", p1: "Wi-Fi", p2: "Distance", p3: "System", auto: "Auto cycle",
  head: "Headlights", hazard: "Hazard lights", phone: "STOP (phone)", rt: "Reaction time", best: "Record", n: "Tries", cause: "Cause", state: "State",
@@ -172,7 +172,7 @@ en: {
  v_idle: "ready", v_run: "running", v_done: "done", v_stopped: "stopped", v_ramp: "ramp", v_test: "test", v_go: "going", v_back: "backing", v_look: "looking",
  v_turn: "turning", v_off: "disarmed", v_arming: "arming…", v_armed: "armed", v_alarm: "ALARM", v_rec: "recording", v_play: "replaying", v_fail: "error", v_stop: "stop",
  v_red: "red", v_green: "green", v_blue: "blue", v_yellow: "yellow", v_none: "none", v_dist: "distance", v_cam: "camera", v_true: "yes", v_false: "no",
- v_phone: "phone", v_bumper: "bumper", v_button: "button", v_unknown: "unknown order", v_number: "number missing", v_toolong: "too long (60 orders max)",
+ v_phone: "phone", v_bumper: "bumper", v_button: "button", v_unknown: "unknown order", v_number: "number missing", v_toolong: "too long (60 orders max)", v_nogyro: "needs the gyroscope", lastrun: "Last run",
  v_empty: "empty program", v_obstacle: "obstacle ahead", "v_": "—"
 },
 ar: {
@@ -184,7 +184,7 @@ ar: {
  note_wheelsup: "العجلات في الهواء! ضع NEO على علبة قبل تشغيل المحركات.",
  note_nogyro: "الجيروسكوب (GY-521) غير جاهز: اترك NEO ثابتا لثانية، أو تحقق من توصيله.",
  note_nocam: "الكاميرا لا تستجيب. تحقق من شريطها ثم أعد تشغيل NEO.",
- es_bumper: "اصطدام بالمصد", es_tilt: "NEO مائل أكثر من اللازم", es_phone: "توقف من الهاتف", es_button: "ضغط على زر", es_battery: "البطارية ضعيفة جدا", es_lift: "رُفع NEO",
+ es_bumper: "اصطدام بالمصد", es_tilt: "NEO مائل أكثر من اللازم", es_phone: "توقف من الهاتف", es_button: "ضغط على زر", es_battery: "البطارية ضعيفة جدا", es_lift: "رُفع NEO", es_link: "انقطع الاتصال بالهاتف",
  max: "السرعة القصوى", res: "الصورة", qvga: "QVGA 320×240 (سلسة)", vga: "VGA 640×480 (واضحة)", speed: "السرعة", go: "انطلاق", halt: "توقف", reset: "تصفير", clear: "مسح",
  zero: "الاتجاه إلى الصفر", cal: "معايرة الجيروسكوب (NEO ثابت)", level0: "هذه الأرض مستوية", page: "الشاشة", p0: "البطارية", p1: "Wi-Fi", p2: "المسافة", p3: "النظام", auto: "تمرير تلقائي",
  head: "المصابيح الأمامية", hazard: "أضواء التحذير", phone: "توقف (الهاتف)", rt: "زمن رد الفعل", best: "الرقم القياسي", n: "المحاولات", cause: "السبب", state: "الحالة",
@@ -217,7 +217,7 @@ ar: {
  v_idle: "جاهز", v_run: "يعمل", v_done: "انتهى", v_stopped: "متوقف", v_ramp: "تدرج", v_test: "اختبار", v_go: "يتقدم", v_back: "يرجع", v_look: "ينظر",
  v_turn: "يستدير", v_off: "غير مفعل", v_arming: "جار التفعيل…", v_armed: "مفعل", v_alarm: "إنذار", v_rec: "يسجل", v_play: "يعيد", v_fail: "خطأ", v_stop: "توقف",
  v_red: "أحمر", v_green: "أخضر", v_blue: "أزرق", v_yellow: "أصفر", v_none: "لا شيء", v_dist: "المسافة", v_cam: "الكاميرا", v_true: "نعم", v_false: "لا",
- v_phone: "الهاتف", v_bumper: "المصد", v_button: "زر", v_unknown: "أمر غير معروف", v_number: "الرقم ناقص", v_toolong: "طويل جدا (60 أمرا كحد أقصى)",
+ v_phone: "الهاتف", v_bumper: "المصد", v_button: "زر", v_unknown: "أمر غير معروف", v_number: "الرقم ناقص", v_toolong: "طويل جدا (60 أمرا كحد أقصى)", v_nogyro: "يحتاج إلى الجيروسكوب", lastrun: "آخر اختبار",
  v_empty: "برنامج فارغ", v_obstacle: "عائق أمامي", "v_": "—"
 }};
 function t(k) { const d = T[lang]; return (d && d[k] !== undefined) ? d[k] : (T.fr[k] !== undefined ? T.fr[k] : k); }
@@ -309,7 +309,7 @@ const APPS = [
    en: ["Battery endurance", "Runs NEO until the battery is low and plots the voltage curve.", "energy, battery capacity"],
    ar: ["تحمل البطارية", "يشغل NEO حتى تضعف البطارية ويرسم منحنى الجهد.", "الطاقة، سعة البطارية"]},
   ui: [SE('load', [['0', 'l0'], ['1', 'l1'], ['2', 'l2']], '0', 'load'), SE('int', [['10', '10 s'], ['30', '30 s'], ['60', '60 s']], '10', 'int'), GO,
-       {t: 'vals', list: [V('bat', 'volts', 'V', 2), V('pct', 'pct', '%'), V('a.min', 'elapsed', 'min', 1)]}, CH(0, [1], ['volts'], 'V', 'min'), {t: 'csv'}]},
+       {t: 'vals', list: [V('bat', 'volts', 'V', 2), V('pct', 'pct', '%'), V('a.min', 'elapsed', 'min', 1), V('a.last', 'lastrun')]}, CH(0, [1], ['volts'], 'V', 'min'), {t: 'csv'}]},
  {id: 'avoid', n: 13, c: 2, tx: {
    fr: ["Évitement d'obstacles", "NEO avance, s'arrête devant un obstacle, regarde à gauche et à droite et choisit.", "décider avec un seuil"],
    en: ["Obstacle avoidance", "NEO drives, stops before an obstacle, looks left and right, and picks a way.", "threshold decisions"],

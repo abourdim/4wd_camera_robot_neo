@@ -95,6 +95,7 @@ class Robot {
   bool app_lights = false;        // the app draws the NeoPixels (lights::app_px)
   bool app_hazard = false;
   bool app_cam = false;           // the app needs camera frames
+  bool app_carry = false;         // the app is made to be carried or tipped (inclinometer, alarms...): no "I fell over"
   int app_mood = -1;              // eyes, -1 = as usual
   float app_tone = 0;             // buzzer, Hz
   void (*app_tick)(uint32_t now, float dt) = nullptr;
@@ -240,6 +241,13 @@ class Robot {
     if (fabsf(want) <= fabsf(cur)) return want;
     return want > cur ? fminf(cur + step, want) : fmaxf(cur - step, want);
   }
+  // The robot's own safety stops the wheels. A running app stays open: it shows why, and keeps its measurements.
+  void halt_() {
+    if (!app_on) { stop(); return; }
+    go_(0, 0);
+    test_wheel_ = -1;
+    ask.stopped = true;
+  }
   void go_(float nx, float ny) {
     x = clampf(nx, -1, 1);
     y = clampf(ny, -1, 1);
@@ -352,7 +360,7 @@ class Robot {
     if (board.v_sys < 3.4f) { if (low_ms_ == 0) low_ms_ = now; } else if (!low_batt) low_ms_ = 0;
     if (!low_batt && low_ms_ != 0 && now - low_ms_ > 5000) {
       low_batt = true;
-      if (demo != D_MAX) stop();
+      if (demo != D_MAX) halt_();
       message = "Battery low";
       ESP_LOGW(TAG, "Battery low (%.2f V): motors off", board.v_sys);
     }
@@ -370,19 +378,24 @@ class Robot {
     if (!board.imu_ready) { fallen = false; fall_ms_ = up_ms_ = 0; return; }
     if (board.tilt > 55) { if (fall_ms_ == 0) fall_ms_ = now; up_ms_ = 0; }
     else { fall_ms_ = 0; if (board.tilt < 30) { if (up_ms_ == 0) up_ms_ = now; } else up_ms_ = 0; }
+    const bool carried = app_on && app_carry;
     if (!fallen && fall_ms_ != 0 && now - fall_ms_ > 300) {
-      fallen = true;
-      stop();
-      message = "Help! I fell over";
-      ask.tune = "sos:d=16,o=6,b=140:c,c,c,8p,8c,8c,8c,8p,c,c,c";
+      fallen = true;                               // the wheels stay off in any case
+      halt_();
+      if (!carried) {
+        message = "Help! I fell over";
+        ask.tune = "sos:d=16,o=6,b=140:c,c,c,8p,8c,8c,8c,8p,c,c,c";
+      }
     }
     if (fallen && up_ms_ != 0 && now - up_ms_ > 500) {
       fallen = false;
-      message = "Thank you!";
-      happy_until = now + 3000;
-      ask.tune = "thanks:d=16,o=6,b=180:c,e,g,c7";
+      if (!carried) {
+        message = "Thank you!";
+        happy_until = now + 3000;
+        ask.tune = "thanks:d=16,o=6,b=180:c,e,g,c7";
+      }
     }
-    if (standing() && board.jerk > 0.9f && now > dizzy_until && now - stopped_ms_ > 1500 && demo != D_SIMON) {
+    if (!carried && standing() && board.jerk > 0.9f && now > dizzy_until && now - stopped_ms_ > 1500 && demo != D_SIMON) {
       if (++shakes_ >= 3) {
         shakes_ = 0;
         dizzy_until = now + 3500;
@@ -801,7 +814,7 @@ class Robot {
     else if (photo > 0) { s.cover = S::COUNTDOWN; s.value = photo; }
     else if (photo == 0) s.cover = S::FLASH;
     else if (test_t0 != 0 && now - test_t0 < 2800) { s.cover = S::TEST; s.value = (now - test_t0) / 700; }
-    else if (fallen) s.cover = S::SOS;
+    else if (fallen && !(app_on && app_carry)) s.cover = S::SOS;
     else if (app_on && app_lights) s.cover = S::APP;
     else if (demo == D_MAX) s.cover = S::FULL;
     else if (alarm(now)) s.cover = S::SIREN;

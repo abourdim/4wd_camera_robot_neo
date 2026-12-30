@@ -59,7 +59,7 @@ Also: photo booth, peekaboo, eyes that follow motion, Morse key and sender, cloc
 The **🔬 Apps** button (above the Drive pad) opens 26 apps for learning, in French, English or Arabic. The page is
 also at `http://neo-robot.local/neo/`. Each app says what it does and what it teaches, shows its values live, and
 most can download their measurements as a CSV file for a spreadsheet. The big **STOP** button stops the app and the
-wheels. The demos above stay as they are.
+wheels, and a running demo too. The demos above stay as they are.
 
 | | Apps |
 |---|---|
@@ -71,6 +71,14 @@ wheels. The demos above stay as they are.
 
 - An app keeps the safety rules of the robot (falls, low battery, wheels in the air) but not the obstacle brake:
   avoidance, parking and following do their own. Apps that drive towards a wall stop at their set distance.
+- A fall or a low battery stops the wheels but keeps the app open, with its measurements. Apps made to be carried or
+  tipped (inclinometer, Wi-Fi map, lift alarm, dashboard, light logger...) do not count a tilt as a fall.
+- An app stops the wheels when the Apps page is silent for 3 s (phone locked, out of range, page closed). Only the
+  battery endurance test goes on without a phone.
+- The robot does not switch off for "no use" while the Apps page is open.
+- Battery endurance keeps its last result (minutes, volts) after a power-off. The full table is lost: download the
+  CSV before the robot switches off.
+- Precise turns, radar, avoidance, and missions with a turn need the gyro (GY-521) and refuse to start without it.
 - Photos (timelapse, guard) stay in the robot's memory, 20 at most, and are lost when it switches off: the microSD
   pins are used by the board.
 - Settings that the apps change (wheel directions, *Wheels start turning at*, headlights) are the robot's own
@@ -78,8 +86,8 @@ wheels. The demos above stay as they are.
 - Closing the Apps page, driving with the Drive pad, or starting a demo ends the running app.
 
 **Not yet tried on a real robot.** To check on the first one, in `neo_apps.h`:
-- how the GY-521 is mounted (`IMU_FWD`, `IMU_LEFT`, `IMU_UP`): in the Inclinometer, the nose up must give a
-  positive angle, the left side up a positive roll;
+- which way the GY-521 points (`IMU_FLIP`): in the Inclinometer, the nose up must give a positive angle, the left
+  side up a positive roll. If both are reversed, set it to -1. "Up" is measured by itself at the start;
 - that the XL9535 interrupt reaches IO13: without it, the Emergency stop app shows `--` for the reaction time
   (the stop itself still works);
 - the line follower and colour cards: the thresholds depend on the floor and the light.
@@ -115,6 +123,7 @@ from 1.5 kHz to 50 Hz, and the motors run a little rougher. Leave it off without
 
 | | |
 |---|---|
+| **Missing parts** starts with "I2C bus:" | A wire of the bus is stuck, joined or without pull-up: [../docs/troubleshooting/i2c_bus.md](../docs/troubleshooting/i2c_bus.md) |
 | Eyes upside down, or left and right swapped | Switches in **Eyes and screens** |
 | Wheels only hum at low speed | Raise *Wheels start turning at* |
 | Drifts to one side with "Drive straight" on | A wheel is reversed: do the wheel setup again |

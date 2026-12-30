@@ -59,6 +59,16 @@ Open http://neo-robot.local, group 🧰 Test, line **Missing parts**:
 
 - every chip listed: the whole bus is down (section 2)
 - only some listed: the bus works; look at those chips (soldering, address pins)
+- a line that starts with "I2C bus": the firmware tested the two wires itself (when no chip answers) and names the
+  fault:
+
+  | Message | Look at |
+  |---|---|
+  | SDA / SCL stuck at 0 V | SCL bridged to its ground neighbour, or a module or chip holding the line |
+  | no pull-up on SDA / SCL | R3 / R4 |
+  | SDA stuck at 3.3 V | SDA bridged to the supply pin next to it (section 2 table). A voltmeter shows a normal 3.3 V |
+  | SDA and SCL are joined | a bridge between the SDA and SCL pins of one chip |
+  | bus blocked | the wires look free but the transfers hang: section 4 |
 
 The page's live log shows only new messages. The bus scan runs at boot, so it does not appear there.
 
@@ -105,7 +115,7 @@ Measure against GND, at the ESP32-CAM socket (IO14 = SDA, IO15 = SCL) or at J12 
 |---|---|
 | A line at **0 V** | Held down: SCL bridged to its ground neighbour (section 2 table), or a damaged chip |
 | A line **between 0.5 and 2.5 V** | A fight on the line: a part powered the wrong way, or a short through a chip |
-| Both at **3.3 V** | The lines are free: do step 3 and step 4 |
+| Both at **3.3 V** | Free, **or** bridged to the 3.3 V supply (same reading): do step 3 and step 4 |
 
 ### Step 3: resistance checks, power off
 
@@ -114,7 +124,7 @@ Measure against GND, at the ESP32-CAM socket (IO14 = SDA, IO15 = SCL) or at J12 
 | SDA to +3V3 | about 4.7 kΩ (R3) | about 0 Ω: SDA bridged to the VDD pin next to it |
 | SCL to +3V3 | about 4.7 kΩ (R4) | open: R4 missing or badly soldered |
 | SCL to GND | high | about 0 Ω: SCL bridged to the ground pin next to it |
-| SDA to SCL | high | about 0 Ω: SDA and SCL bridged together |
+| SDA to SCL | about 9.4 kΩ (R3 + R4 through 3V3) | about 0 Ω: SDA and SCL bridged together |
 
 ### Step 4: ESP32-CAM contacts
 

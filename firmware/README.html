@@ -117,6 +117,66 @@ four notes. With the slide switch <strong>SW3</strong>, the firmware never touch
 </tbody>
 </table>
 <p>Also: photo booth, peekaboo, eyes that follow motion, Morse key and sender, clock on the two screens.</p>
+<h2 id="apps">Apps 🔬</h2>
+<p>The <strong>🔬 Apps</strong> button (above the Drive pad) opens 26 apps for learning, in French, English or Arabic. The page is
+also at <code>http://neo-robot.local/neo/</code>. Each app says what it does and what it teaches, shows its values live, and
+most can download their measurements as a CSV file for a spreadsheet. The big <strong>STOP</strong> button stops the app and the
+wheels, and a running demo too. The demos above stay as they are.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Apps</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Control</strong></td>
+<td>1 Video driving · 2 Telemetry dashboard (every sensor live) · 3 Status screens · 4 Car lights · 5 Emergency stop (measures the reaction time)</td>
+</tr>
+<tr>
+<td><strong>Measuring lab</strong></td>
+<td>6 Distance sensor test (against a ruler, on different materials) · 7 Light logger · 8 Inclinometer · 9 Wi-Fi signal map · 10 Motor test bench · 11 Speed test · 12 Battery endurance</td>
+</tr>
+<tr>
+<td><strong>Autonomy</strong></td>
+<td>13 Obstacle avoidance · 14 Parking assistant · 15 Straight line (with and without the gyro) · 16 Precise turns · 17 Radar scan · 18 Follow a target · 19 Line follower (camera) · 20 Colour-card commands (camera)</td>
+</tr>
+<tr>
+<td><strong>Security</strong></td>
+<td>21 Intrusion guard (photo + siren) · 22 Lift and fall alarm · 23 Collision log · 24 Timelapse</td>
+</tr>
+<tr>
+<td><strong>Programming</strong></td>
+<td>25 Record and replay · 26 Waypoint mission (<code>forward 50</code>, <code>turn 90</code>, <code>wait 2</code>… in French or English)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>An app keeps the safety rules of the robot (falls, low battery, wheels in the air) but not the obstacle brake:
+  avoidance, parking and following do their own. Apps that drive towards a wall stop at their set distance.</li>
+<li>A fall or a low battery stops the wheels but keeps the app open, with its measurements. Apps made to be carried or
+  tipped (inclinometer, Wi-Fi map, lift alarm, dashboard, light logger...) do not count a tilt as a fall.</li>
+<li>An app stops the wheels when the Apps page is silent for 3 s (phone locked, out of range, page closed). Only the
+  battery endurance test goes on without a phone.</li>
+<li>The robot does not switch off for "no use" while the Apps page is open.</li>
+<li>Battery endurance keeps its last result (minutes, volts) after a power-off. The full table is lost: download the
+  CSV before the robot switches off.</li>
+<li>Precise turns, radar, avoidance, and missions with a turn need the gyro (GY-521) and refuse to start without it.</li>
+<li>Photos (timelapse, guard) stay in the robot's memory, 20 at most, and are lost when it switches off: the microSD
+  pins are used by the board.</li>
+<li>Settings that the apps change (wheel directions, <em>Wheels start turning at</em>, headlights) are the robot's own
+  settings, so they are kept.</li>
+<li>Closing the Apps page, driving with the Drive pad, or starting a demo ends the running app.</li>
+</ul>
+<p><strong>Not yet tried on a real robot.</strong> To check on the first one, in <code>neo_apps.h</code>:
+- which way the GY-521 points (<code>IMU_FLIP</code>): in the Inclinometer, the nose up must give a positive angle, the left
+  side up a positive roll. If both are reversed, set it to -1. "Up" is measured by itself at the start;
+- that the XL9535 interrupt reaches IO13: without it, the Emergency stop app shows <code>--</code> for the reaction time
+  (the stop itself still works);
+- the line follower and colour cards: the thresholds depend on the floor and the light.</p>
+<p>To try the page without a robot: copy the HTML between the two <code>NEOHTML</code> markers of <code>neo_apps_page.h</code> into a file
+and open it in a browser with <code>?demo</code> at the end of the address. It then answers with made-up values.</p>
 <h2 id="safety">Safety</h2>
 <ul>
 <li>Motors are off at start, and stop when no command arrives for 1 s or the connection drops.</li>
@@ -146,6 +206,10 @@ from 1.5 kHz to 50 Hz, and the motors run a little rougher. Leave it off without
 </tr>
 </thead>
 <tbody>
+<tr>
+<td><strong>Missing parts</strong> starts with "I2C bus:"</td>
+<td>A wire of the bus is stuck, joined or without pull-up: <a href="../docs/troubleshooting/i2c_bus.html">../docs/troubleshooting/i2c_bus.md</a></td>
+</tr>
 <tr>
 <td>Eyes upside down, or left and right swapped</td>
 <td>Switches in <strong>Eyes and screens</strong></td>
@@ -202,8 +266,12 @@ from 1.5 kHz to 50 Hz, and the motors run a little rougher. Leave it off without
 <td>Camera picture; Turtle, Morse, Simon</td>
 </tr>
 <tr>
+<td><code>neo_apps.h</code>, <code>neo_apps_page.h</code></td>
+<td>The 26 apps and their page</td>
+</tr>
+<tr>
 <td><code>drive.js</code></td>
-<td>The 🎮 Drive pad</td>
+<td>The 🎮 Drive pad and the 🔬 Apps button</td>
 </tr>
 <tr>
 <td><code>launch.sh</code></td>
