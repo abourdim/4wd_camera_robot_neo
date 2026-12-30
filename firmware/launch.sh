@@ -211,7 +211,7 @@ need_secrets() {
 # config and any included file.
 firmware_file() {
   local f=".esphome/build/$NAME/.pioenvs/$NAME/firmware.factory.bin" src deps=("$YAML" "${YAML%.yaml}.h")
-  [ "$NAME" = neo-robot ] && deps+=(neo_*.h drive.js secrets.yaml)
+  [ "$NAME" = neo-robot ] && deps+=(neo_*.h page.js help.js drive.js studio.js secrets.yaml)
   [ -f "$f" ] || f=".esphome/build/$NAME/.pioenvs/$NAME/firmware.bin"
   [ -f "$f" ] || return 1
   for src in "${deps[@]}"; do
@@ -371,10 +371,17 @@ do_install() {
   fi
 }
 
+# The robot's web page: ESPHome's script + page.js, help.js, drive.js, studio.js, joined into web_page.js
+web_page() {
+  [ "$NAME" = neo-robot ] || return 0
+  "$(esphome_python)" make_web_js.py || { bad "Could not write web_page.js"; return 1; }
+}
+
 do_config() {
   title "🧪 Check config"
   need_esphome || return 1
   need_secrets || return 1
+  web_page || return 1
   local log rc
   log="$(mktemp)"
   show_cmd esphome config "$YAML"
@@ -396,6 +403,7 @@ do_compile() {
   need_esphome || return 1
   need_secrets || return 1
   info "The first time takes 5-15 minutes (PlatformIO downloads its tools). Time for a snack 🍪"
+  web_page || return 1
   esp_run compile "$YAML" || return 1
   local bin; bin="$(firmware_file)"
   if [ -n "$bin" ]; then
@@ -744,7 +752,8 @@ do_demo() {
   title "🎮 Demo"
   command -v curl >/dev/null 2>&1 || { bad "curl is needed"; return 1; }
   ask_robot
-  local modes=("Off" "Explorer 🤖" "Moth 🦋" "Guard dog 🚨" "Follow 👋" "Keep distance 📏" "Turtle 🐢" "Sumo 🥊" "Simon 🎵" "Theremin 🎶" "Dance 💃") m
+  local modes=("Off" "Explorer 🤖" "Moth 🦋" "Guard dog 🚨" "Follow 👋" "Keep distance 📏" "Turtle 🐢" "Sumo 🥊" "Simon 🎵" "Theremin 🎶" "Dance 💃"
+               "Line follower 🛣️" "Colour cards 🎨" "Maze 🧩" "Colour hunt 🎯" "Card coder 🃏" "Jedi 🖐️") m
   select m in "${modes[@]}"; do [ -n "$m" ] && break; done
   [ -n "${m:-}" ] || return 1
   if curl -s -f -m 5 -X POST -d "" "http://$ROBOT/select/Demo%20mode/set?option=$(urlenc "$m")" >/dev/null; then ok "Demo: $m"

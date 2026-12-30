@@ -23,18 +23,20 @@ struct Info {                                     // filled by the YAML
   int max_minutes = 0;
   std::string test[8];                            // production test: 4 lines per screen
   uint32_t test_until = 0;
+  void (*qr)(Display &it, const std::string &text) = nullptr;   // draws a QR code (set by the YAML)
 };
 static Info info;
 
 // What an app of the Apps page shows (neo_apps.h): one panel per screen.
 // panel[0] is the screen on the left when you look at the robot: read first, so it gets the main value.
 struct Panel {
-  enum Kind : uint8_t { EYES, TEXT, BIG, LEVEL, BARS } kind = EYES;
+  enum Kind : uint8_t { EYES, TEXT, BIG, LEVEL, BARS, DRAW } kind = EYES;
   std::string line[4];                            // TEXT: four lines
   std::string big, caption;                       // BIG: a number (digits, - . %) and a word under it
   float pitch = 0, roll = 0;                      // LEVEL: a bubble level, degrees
   float bar[4] = {0, 0, 0, 0}, bar_max = 1;       // BARS: four bars
   const char *bar_names = "FL FR RL RR";
+  void (*draw)(Display &it, int side) = nullptr;  // DRAW: the app draws it
 };
 static Panel panel[2];
 static bool app_screen = false;                   // the running app shows its panels
@@ -76,6 +78,7 @@ inline void draw_panel(Display &it, const Panel &p, int side, uint32_t now) {
       it.print(W / 2, 24, info.big, COLOR_ON, TextAlign::CENTER, p.big.c_str());
       it.print(W / 2, H, info.small, COLOR_ON, TextAlign::BOTTOM_CENTER, p.caption.c_str());
       break;
+    case Panel::DRAW: if (p.draw != nullptr) p.draw(it, side); break;
     case Panel::LEVEL: {                          // bubble: it moves to the high side, like a real one
       const int cx = W / 2, cy = H / 2, R = H / 2 - 2;
       it.circle(cx, cy, R);

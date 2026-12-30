@@ -4,6 +4,9 @@ Opened 29 December 2026. **Symptom:** on the robot's web page, 🧰 Test → **M
 I²C chip (XL9535, PCA9685, ADS7830, PCA9546A, GY-521, distance sensor, OLEDs). When every chip is missing,
 the fault is on the shared SDA/SCL lines, not in one chip.
 
+**Status, 30 December 2026: open.** The boot log says **SCL (IO15) is held low**. What holds it is not found yet.
+Next: section 4, *SCL held low*.
+
 See also [../../kicad/README.md](../../kicad/README.md) (board) and
 [../../firmware/README.md](../../firmware/README.md) (firmware).
 
@@ -70,6 +73,24 @@ Open http://neo-robot.local, group 🧰 Test, line **Missing parts**:
   | SDA and SCL are joined | a bridge between the SDA and SCL pins of one chip |
   | bus blocked | the wires look free but the transfers hang: section 4 |
 
+### How the firmware checks a chip
+
+It calls the chip's address on SDA, clocked by SCL. A chip that is there, powered and working pulls SDA low for one
+clock pulse (ACK). No ACK: the chip is listed as missing. So "missing" only means "no answer": the chip can be
+unsoldered, without power or dead, or something else blocks the bus.
+
+One of the five main chips is called again about every 0.6 s (every 10 s when the bus is blocked), so they come back
+without a restart. The OLEDs are only looked for at the start.
+
+| Quick test | Part | Address |
+|---|---|---|
+| Buttons | U9 XL9535 | 0x20 |
+| Motors | U8 PCA9685 | 0x40 |
+| Battery | U7 ADS7830, and a voltage between 3 and 5 V | 0x48 |
+| Gyro | GY-521 | 0x68 |
+| Distance | VL53L0X, or an HC-SR04P | 0x29 |
+| Eyes | U12 PCA9546A only, not the OLEDs behind it | 0x71 |
+
 The page's live log shows only new messages. The bus scan runs at boot, so it does not appear there.
 
 ### Without a cable: full log over Wi-Fi
@@ -86,6 +107,18 @@ boot scan (`Results from bus scanning`) and any `SDA is held LOW` / `SCL is held
 cd firmware && ROBOT_IP=192.168.1.42 ./launch.sh robot logs
 ```
 
+What to look for:
+
+| Line in the log | Meaning |
+|---|---|
+| `ESPHome version ... compiled on ...` | Date of the firmware that really runs |
+| `Recovery: failed, SCL is held low on the bus` (under SDA GPIO14) | SCL is stuck at 0 V: section 4, *SCL held low* |
+| `Found no devices` | No chip answered |
+| `I2C software timeout`, again and again | The bus is blocked |
+| `OTA rollback detected! Rolled back from partition ...` | An update was installed, but the robot reset before it was confirmed (about 60 s), so the old firmware runs. Send it again and leave the power on for 2 minutes. If it rolls back again, the new firmware crashes |
+
+The second `I2C Bus` in the log (GPIO26 / GPIO27) is the camera's own bus. It is not concerned.
+
 ### With the cable in J4
 
 Same command, answer **no** to "Over Wi-Fi?", then pick the serial port.
@@ -97,6 +130,23 @@ With the push button SW2, the board stays on only when the firmware turns on the
 while testing.
 
 ## 4. Finding the fault, step by step
+
+### SCL held low (the fault found on 30 December 2026)
+
+A missing R4 does not explain it: the ESP32's own weak pull-up would still hold SCL high. Something pulls it down.
+
+1. Power off (USB and battery). Unplug the ESP32-CAM, both OLEDs, the GY-521, the VL53L0X and any microSD card.
+2. **Board alone:** measure J12 pin 3 (SCL) to pin 2 (GND).
+   - 0 Ω to a few hundred Ω: the fault is on the board. Look for a bridge between SCL and its ground neighbour
+     (section 2 table: U7 14–13, U8 26–25, U9 22–21, U12 14–13). No bridge: one of these chips is damaged. Start
+     with U12.
+   - Several kΩ or more: no short on the board. Go on.
+3. **ESP32-CAM alone:** measure IO15 to GND. About 0 Ω: the ESP32-CAM is damaged or has a short.
+4. **Each module alone:** measure SCL to GND the same way.
+5. All good: put only the ESP32-CAM back, power on and read the log. Then add the modules one at a time, with the
+   power off each time.
+
+The steps below are the general method, for any fault.
 
 ### Step 1: unplug the modules
 
@@ -156,3 +206,6 @@ The two OLEDs (0x3C) sit behind the PCA9546A and appear only when a channel is o
 | Date | Result |
 |---|---|
 | 29 December 2026 | Design review: no error found (section 1). Web page: **Missing parts** lists all chips. Next: step 1 |
+| 30 December 2026 | Reported by the user: the OLEDs worked for some time, then stopped. They stay off after a 10 s power cut. So the bus has worked: a fault present since assembly is less likely than a part or contact that failed |
+| 30 December 2026 | Quick test: FAIL 4/10 (Buttons, Motors, Battery, Gyro, Distance, Eyes), every part on the bus |
+| 30 December 2026 | Boot log: `SCL is held low on the bus`, `Found no devices`, then `I2C software timeout` about every 0.6 s. The firmware running was the one of 29 December, after an OTA rollback. Next: J12 pin 3 to pin 2, power off, everything unplugged |

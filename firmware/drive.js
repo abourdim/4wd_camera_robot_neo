@@ -1,5 +1,5 @@
-// drive.js - "🎮 Drive pad" for the NEO robot's web page (web_server js_include).
-// Also the "🔬 Apps" button: the 26 apps of neo_apps.h (page /neo/, French, English, Arabic), full screen.
+// drive.js - "🎮 Drive pad" for the NEO robot's web page (joined into web_page.js by make_web_js.py).
+// Also the "🔬 Apps" button: the 35 apps of neo_apps.h (page /neo/, French, English, Arabic), full screen.
 //
 // A full-screen pad: camera, touch joystick, keyboard (arrows or WASD, space = stop), phone tilt,
 // horn, lights, demos, and what the robot measures. One request at a time goes to the "Joystick"
@@ -54,7 +54,8 @@
 
   // same names as in the YAML
   const DEMOS = ["Off", "Explorer \u{1F916}", "Moth \u{1F98B}", "Guard dog \u{1F6A8}", "Follow \u{1F44B}", "Keep distance \u{1F4CF}", "Sumo \u{1F94A}",
-    "Simon \u{1F3B5}", "Theremin \u{1F3B6}", "Dance \u{1F483}"];
+    "Simon \u{1F3B5}", "Theremin \u{1F3B6}", "Dance \u{1F483}",
+    "Line follower 🛣️", "Colour cards 🎨", "Maze 🧩", "Colour hunt 🎯", "Card coder 🃏", "Jedi 🖐️"];
 
   function build() {
     const st = document.createElement("style");
@@ -109,7 +110,7 @@
       <div class="dp-row">
         <button id="dp-horn">\u{1F4E3} Horn</button>
         <button id="dp-head">\u{1F4A1} Lights</button>
-        <select id="dp-demo" aria-label="Demo">${DEMOS.map((d) => `<option>${d}</option>`).join("")}</select>
+        <select id="dp-demo" aria-label="Demo">${DEMOS.map((d) => `<option value="${d}">${d}</option>`).join("")}</select>
         <button id="dp-photo">\u{1F4F8} Photo</button>
         <button id="dp-tilt">\u{1F4F1} Tilt</button>
         <button id="dp-stop">\u{23F9} Stop</button>
@@ -229,9 +230,20 @@
     $("#dp-stop").addEventListener("click", () => { demo.value = "Off"; stop(); });
 
     // the camera stream allows one viewer, so it only runs while the pad is open
-    let timer = null;
+    // No video: the camera may have failed at power-on, or another page holds the one viewer place. Try again.
+    let timer = null, tries = 0;
+    cam.addEventListener("load", () => { tries = 0; });
+    cam.addEventListener("error", () => {
+      if (!open || !cam.getAttribute("src") || ++tries > 12) return;
+      if (tries === 1) {
+        hint.textContent = (window.cpwL || ((t) => t))("No video: waking the camera up... (if it stays black, close the 📷 Studio or other tabs: one viewer at a time)");
+        post("/button/" + encodeURIComponent("Camera: try again") + "/press");
+      }
+      setTimeout(() => { if (open) cam.src = `http://${location.hostname}:8080/?t=${Date.now()}`; }, 3000);
+    });
     btn.addEventListener("click", () => {
       open = true;
+      tries = 0;
       dp.classList.add("on");
       cam.src = `http://${location.hostname}:8080/?t=${Date.now()}`;
       timer = setInterval(pump, 125);

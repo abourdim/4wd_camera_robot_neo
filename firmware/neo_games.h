@@ -12,6 +12,13 @@
 
 namespace neo {
 
+// ------------------------------------------------------------------ Card coder: a colour is a Turtle command
+// (0 red, 1 green, 2 blue, 3 yellow: neo_vision.h Colour)
+inline const char *card_command(int col) {
+  static const char *const C[4] = {"BEEP", "F20", "L90", "R90"};
+  return col >= 0 && col < 4 ? C[col] : "";
+}
+
 // ------------------------------------------------------------------ turtle
 // Program: commands separated by spaces, commas or new lines, case does not matter.
 //   F n / B n   forward / back n cm        L n / R n   turn left / right n degrees

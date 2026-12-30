@@ -19,9 +19,11 @@ namespace neo {
 
 static const char *const TAG = "robot";
 
-enum Demo : int { D_OFF = 0, D_EXPLORER, D_MOTH, D_GUARD, D_FOLLOW, D_LEASH, D_TURTLE, D_SUMO, D_SIMON, D_THEREMIN, D_DANCE, D_MAX, D_COUNT };
+enum Demo : int { D_OFF = 0, D_EXPLORER, D_MOTH, D_GUARD, D_FOLLOW, D_LEASH, D_TURTLE, D_SUMO, D_SIMON, D_THEREMIN, D_DANCE, D_MAX,
+                  D_LINE, D_CARDS, D_MAZE, D_HUNT, D_CODER, D_JEDI, D_COUNT };
 static const char *const DEMO_NAMES[D_COUNT] = {"Ready", "Explorer", "Moth", "Guard dog", "Follow", "Keep distance",
-                                                "Turtle", "Sumo", "Simon", "Theremin", "Dance", "Max power"};
+                                                "Turtle", "Sumo", "Simon", "Theremin", "Dance", "Max power",
+                                                "Line follower", "Colour cards", "Maze", "Colour hunt", "Card coder", "Jedi"};
 
 struct Config {
   float speed = 0.6f;            // 0..1
@@ -45,6 +47,8 @@ struct Config {
   int sensor = 0;                // 0 automatic, 1 VL53L0X, 2 HC-SR04P
   int lights = 0;
   bool headlights = false;
+  bool line_white = false;       // line follower: a light line on a dark floor
+  int hunt = 0;                  // colour hunt: vision::Colour
   std::string program;           // turtle
 };
 static Config cfg;
@@ -55,6 +59,7 @@ struct Ask {                     // requests to the YAML, taken once
   int speed = -1;                // percent
   bool photo = false, lights_next = false, prod_test = false, sleep = false, stopped = false;
   std::string turtle;            // status line
+  std::string program;           // new Turtle program, from the Card coder (then it is run)
   int motor_start = -1;          // percent, from the motor test bench app
   int invert = -1;               // wheel whose "reversed" switch the motor test bench flips
   int headlights = -1;           // 0 / 1, from the car lights app
@@ -81,6 +86,10 @@ class Robot {
   int next_demo = 0;             // being chosen with USER1
   uint32_t choose_ms = 0;
   uint32_t dizzy_until = 0, happy_until = 0, surprised_until = 0, last_use = 0, test_t0 = 0, going_off = 0;
+  // Live map: where the robot thinks it is. x right, y ahead (cm); heading in degrees, + = right, 0 = the start.
+  float map_x = 0, map_y = 0, map_h = 0;
+  int map_bumps = 0;
+  void map_reset() { map_x = map_y = map_h = 0; map_bumps = 0; }
   uint32_t range_seq = 0;        // counts the distance readings (the YAML counts the VL53L0X ones)
 
   // ---- the apps of the Apps page (neo_apps.h). While one runs (app_on), it drives the wheels itself:
@@ -96,6 +105,8 @@ class Robot {
   bool app_hazard = false;
   bool app_cam = false;           // the app needs camera frames
   bool app_carry = false;         // the app is made to be carried or tipped (inclinometer, alarms...): no "I fell over"
+  bool app_button = false;        // the app uses USER2: a short press is app_click, not the horn
+  bool app_click = false;
   int app_mood = -1;              // eyes, -1 = as usual
   float app_tone = 0;             // buzzer, Hz
   void (*app_tick)(uint32_t now, float dt) = nullptr;
@@ -152,6 +163,11 @@ class Robot {
     armed_ = now + 5000;                         // 5 s to walk away from the guard dog
     vision::motion_avg = vision::motion_score = 0;
     vision::track_reset = true;
+    vision::hunt_target = d == D_HUNT ? cfg.hunt : -1;
+    if (d == D_LINE) { vision::line_dark = !cfg.line_white; vision::line_thr_user = 0; }
+    seq_ = vision::ana_seq;
+    votes_ = laps_ = 0; vote_ = vision::COL_NONE; lap_ms_ = finish_ms_ = lap_best_ = 0;
+    cards_.clear(); reader_.reset(); click_ = false;
     last_use = now;
     go_(0, 0);
     message = d == D_OFF ? "Ready" : DEMO_NAMES[d];
@@ -183,6 +199,7 @@ class Robot {
     if (demo != D_OFF && !going_off) demo_(now);
     if (app_tick != nullptr && !going_off) app_tick(now, dt);
     steer_(now, dt);
+    map_(dt);
     servos_(now, dt);
     scene_(now);
     tone_(now);
@@ -195,7 +212,9 @@ class Robot {
   int percent() const { return Board::percent(rest_v_); }
   bool battery_known() const { return !std::isnan(rest_v_) && rest_v_ > 2.5f; }
   uint32_t demo_ms() const { return clock_() - start_; }
-  bool camera_wanted() const { return demo == D_GUARD || demo == D_FOLLOW || demo == D_MAX || (app_on && app_cam); }
+  bool camera_wanted() const { return demo == D_GUARD || demo == D_FOLLOW || demo == D_JEDI || demo == D_MAX || analysing() || (app_on && app_cam); }
+  // demos that steer by colours or by the line: the picture goes to vision::analyse()
+  bool analysing() const { return demo == D_LINE || demo == D_CARDS || demo == D_HUNT || demo == D_CODER; }
 
   // what the eyes show
   int mood(uint32_t now) const {
@@ -209,8 +228,9 @@ class Robot {
     if (now < happy_until) return HAPPY;
     if (low_batt || link_lost) return TIRED;
     switch (demo) {
-      case D_EXPLORER: case D_DANCE: case D_THEREMIN: return HAPPY;
-      case D_MOTH: return LOVE;
+      case D_EXPLORER: case D_DANCE: case D_THEREMIN: case D_CARDS: case D_LINE: return HAPPY;
+      case D_MOTH: case D_HUNT: return LOVE;
+      case D_JEDI: return SURPRISED;
       case D_SUMO: return ANGRY;
       case D_GUARD: return (now / 4000) % 2 ? NORMAL : TIRED;
       case D_SIMON: return simon::state == simon::LOST ? TIRED : simon::state == simon::GOOD ? HAPPY : NORMAL;
@@ -258,6 +278,7 @@ class Robot {
   void end_demo_() {
     if (demo == D_SIMON) simon::end();
     demo = D_OFF;
+    vision::hunt_target = -1;
     alarm_ms_ = 0;
     tone_hz = 0;
     message = "Ready";
@@ -274,6 +295,7 @@ class Robot {
         bump_ms_[i] = now;
         pad_ = i;
         last_use = now;
+        map_bumps++;
         if (i < 2) front_bump_ |= 1 << i; else rear_bump_ |= 1 << (i - 2);
         if (demo != D_SIMON) {
           surprised_until = now + 1200;
@@ -289,7 +311,7 @@ class Robot {
       last_use = now;
       if (demo != D_OFF || !standing()) { stop(); next_demo = 0; ask.tune = "stop:d=16,o=5,b=200:g,c"; }
       else {
-        next_demo = next_demo % (D_DANCE) + 1;   // Max power only from the web page
+        next_demo = next_demo == D_DANCE ? D_LINE : next_demo % (D_COUNT - 1) + 1;   // Max power only from the web page
         choose_ms = now;
         ask.tune = "tick:d=32,o=7,b=200:c";
       }
@@ -307,6 +329,8 @@ class Robot {
     if (!u2 && u2_) {
       const uint32_t t = now - u2_ms_;
       if (cfg.morse_key) { morse::key_up(now, unit_()); morse_dirty = true; }
+      else if (t < 700 && demo == D_CODER) click_ = true;
+      else if (t < 700 && app_on && app_button) app_click = true;
       else if (t < 700) horn();
       else if (t < 2500) { ask.lights_next = true; ask.tune = "show:d=16,o=6,b=200:g,c7"; }
       else if (t < 10000) ask.prod_test = true;
@@ -524,6 +548,18 @@ class Robot {
     return v > 0 ? d : -d;
   }
 
+  // Dead reckoning: the distance from what the wheels are told, the direction from the gyro (without it, from the wheels)
+  void map_(float dt) {
+    const float k = fmaxf(0.1f, cfg.speed), fwd = (l + r) / 2 / k * cfg.cm_s * dt;
+    if (app_on && app_wheels) return;            // wheels in the air (motor test bench)
+    if (board.imu_ready) { const float d = board.yaw - map_yaw_; if (fabsf(d) < 45) map_h -= d; map_yaw_ = board.yaw; }
+    else { map_yaw_ = NAN; map_h += (l - r) / 2 / k * cfg.deg_s * dt; }
+    map_h -= 360 * floorf(map_h / 360);
+    const float a = map_h * 0.0174533f;
+    map_x += sinf(a) * fwd;
+    map_y += cosf(a) * fwd;
+  }
+
   void servos_(uint32_t now, float dt) {
     if (!board.servos_on()) return;
     float gp = 0, gt = 0;
@@ -571,7 +607,12 @@ class Robot {
         }
         prev_ = see ? (prev_ < 0 ? distance : prev_ * 0.9f + distance * 0.1f) : -1;
         break;
-      case D_FOLLOW: follow_(now, t, see); break;
+      case D_FOLLOW: case D_JEDI: follow_(now, t, see); break;
+      case D_LINE: line_(now, t); break;
+      case D_CARDS: colour_cards_(t); break;
+      case D_MAZE: maze_(now, t, front); break;
+      case D_HUNT: hunt_(t); break;
+      case D_CODER: coder_(now, t); break;
       case D_LEASH: {                            // stay in front of your hand
         if (!see || distance > 80) { go_(0, 0); message = "Where are you?"; break; }
         const float e = distance - cfg.leash_cm;
@@ -681,24 +722,179 @@ class Robot {
   }
 
   void follow_(uint32_t now, uint32_t t, bool see) {   // turns to what moves in front of the camera
-    message = "Follow: wave at me";
+    // Jedi: the same watching, but a hand right in front pushes the robot away (the Force!)
+    const bool jedi = demo == D_JEDI;
+    message = jedi ? "Jedi: use the Force" : "Follow: wave at me";
     switch (state) {
       case 0: {
         go_(0, 0);
-        if (see && distance < 14) { next_(3, 300); break; }           // too close: step back
+        if (!jedi && see && distance < 14) { next_(3, 300); break; }  // too close: step back
         if (t < 700 || now - vision::track_ms > 300 || vision::track_ms < t0_ + 700) break;
         last_use = now;
         if (fabsf(vision::track_x) > 0.25f) {
           dir_ = vision::track_x > 0 ? 1 : -1;
           next_(1, 120 + (uint32_t) (fabsf(vision::track_x) * 300));
-        } else if (vision::track_strength > 0.04f) next_(2, 400);
+        } else if (vision::track_strength > 0.04f) {
+          if (jedi) ask.tune = "force:d=32,o=5,b=200:c6,g,e,c";
+          next_(jedi ? 3 : 2, 400);
+        }
         break;
       }
       case 1: go_(0.7f * dir_, 0); break;
       case 2: go_(0, 0.7f); break;
       case 3: go_(0, -0.6f); break;
     }
-    if (state != 0 && t > span_) { go_(0, 0); vision::track_reset = true; next_(0, 0); }
+    if (state != 0 && now - t0_ > span_) { go_(0, 0); vision::track_reset = true; next_(0, 0); }   // (not t: the move may just have begun)
+  }
+
+  // ---- the demos that look at the floor or at colours (analysing())
+  bool new_picture_() { if (vision::ana_seq == seq_) return false; seq_ = vision::ana_seq; return true; }
+
+  // Follows tape on the floor. Steering = where the line is + how fast it moves sideways (that part brakes the
+  // swing). Lost: turns to the side it was last seen on. Tape right across the track = finish line, a lap.
+  void line_(uint32_t now, uint32_t t) {
+    if (new_picture_()) {
+      if (vision::line_wide) {
+        if (now - finish_ms_ > 2500) {
+          char b[40];
+          if (lap_ms_ == 0) snprintf(b, sizeof(b), "Line: GO! lap 1");
+          else {
+            const uint32_t lap = now - lap_ms_;
+            laps_++;
+            if (lap_best_ == 0 || lap < lap_best_) lap_best_ = lap;
+            snprintf(b, sizeof(b), "Lap %d: %.1f s", laps_, lap / 1000.0f);
+          }
+          message = b;
+          ask.tune = lap_ms_ == 0 ? "go:d=16,o=6,b=200:c,g" : "lap:d=16,o=6,b=200:c,e,g,c7";
+          lap_ms_ = now;
+        }
+        finish_ms_ = seen_ = now;                // the strip hides the line: not lost, straight on
+        steer_line_ = 0;
+      } else if (!std::isnan(vision::line_cx)) {
+        const float p = vision::line_cx / vision::ana_w * 2 - 1, d = now - seen_ < 500 ? p - prev_ : 0;
+        steer_line_ = clampf(0.8f * p + 0.5f * d, -1, 1);
+        prev_ = p;
+        dir_ = p > 0 ? 1 : -1;
+        seen_ = now;
+        if (now - finish_ms_ > 3000) message = "Line: I see it";
+      }
+    }
+    if (seen_ == 0 || seen_ < start_) { go_(0, 0); message = "Line: put me on the line"; return; }
+    if (now - seen_ < 500) go_(steer_line_, 0.5f * (1 - 0.5f * fabsf(steer_line_)));   // slower in the bends
+    else if (now - seen_ < 6000) { go_(0.45f * dir_, 0); message = "Line: lost, looking"; }
+    else { go_(0, 0); message = "Line: put me on the line"; }
+  }
+
+  // Programming with paper: cards on the floor are orders. Green = a dash, red = stop 3 s, blue = left, yellow = right.
+  void colour_cards_(uint32_t t) {
+    using namespace vision;
+    switch (state) {
+      case 0: {                                  // creep forward, read the floor (the same colour in two pictures)
+        go_(0, 0.45f);
+        if (t < 300) { new_picture_(); break; }
+        if (!new_picture_()) break;
+        const int c = classify_colour((int) floor_r, (int) floor_g, (int) floor_b);
+        votes_ = c == vote_ ? votes_ + 1 : 1;
+        vote_ = c;
+        message = "Cards: reading the floor";
+        if (c == COL_NONE || votes_ < 2) break;
+        votes_ = 0;
+        if (c == COL_GREEN) { message = "GREEN: go!"; ask.tune = "g:d=16,o=6,b=200:c,g"; next_(3, 1200); }
+        else if (c == COL_RED) { message = "RED: stop"; ask.tune = "r:d=8,o=5,b=160:g,c"; next_(1, 3000); }
+        else {
+          dir_ = c == COL_YELLOW ? 1 : -1;
+          message = c == COL_YELLOW ? "YELLOW: right" : "BLUE: left";
+          ask.tune = "t:d=16,o=6,b=200:e,c";
+          goal_ = board.yaw - 90 * dir_;         // yaw grows to the left
+          next_(2, board.imu_ready ? 5000 : (uint32_t) (90 / fmaxf(1, cfg.deg_s) * 1000) + 150);
+        }
+        break;
+      }
+      case 1: go_(0, 0); if (t > span_) next_(4, 900); break;
+      case 2: {                                  // a quarter turn, with the gyro when there is one
+        const float left = (board.yaw - goal_) * dir_;
+        if (t > span_ || (board.imu_ready && left <= fabsf(board.yaw_rate) * 0.09f)) { go_(0, 0); next_(4, 900); break; }
+        go_(dir_ * (board.imu_ready && left < 40 ? 0.45f : 0.9f), 0);
+        break;
+      }
+      case 3: go_(0, 1); if (t > span_) next_(4, 300); break;
+      case 4: go_(0, 0.45f); if (t > span_) { vote_ = COL_NONE; votes_ = 0; next_(0, 0); } break;   // off the card
+    }
+  }
+
+  // Right hand on the wall: curve right to find it, a bump = back up and turn left. Solves any maze whose walls join.
+  void maze_(uint32_t now, uint32_t t, uint8_t front) {
+    if (front || (blocked && state == 0 && y > 0)) {
+      if (state != 1) {
+        const bool corner = seen_ != 0 && now - seen_ < 2500 && seen_ >= start_;
+        seen_ = now;
+        turns_ = corner ? 2 : 1;
+        message = corner ? "Maze: a corner!" : "Maze: wall, turn left";
+        if (!front) ask.tune = "w:d=16,o=5,b=200:c";
+        next_(1, 350);
+      }
+    }
+    switch (state) {
+      case 0: go_(0.28f, 0.75f); if (t > 800) message = "Maze: hand on the wall"; break;
+      case 1: go_(0, -0.8f); if (t > span_) next_(2, turns_ == 2 ? 650 : 380); break;
+      case 2: go_(-0.8f, 0); if (t > span_) next_(0, 0); break;
+    }
+  }
+
+  // Looks, turns towards the chosen colour, steps closer; it fills the view = found.
+  void hunt_(uint32_t t) {
+    static const char *const NAME[4] = {"red", "green", "blue", "yellow"};
+    vision::hunt_target = cfg.hunt;
+    switch (state) {
+      case 0: {
+        go_(0, 0);
+        if (t < 350) { new_picture_(); break; }  // a picture taken standing still
+        if (!new_picture_()) { if (t > 2500) next_(3, 450); break; }
+        if (!vision::hunt_ok) { message = std::string("Where is ") + NAME[cfg.hunt & 3] + "?"; next_(3, 450); break; }
+        const float p = vision::hunt_x;
+        if (vision::hunt_wide > 0.45f && fabsf(p) < 0.35f) found_();
+        else if (fabsf(p) > 0.15f) { dir_ = p > 0 ? 1 : -1; message = p > 0 ? "Hunt: right" : "Hunt: left"; next_(1, 80 + (uint32_t) (fabsf(p) * 280)); }
+        else { message = "Hunt: straight ahead"; next_(2, 500); }
+        break;
+      }
+      case 1: go_(0.6f * dir_, 0); if (t > span_) next_(0, 0); break;
+      case 2: go_(0, 0.7f); if (blocked) found_(); else if (t > span_) next_(0, 0); break;   // it is right in front
+      case 3: go_(0.55f * dir_, 0); if (t > span_) next_(0, 0); break;
+      case 4: go_(t < 1200 ? ((t / 150) % 2 ? 0.6f : -0.6f) : 0, 0); if (t > span_) next_(0, 0); break;
+    }
+  }
+
+  void found_() {
+    message = "FOUND IT!";
+    ask.tune = "found:d=16,o=6,b=180:c,e,g,c7,g,c7";
+    happy_until = clock_() + 3000;
+    next_(4, 3000);
+  }
+
+  // Show cards to the camera one by one; USER2 (or 12 cards) runs them as a Turtle program.
+  void coder_(uint32_t now, uint32_t t) {
+    static const char *const TUNE[4] = {"r:d=16,o=6,b=200:c", "g:d=16,o=6,b=200:e", "b:d=16,o=6,b=200:g", "y:d=16,o=7,b=200:c"};
+    go_(0, 0);
+    if (cards_.empty()) message = "Show me a card";
+    if (new_picture_() && t > 800) {
+      const int c = reader_.feed(vision::classify_colour((int) vision::col_r, (int) vision::col_g, (int) vision::col_b));
+      if (c != vision::COL_NONE) {
+        if (!cards_.empty()) cards_ += " ";
+        cards_ += card_command(c);
+        votes_++;
+        message = "Card " + std::to_string(votes_) + ": " + card_command(c);
+        ask.tune = TUNE[c];
+        last_use = now;
+      }
+    }
+    if (click_ || votes_ >= 12) {
+      click_ = false;
+      if (votes_ == 0) { message = "Show me a card first"; return; }
+      ask.program = cards_;                      // the page shows it, and the turtle runs it
+      cfg.program = cards_;
+      set_demo(D_TURTLE);
+      ask.demo = D_TURTLE;
+    }
   }
 
   void sumo_(uint32_t now, uint32_t t, bool see, uint8_t front, uint8_t rear) {
@@ -748,6 +944,7 @@ class Robot {
           break;
         }
         const tt::Step &s = tt::steps[tt::pc];
+        ask.turtle = "Running: step " + std::to_string(tt::pc + 1) + "/" + std::to_string(tt::steps.size());   // (the page films one picture per step)
         message = std::to_string(tt::pc + 1) + "/" + std::to_string(tt::steps.size()) + " " + tt::describe(s);
         uint32_t ms = 0;
         gyro_turn_ = false;
@@ -841,6 +1038,12 @@ class Robot {
   int dir_ = 1, turns_ = 0;
   float best_ = -1, prev_ = -1;
   bool holding_ = false, gyro_turn_ = false;
+  uint32_t seq_ = 0, seen_ = 0, lap_ms_ = 0, finish_ms_ = 0, lap_best_ = 0;   // line follower, maze
+  int votes_ = 0, vote_ = -1, laps_ = 0;
+  float steer_line_ = 0, map_yaw_ = NAN;
+  std::string cards_;
+  vision::CardReader reader_;
+  bool click_ = false;
   float heading_ = 0, goal_ = 0, trim_ = 0;
   bool gyro_turtle_ = false, front_block_ = false, rear_block_ = false;
   int pad_ = -1, pad_held_ = -1;

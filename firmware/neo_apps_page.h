@@ -89,6 +89,18 @@ fr: {
  pick: "Choisis une appli", back: "← Applis", release: "Repartir", lost: "pas de liaison", demo: "démo",
  untested: "Programme tout neuf : pas encore testé sur un vrai robot. Tu fais partie des premiers testeurs !",
  learn: "Tu apprends", csv: "Télécharger le tableau (CSV)", estop: "ARRÊT D'URGENCE",
+ cat5: "Jeux du labo", click: "Clic (USER2)", newgame: "Nouvelle partie", again: "Recommencer", sound: "bips", number: "nombre", clicks: "clics", score: "points", bits: "bits", was: "c'était",
+ gen: "étape", alive: "cellules", joyp: "joie", round: "manche", hours: "heures", minutes: "minutes", iam: "adresse de NEO", find: "robot à chercher", hunt: "Chercher", hide: "Être le trésor", qrtext: "contenu",
+ h_binquiz: "Lis le nombre en binaire sur l'écran, puis appuie autant de fois sur USER2 (ou le bouton). Attends 2,5 s : c'est ta réponse. 3 bonnes réponses de suite = un bit de plus.",
+ h_binclock: "Un carré plein vaut 1, un vide vaut 0. Additionne les nombres écrits sous les carrés pleins.",
+ h_life: "Une cellule vit avec 2 ou 3 voisines, naît avec 3, sinon elle meurt. Tout part de l'image de la caméra : souris !",
+ h_cardsimon: "NEO montre des couleurs. Répète-les en montrant des cartes rouge, verte, bleue et jaune à la caméra, une par une. Enlève la carte entre deux.",
+ h_treasure: "Un robot est le trésor : ouvre cette appli dessus, lis son adresse et cache-le. Sur un autre robot, tape cette adresse (6 caractères) : lumières et bips s'accélèrent quand tu t'approches. Un téléphone sur le même Wi-Fi peut aussi être le trésor.",
+ h_wifihunt: "Conduis NEO ou porte-le : plus il est près de la box Wi-Fi, plus les bips sont rapides.",
+ h_pet: "Appuie sur USER2 (ou le bouton) pour le caresser. Trop de caresses = fâché. Dans le noir, il dort.",
+ v_hot: "BRÛLANT", v_warm: "chaud", v_cool: "tiède", v_cold: "froid", v_ask: "à toi", v_right: "juste", v_wrong: "faux", v_watch: "regarde bien", v_yourturn: "à toi : les cartes !",
+ v_happy: "content", v_normal: "normal", v_angry: "fâché", v_sad: "triste", v_love: "amoureux", v_sleepy: "endormi", v_treasure: "je suis le trésor", v_lost: "je ne l'entends pas", v_sixletters: "il faut 6 caractères",
+ v_dark: "trop sombre", v_white: "blanc", v_grey: "gris", v_orange: "orange", v_pink: "rose", v_cyan: "cyan", v_purple: "violet",
  cat0: "Pilotage et télémétrie", cat1: "Labo de mesure", cat2: "Comportements autonomes", cat3: "Sécurité et surveillance", cat4: "Programmation",
  note_nosensor: "Pas de capteur de distance détecté (VL53L0X ou HC-SR04P). Cette appli en a besoin.",
  note_wheelsup: "Roues en l'air ! Pose NEO sur une boîte avant de faire tourner les moteurs.",
@@ -134,6 +146,18 @@ en: {
  pick: "Choose an app", back: "← Apps", release: "Release", lost: "no link", demo: "demo",
  untested: "Brand-new program: not yet tested on a real robot. You are one of the first testers!",
  learn: "You learn", csv: "Download the table (CSV)", estop: "EMERGENCY STOP",
+ cat5: "Lab games", click: "Click (USER2)", newgame: "New game", again: "Start again", sound: "beeps", number: "number", clicks: "clicks", score: "score", bits: "bits", was: "it was",
+ gen: "step", alive: "cells", joyp: "joy", round: "round", hours: "hours", minutes: "minutes", iam: "NEO's address", find: "robot to find", hunt: "Hunt", hide: "Be the treasure", qrtext: "content",
+ h_binquiz: "Read the binary number on the screen, then press USER2 (or the button) that many times. Wait 2.5 s: that is your answer. 3 right in a row = one more bit.",
+ h_binclock: "A filled box is 1, an empty one is 0. Add the numbers written under the filled boxes.",
+ h_life: "A cell lives with 2 or 3 neighbours, is born with 3, and dies otherwise. It all starts from the camera picture: smile!",
+ h_cardsimon: "NEO shows colours. Repeat them by holding red, green, blue and yellow cards up to the camera, one by one. Take the card away in between.",
+ h_treasure: "One robot is the treasure: open this app on it, read its address and hide it. On another robot, type that address (6 characters): lights and beeps get faster as you get closer. A phone on the same Wi-Fi can be the treasure too.",
+ h_wifihunt: "Drive NEO or carry it: the closer to the Wi-Fi router, the faster the beeps.",
+ h_pet: "Press USER2 (or the button) to pat it. Too many pats = cross. In the dark it sleeps.",
+ v_hot: "HOT", v_warm: "warm", v_cool: "cool", v_cold: "cold", v_ask: "your turn", v_right: "right", v_wrong: "wrong", v_watch: "watch me", v_yourturn: "your turn: cards!",
+ v_happy: "happy", v_normal: "normal", v_angry: "cross", v_sad: "sad", v_love: "in love", v_sleepy: "asleep", v_treasure: "I am the treasure", v_lost: "can't hear it", v_sixletters: "6 characters, please",
+ v_dark: "too dark", v_white: "white", v_grey: "grey", v_orange: "orange", v_pink: "pink", v_cyan: "cyan", v_purple: "purple",
  cat0: "Control and telemetry", cat1: "Measurement lab", cat2: "Autonomous behavior", cat3: "Security and monitoring", cat4: "Programming",
  note_nosensor: "No distance sensor found (VL53L0X or HC-SR04P). This app needs one.",
  note_wheelsup: "Wheels in the air! Put NEO on a box before you spin the motors.",
@@ -179,6 +203,18 @@ ar: {
  pick: "اختر تطبيقا", back: "→ التطبيقات", release: "انطلق من جديد", lost: "لا اتصال", demo: "تجربة",
  untested: "برنامج جديد تماما: لم يجرب بعد على روبوت حقيقي. أنت من أوائل المجربين!",
  learn: "تتعلم", csv: "تنزيل الجدول (CSV)", estop: "توقف طارئ",
+ cat5: "ألعاب المختبر", click: "نقرة (USER2)", newgame: "لعبة جديدة", again: "من جديد", sound: "صفير", number: "العدد", clicks: "النقرات", score: "النقاط", bits: "البتات", was: "كان",
+ gen: "الخطوة", alive: "الخلايا", joyp: "الفرح", round: "الجولة", hours: "الساعات", minutes: "الدقائق", iam: "عنوان NEO", find: "الروبوت المطلوب", hunt: "ابحث", hide: "كن الكنز", qrtext: "المحتوى",
+ h_binquiz: "اقرأ العدد الثنائي على الشاشة ثم اضغط USER2 (أو الزر) بعدده. انتظر 2.5 ثانية: هذا جوابك. 3 إجابات صحيحة متتالية = بت إضافي.",
+ h_binclock: "المربع الممتلئ يساوي 1 والفارغ 0. اجمع الأعداد المكتوبة تحت المربعات الممتلئة.",
+ h_life: "تعيش الخلية بجارتين أو ثلاث، وتولد بثلاث، وإلا تموت. تبدأ اللعبة من صورة الكاميرا: ابتسم!",
+ h_cardsimon: "يعرض NEO ألوانا. كررها بإظهار بطاقات حمراء وخضراء وزرقاء وصفراء للكاميرا واحدة تلو الأخرى. أبعد البطاقة بين كل اثنتين.",
+ h_treasure: "روبوت واحد هو الكنز: افتح عليه هذا التطبيق واقرأ عنوانه ثم أخفه. على روبوت آخر اكتب ذلك العنوان (6 رموز): تتسارع الأضواء والصفير كلما اقتربت. يمكن لهاتف على نفس الواي فاي أن يكون الكنز أيضا.",
+ h_wifihunt: "قد NEO أو احمله: كلما اقترب من جهاز الواي فاي تسارع الصفير.",
+ h_pet: "اضغط USER2 (أو الزر) لتداعبه. كثرة المداعبة = غضب. في الظلام ينام.",
+ v_hot: "ساخن جدا", v_warm: "دافئ", v_cool: "فاتر", v_cold: "بارد", v_ask: "دورك", v_right: "صحيح", v_wrong: "خطأ", v_watch: "شاهد جيدا", v_yourturn: "دورك: البطاقات!",
+ v_happy: "سعيد", v_normal: "عادي", v_angry: "غاضب", v_sad: "حزين", v_love: "محب", v_sleepy: "نائم", v_treasure: "أنا الكنز", v_lost: "لا أسمعه", v_sixletters: "يلزم 6 رموز",
+ v_dark: "مظلم جدا", v_white: "أبيض", v_grey: "رمادي", v_orange: "برتقالي", v_pink: "وردي", v_cyan: "سماوي", v_purple: "بنفسجي",
  cat0: "القيادة والقياس عن بعد", cat1: "مختبر القياس", cat2: "سلوك ذاتي", cat3: "الأمن والمراقبة", cat4: "البرمجة",
  note_nosensor: "لم يُعثر على حساس مسافة (VL53L0X أو HC-SR04P). هذا التطبيق يحتاج إليه.",
  note_wheelsup: "العجلات في الهواء! ضع NEO على علبة قبل تشغيل المحركات.",
@@ -399,6 +435,53 @@ const APPS = [
    en: ["Waypoint mission", "Write a program (forward, turn, wait…) and NEO runs it.", "sequencing, writing a real program"],
    ar: ["مهمة بالمراحل", "اكتب برنامجا (تقدم، استدر، انتظر…) وينفذه NEO.", "التسلسل، كتابة برنامج حقيقي"]},
   ui: [HELP('h_mission'), {t: 'prog'}, {t: 'vals', list: [V('a.st', 'state', '', 0, 1), V('a.step', 'order'), V('a.n', 'norders'), V('a.line', 'line'), V('a.err', 'err', '', 0, 1), V('a.cal', 'calsp', 'cm/s', 1)]}]},
+
+ // ---- the lab games (from the ESP32-CAM plugin v5)
+ {id: 'chameleon', n: 27, c: 5, cam: 1, tx: {
+   fr: ["Caméléon", "Les lumières de NEO copient la couleur que tu montres à la caméra.", "couleur = rouge + vert + bleu"],
+   en: ["Chameleon", "NEO's lights copy the colour you hold up to the camera.", "colour = red + green + blue"],
+   ar: ["الحرباء", "تنسخ أضواء NEO اللون الذي تريه للكاميرا.", "اللون = أحمر + أخضر + أزرق"]},
+  ui: [{t: 'swatch'}, {t: 'vals', list: [V('a.col', 'col', '', 0, 1), V('a.r', 'v_red'), V('a.g', 'v_green'), V('a.b', 'v_blue')]}]},
+ {id: 'wifihunt', n: 28, c: 5, joy: 1, tx: {
+   fr: ["Chasse au Wi-Fi", "Trouve la box Wi-Fi à l'oreille : lumières et bips disent chaud ou froid.", "les ondes faiblissent avec la distance"],
+   en: ["Wi-Fi hunt", "Find the Wi-Fi router by ear: lights and beeps say hot or cold.", "radio waves fade with distance"],
+   ar: ["صيد الواي فاي", "اعثر على جهاز الواي فاي بالسمع: الأضواء والصفير تقول ساخن أو بارد.", "تضعف الموجات مع المسافة"]},
+  ui: [HELP('h_wifihunt'), {t: 'vals', list: [V('rssi', 'rssi', 'dBm'), V('a.st', 'state', '', 0, 1)]}, TG('sound', 1, 'sound')]},
+ {id: 'binclock', n: 29, c: 5, tx: {
+   fr: ["Horloge binaire", "L'heure écrite avec des 0 et des 1.", "compter en binaire"],
+   en: ["Binary clock", "The time, written in 0s and 1s.", "counting in binary"],
+   ar: ["الساعة الثنائية", "الوقت مكتوب بالأصفار والآحاد.", "العد بالنظام الثنائي"]},
+  ui: [HELP('h_binclock'), {t: 'vals', list: [V('a.h', 'hours'), V('a.m', 'minutes')]}]},
+ {id: 'binquiz', n: 30, c: 5, tx: {
+   fr: ["Quiz binaire", "Un nombre en binaire s'affiche : clique autant de fois.", "lire un nombre binaire"],
+   en: ["Binary quiz", "A binary number shows up: click that many times.", "reading binary numbers"],
+   ar: ["مسابقة ثنائية", "يظهر عدد ثنائي: انقر بعدده.", "قراءة الأعداد الثنائية"]},
+  ui: [HELP('h_binquiz'), {t: 'vals', list: [V('a.num', 'number'), V('a.clicks', 'clicks'), V('a.st', 'state', '', 0, 1), V('a.was', 'was'), V('a.score', 'score'), V('a.bits', 'bits')]}, ROW(BT('click', '', 'click', 'y'))]},
+ {id: 'life', n: 31, c: 5, tx: {
+   fr: ["Jeu de la vie", "Des cellules naissent et meurent sur l'écran, à partir de ton visage.", "des règles simples, un résultat complexe"],
+   en: ["Game of Life", "Cells are born and die on the screen, starting from your face.", "simple rules, complex result"],
+   ar: ["لعبة الحياة", "تولد خلايا وتموت على الشاشة انطلاقا من وجهك.", "قواعد بسيطة ونتيجة معقدة"]},
+  ui: [HELP('h_life'), {t: 'vals', list: [V('a.gen', 'gen'), V('a.alive', 'alive')]}, ROW(BT('click', '', 'again', 'y'))]},
+ {id: 'qr', n: 32, c: 5, tx: {
+   fr: ["QR code", "NEO affiche son adresse : un ami la scanne et ouvre sa page.", "un code lisible par une caméra"],
+   en: ["QR code", "NEO shows its address: a friend scans it and opens its page.", "a code that a camera can read"],
+   ar: ["رمز QR", "يعرض NEO عنوانه: يمسحه صديق فيفتح صفحته.", "رمز تقرؤه الكاميرا"]},
+  ui: [V('a.text', 'qrtext')]},
+ {id: 'pet', n: 33, c: 5, tx: {
+   fr: ["Animal robot", "NEO a besoin de toi : caresse-le, sinon il devient triste.", "états et émotions d'un programme"],
+   en: ["Robot pet", "NEO needs you: pat it, or it gets sad.", "a program with states and moods"],
+   ar: ["حيوان آلي أليف", "NEO يحتاج إليك: داعبه وإلا أصبح حزينا.", "برنامج له حالات ومشاعر"]},
+  ui: [HELP('h_pet'), {t: 'vals', list: [V('a.st', 'state', '', 0, 1), V('a.joy', 'joyp', '%')]}, ROW(BT('click', '', 'click', 'y'))]},
+ {id: 'cardsimon', n: 34, c: 5, cam: 1, tx: {
+   fr: ["Simon des couleurs", "Retiens la suite de couleurs et répète-la avec des cartes.", "mémoire, reconnaître une couleur"],
+   en: ["Colour Simon", "Remember the row of colours and repeat it with cards.", "memory, recognizing a colour"],
+   ar: ["سايمون الألوان", "احفظ تسلسل الألوان وكرره بالبطاقات.", "الذاكرة، التعرف على اللون"]},
+  ui: [HELP('h_cardsimon'), {t: 'vals', list: [V('a.st', 'state', '', 0, 1), V('a.col', 'col', '', 0, 1), V('a.round', 'round'), V('a.best', 'best')]}, ROW(BT('click', '', 'newgame', 'y'))]},
+ {id: 'treasure', n: 35, c: 5, joy: 1, tx: {
+   fr: ["Trésor Wi-Fi", "Cache-cache entre robots, avec les ondes radio.", "adresse Wi-Fi, force d'un signal"],
+   en: ["Wi-Fi treasure", "Hide-and-seek between robots, with radio waves.", "Wi-Fi address, signal strength"],
+   ar: ["كنز الواي فاي", "غميضة بين الروبوتات بالموجات اللاسلكية.", "عنوان الواي فاي، قوة الإشارة"]},
+  ui: [HELP('h_treasure'), {t: 'txt', k: 'find', l: 'find', b: 'hunt', b0: 'hide'}, {t: 'vals', list: [V('a.me', 'iam'), V('a.st', 'state', '', 0, 1), V('a.dbm', 'rssi', 'dBm')]}, TG('sound', 1, 'sound')]},
 ];
 
 // ---------------------------------------------------------------- network
@@ -434,7 +517,7 @@ function showHome() {
   const m = $('#main'); m.innerHTML = '';
   m.append(el('div', {cls: 'note'}, t('untested')));
   m.append(el('h1', {}, t('pick')));
-  for (let c = 0; c < 5; c++) {
+  for (let c = 0; c < 6; c++) {
     m.append(el('h2', {}, el('span', {}, t('cat' + c))));
     const g = el('div', {cls: 'grid'});
     for (const a of APPS.filter(x => x.c === c)) {
@@ -505,6 +588,11 @@ function widget(w) {
     case 'num': {
       const inp = el('input', {type: 'number', value: w.def, style: 'width:90px'});
       return el('div', {cls: 'row', style: 'margin:8px 0'}, el('span', {}, t(w.l)), inp, el('button', {cls: 'btn', on: {click: () => cmd(w.k, inp.value)}}, t(w.b)));
+    }
+    case 'txt': {
+      const inp = el('input', {type: 'text', maxlength: 17, style: 'width:130px', dir: 'ltr'});
+      return el('div', {cls: 'row', style: 'margin:8px 0'}, el('span', {}, t(w.l)), inp, el('button', {cls: 'btn g', on: {click: () => cmd(w.k, inp.value)}}, t(w.b)),
+        el('button', {cls: 'btn l', on: {click: () => { inp.value = ''; cmd(w.k, ''); }}}, t(w.b0)));
     }
     case 'vals': { const g = el('div', {cls: 'vals', style: 'margin:8px 0'}); w.list.forEach(x => g.append(widget(x))); return g; }
     case 'v': {

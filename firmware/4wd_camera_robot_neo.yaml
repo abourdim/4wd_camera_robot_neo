@@ -9,7 +9,9 @@
 #   neo_robot.h    driving, safety, demos, what the buttons do
 #   neo_lights.h   24 NeoPixels        neo_eyes.h   the eyes      neo_ui.h   the two screens
 #   neo_vision.h   camera picture      neo_games.h  Turtle, Morse, Simon
-#   neo_apps.h     the 26 apps of the Apps page (http://neo-robot.local/neo/), page in neo_apps_page.h
+#   neo_apps.h     the 35 apps of the Apps page (http://neo-robot.local/neo/), page in neo_apps_page.h
+# The web page's own scripts: page.js (tabs, languages, Turtle / Drive / Demos panels), drive.js (Drive pad, Apps),
+# help.js (Help, hints), studio.js (camera studio). make_web_js.py joins them into web_page.js; launch.sh runs it.
 #
 # Pins (from 4wd_camera_robot_neo.kicad_pcb)
 #   IO14 / IO15  I2C (400 kHz): XL9535 0x20, PCA9685 0x40, ADS7830 0x48, GY-521 0x68,
@@ -30,7 +32,7 @@ substitutions:
   friendly_name: NEO robot
   # Brightness limit for all NeoPixels together. 24 at full white would take 0.9 A.
   led_max_ma: "450"
-  cam_resolution: 320x240     # smaller frames = less lag while driving
+  cam_resolution: 800x600     # the biggest picture that "Video size" offers (it sets the memory); starts at 320x240
   cam_fps: 15 fps
 
 esphome:
@@ -60,12 +62,20 @@ esphome:
         - lambda: |-
             neo::ui::info.small = id(f12);
             neo::ui::info.big = id(f_big);
+            neo::ui::info.qr = [](display::Display &it, const std::string &text) {   // white border = dark on light, like paper
+              static std::string made;
+              if (made != text) { made = text; id(qr_web).set_value(text); }
+              it.filled_rectangle(32, 0, 64, 64);
+              const int n = id(qr_web).get_size(), k = n > 0 && n * 2 <= 62 ? 2 : 1;
+              it.qr_code(64 - n * k / 2, 32 - n * k / 2, id(qr_web), COLOR_OFF, k);
+            };
             neo::robot.last_use = millis();
             neo::robot.happy_until = millis() + 5000;
             neo::apps::begin();
             id(boot_done) = true;
             id(battery_test_boot).execute();
         - rtttl.play: "boot:d=16,o=6,b=200:c,e,g,c7"
+        - script.execute: cam_apply
         - script.execute: cam_boot_recover
   on_shutdown:
     then:
@@ -125,11 +135,13 @@ ota:
 web_server:
   port: 80
   version: 3
-  local: true                 # the page is stored on the robot: no internet needed
-  js_include: "drive.js"      # the 🎮 Drive pad
+  # The page is stored on the robot, no internet needed: web_page.js = ESPHome's page script + ours, made by
+  # make_web_js.py. Not "local: true": with it ESPHome serves its own page, which never loads js_include.
+  js_url: ""
+  js_include: "web_page.js"
   sorting_groups:
     - { id: g_drive, name: "🚗 Drive", sorting_weight: 10 }
-    - { id: g_demo, name: "🎮 Demo", sorting_weight: 15 }
+    - { id: g_demo, name: "🎮 Demos", sorting_weight: 15 }
     - { id: g_lights, name: "🌈 Lights", sorting_weight: 20 }
     - { id: g_eyes, name: "👀 Eyes and screens", sorting_weight: 25 }
     - { id: g_sense, name: "📡 Sensors", sorting_weight: 30 }
@@ -147,6 +159,8 @@ globals:
   - { id: boot_done, type: bool, initial_value: "false" }
   - { id: photo_pending, type: bool, initial_value: "false" }
   - { id: last_frame_ms, type: uint32_t, initial_value: "0" }
+  - { id: web_pause_until, type: uint32_t, initial_value: "0" }   # a page is opening: the screens rest
+  - { id: wifi_weak, type: bool, initial_value: "false" }
   - { id: test_running, type: bool, initial_value: "false" }
   - { id: tof_waiting, type: bool, initial_value: "false" }
   # Max power test: kept in flash, so the result survives the empty battery
@@ -175,6 +189,11 @@ font:
     id: f_big
     size: 50
     glyphs: ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "-", ".", "%"]   # the apps show - . %
+
+qr_code:
+  - id: qr_web
+    value: "http://neo-robot.local/"     # replaced by the real address (neo_apps.h, QR code)
+    ecc: LOW
 
 display:
   # Both answer at 0x3C, behind the I2C switch (see on_boot). "left" = the robot's own left.
@@ -299,7 +318,9 @@ interval:
             cfg.idle_off_min = id(idle_off).state;
             cfg.sensor = (int) id(sensor_sel).active_index().value_or(0);
             cfg.lights = (int) id(lights_sel).active_index().value_or(0);
-            cfg.program = id(turtle_prog).state;
+            if (ask.program.empty()) cfg.program = id(turtle_prog).state;
+            cfg.line_white = id(line_white).state;
+            cfg.hunt = (int) id(hunt_sel).active_index().value_or(0);
             lights::scene.brightness = id(brightness).state / 100;
             lights::scene.max_ma = ${led_max_ma};
             robot.board.servo_mode(id(servo_switch).state);
@@ -316,6 +337,7 @@ interval:
           robot.tick();
 
           // what the robot asks for
+          if (!ask.program.empty()) { auto c = id(turtle_prog).make_call(); c.set_value(ask.program); c.perform(); ask.program.clear(); }
           if (ask.demo >= 0) {
             const int d = ask.demo;
             ask.demo = -1;
@@ -388,7 +410,7 @@ interval:
   - interval: 65ms
     then:
       - lambda: |-
-          if (!id(boot_done)) return;
+          if (!id(boot_done) || (int32_t) (id(web_pause_until) - millis()) > 0) return;
           using namespace neo;
           static bool left = false;
           static uint32_t still = 0;
@@ -486,6 +508,15 @@ interval:
           ui::info.minute = t.minute;
           ui::info.second = t.second;
           if (t.is_valid()) ui::info.date = t.strftime("%a %d %b");
+
+  # Live map for the page: "x,y,heading,bumps" (cm, degrees)
+  - interval: 400ms
+    then:
+      - lambda: |-
+          if (!id(boot_done)) return;
+          char b[48];
+          snprintf(b, sizeof(b), "%.0f,%.0f,%.0f,%d", neo::robot.map_x, neo::robot.map_y, neo::robot.map_h, neo::robot.map_bumps);
+          if (id(t_map).state != b) id(t_map).publish_state(b);
 
   # Max power test: count minutes (saved in flash)
   - interval: 1min
@@ -621,6 +652,7 @@ script:
             if (!c->is_failed()) { c->disable_loop(); c->enable_loop(); }
           }
           ESP_LOGI("cam", "Camera works: video on :8080, picture on :8081");
+          id(cam_apply).execute();
   - id: cam_boot_recover
     mode: single
     then:
@@ -634,6 +666,37 @@ script:
                   - delay: 3s
                   - script.execute: cam_recover
                   - script.wait: cam_recover
+
+  # The "📷 Camera" settings, sent to the OV2640: at boot, after a camera recovery, and when one changes
+  - id: cam_apply
+    mode: restart
+    then:
+      - lambda: |-
+          sensor_t *s = esp_camera_sensor_get();
+          if (s == nullptr || id(cam).is_failed()) return;
+          auto iv = [](float f, int def) { return std::isnan(f) ? def : (int) lroundf(f); };
+          static const framesize_t SIZES[] = {FRAMESIZE_QQVGA, FRAMESIZE_HQVGA, FRAMESIZE_QVGA, FRAMESIZE_CIF,
+                                              FRAMESIZE_HVGA, FRAMESIZE_VGA, FRAMESIZE_SVGA};
+          size_t i = id(cam_size_sel).active_index().value_or(2);
+          const bool saver = id(wifi_saver).state && id(wifi_weak);
+          if (saver && i > 3) i = 3;             // weak Wi-Fi: 400x296 at most
+          if (s->status.framesize != SIZES[i]) s->set_framesize(s, SIZES[i]);
+          s->set_brightness(s, iv(id(cam_bright).state, 0));
+          s->set_contrast(s, iv(id(cam_contrast).state, 0));
+          s->set_saturation(s, iv(id(cam_saturation).state, 0));
+          s->set_ae_level(s, iv(id(cam_exposure).state, 0));
+          const int q = iv(id(cam_quality).state, 12);
+          s->set_quality(s, saver ? std::max(q, 25) : q);
+          s->set_special_effect(s, (int) id(cam_effect_sel).active_index().value_or(0));
+          s->set_whitebal(s, 1);
+          s->set_awb_gain(s, 1);
+          s->set_wb_mode(s, (int) id(cam_wb_sel).active_index().value_or(0));
+          s->set_gainceiling(s, id(cam_night).state ? GAINCEILING_128X : GAINCEILING_2X);
+          s->set_colorbar(s, id(cam_bars).state ? 1 : 0);
+          const int up = id(cam_flip).state ? 0 : 1;   // 1 = as mounted on this board
+          s->set_vflip(s, up);
+          s->set_hmirror(s, id(cam_mirror).state ? 1 - up : up);
+          ESP_LOGI("cam", "Camera settings: %s, quality %d%s", id(cam_size_sel).current_option().c_str(), q, saver ? " (weak Wi-Fi: lighter)" : "");
 
   - id: battery_test_publish
     then:
@@ -776,6 +839,16 @@ button:
     web_server: { sorting_group_id: g_camera, sorting_weight: 9 }
     icon: mdi:camera-retake
     on_press: [script.execute: cam_recover]
+  - platform: template
+    name: "Live map: reset"
+    web_server: { sorting_group_id: g_drive, sorting_weight: 32 }
+    icon: mdi:map-marker-off
+    on_press: [lambda: "neo::robot.map_reset();"]
+  - platform: template
+    name: "Page opened"           # the web page presses it: the screens rest 8 s, so the page fills up faster
+    web_server: { sorting_group_id: g_health, sorting_weight: 30 }
+    icon: mdi:web-check
+    on_press: [lambda: "id(web_pause_until) = millis() + 8000; neo::robot.last_use = millis();"]
   - platform: template
     name: "Switch off"            # works with the push button SW2; with the slide switch it only sleeps
     web_server: { sorting_group_id: g_settings, sorting_weight: 20 }
@@ -1035,6 +1108,72 @@ number:
     step: 1
     initial_value: 10
 
+  - platform: template
+    id: cam_bright
+    name: "Camera brightness"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 11 }
+    icon: mdi:brightness-6
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: -2
+    max_value: 2
+    step: 1
+    initial_value: 0
+    on_value: [script.execute: cam_apply]
+  - platform: template
+    id: cam_contrast
+    name: "Camera contrast"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 12 }
+    icon: mdi:contrast-box
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: -2
+    max_value: 2
+    step: 1
+    initial_value: 0
+    on_value: [script.execute: cam_apply]
+  - platform: template
+    id: cam_saturation
+    name: "Camera saturation"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 13 }
+    icon: mdi:invert-colors
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: -2
+    max_value: 2
+    step: 1
+    initial_value: 0
+    on_value: [script.execute: cam_apply]
+  - platform: template
+    id: cam_exposure
+    name: "Camera exposure"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 14 }
+    icon: mdi:camera-iris
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: -2
+    max_value: 2
+    step: 1
+    initial_value: 0
+    on_value: [script.execute: cam_apply]
+  - platform: template
+    id: cam_quality
+    name: "Camera JPEG quality"          # 10 = best picture, big frames .. 40 = small and blocky
+    web_server: { sorting_group_id: g_camera, sorting_weight: 17 }
+    icon: mdi:quality-high
+    mode: slider
+    optimistic: true
+    restore_value: true
+    min_value: 10
+    max_value: 40
+    step: 1
+    initial_value: 12
+    on_value: [script.execute: cam_apply]
+
 # ---------------------------------------------------------------- Choices
 select:
   - platform: template
@@ -1044,7 +1183,8 @@ select:
     icon: mdi:robot-happy
     optimistic: true
     # same order as enum Demo in neo_robot.h
-    options: ["Off", "Explorer 🤖", "Moth 🦋", "Guard dog 🚨", "Follow 👋", "Keep distance 📏", "Turtle 🐢", "Sumo 🥊", "Simon 🎵", "Theremin 🎶", "Dance 💃", "Max power ⚡"]
+    options: ["Off", "Explorer 🤖", "Moth 🦋", "Guard dog 🚨", "Follow 👋", "Keep distance 📏", "Turtle 🐢", "Sumo 🥊", "Simon 🎵", "Theremin 🎶", "Dance 💃", "Max power ⚡",
+              "Line follower 🛣️", "Colour cards 🎨", "Maze 🧩", "Colour hunt 🎯", "Card coder 🃏", "Jedi 🖐️"]
     initial_option: "Off"                # never restored: the robot starts still
     on_value:
       - lambda: |-
@@ -1066,6 +1206,44 @@ select:
             global_preferences->sync();
             id(battery_test_publish).execute();
           }
+  - platform: template
+    id: hunt_sel
+    name: "Hunt colour"
+    web_server: { sorting_group_id: g_demo, sorting_weight: 10 }
+    icon: mdi:target
+    optimistic: true
+    restore_value: true
+    options: ["Red", "Green", "Blue", "Yellow"]      # same order as enum Colour in neo_vision.h
+    initial_option: "Red"
+  - platform: template
+    id: cam_size_sel
+    name: "Video size"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 10 }
+    icon: mdi:image-size-select-large
+    optimistic: true
+    restore_value: true
+    options: ["160x120 (fast)", "240x176", "320x240 (normal)", "400x296", "480x320", "640x480", "800x600 (sharp, slow)"]
+    initial_option: "320x240 (normal)"
+    on_value: [script.execute: cam_apply]
+  - platform: template
+    id: cam_effect_sel
+    name: "Camera effect"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 15 }
+    icon: mdi:palette
+    optimistic: true
+    options: ["None", "Negative", "Black & white", "Red", "Green", "Blue", "Sepia"]
+    initial_option: "None"               # not saved: the colour demos need real colours
+    on_value: [script.execute: cam_apply]
+  - platform: template
+    id: cam_wb_sel
+    name: "Camera white balance"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 16 }
+    icon: mdi:white-balance-auto
+    optimistic: true
+    restore_value: true
+    options: ["Auto", "Sunny", "Cloudy", "Office", "Home"]
+    initial_option: "Auto"
+    on_value: [script.execute: cam_apply]
   - platform: template
     id: speed_preset
     name: "Speed preset"
@@ -1266,8 +1444,51 @@ switch:
     optimistic: true
     restore_mode: RESTORE_DEFAULT_OFF
     id: cam_flip
-    on_state:
-      - lambda: 'sensor_t *s = esp_camera_sensor_get(); if (s) { s->set_vflip(s, x); s->set_hmirror(s, x); }'
+    on_turn_on: [script.execute: cam_apply]
+    on_turn_off: [script.execute: cam_apply]
+  - platform: template
+    id: cam_mirror
+    name: "Camera mirror"
+    web_server: { sorting_group_id: g_camera, sorting_weight: 2 }
+    icon: mdi:flip-horizontal
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on: [script.execute: cam_apply]
+    on_turn_off: [script.execute: cam_apply]
+  - platform: template
+    id: wifi_saver
+    name: "Wi-Fi saver"                  # weak Wi-Fi: a lighter video, so driving stays smooth
+    web_server: { sorting_group_id: g_camera, sorting_weight: 3 }
+    icon: mdi:wifi-arrow-down
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    on_turn_on: [script.execute: cam_apply]
+    on_turn_off: [script.execute: cam_apply]
+  - platform: template
+    id: cam_night
+    name: "Camera night boost"           # brighter in the dark, but grainy
+    web_server: { sorting_group_id: g_camera, sorting_weight: 18 }
+    icon: mdi:weather-night
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    on_turn_on: [script.execute: cam_apply]
+    on_turn_off: [script.execute: cam_apply]
+  - platform: template
+    id: cam_bars
+    name: "Camera test pattern"          # colour bars from the sensor itself
+    web_server: { sorting_group_id: g_camera, sorting_weight: 19 }
+    icon: mdi:television-classic
+    optimistic: true
+    restore_mode: ALWAYS_OFF
+    on_turn_on: [script.execute: cam_apply]
+    on_turn_off: [script.execute: cam_apply]
+  - platform: template
+    id: line_white
+    name: "Line follower: white line"     # on = a light line on a dark floor
+    web_server: { sorting_group_id: g_demo, sorting_weight: 11 }
+    icon: mdi:road-variant
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
 
 # ---------------------------------------------------------------- Text
 text:
@@ -1305,7 +1526,19 @@ text:
     restore_value: true
     initial_value: "SOS HELLO"
 
+  - platform: template
+    id: tune_text
+    name: "Tune"                          # RTTTL, like old phone ringtones
+    web_server: { sorting_group_id: g_settings, sorting_weight: 6 }
+    icon: mdi:music-note
+    mode: text
+    max_length: 255
+    optimistic: true
+    initial_value: "scale:d=8,o=5,b=180:c,d,e,f,g,a,b,c6"
+    set_action: [lambda: "if (!x.empty()) neo::ask.tune = x;"]
+
 text_sensor:
+  - { platform: template, id: t_map, name: "Live map", icon: mdi:map-marker-path, update_interval: never, web_server: { sorting_group_id: g_drive, sorting_weight: 31 } }
   - { platform: template, id: t_status, name: "Status", icon: mdi:robot, update_interval: never, web_server: { sorting_group_id: g_demo, sorting_weight: 2 } }
   - { platform: template, id: t_power, name: "Power", icon: mdi:power-plug-battery, update_interval: never, web_server: { sorting_group_id: g_sense, sorting_weight: 1 } }
   - { platform: template, id: t_missing, name: "Missing parts", icon: mdi:puzzle-remove, update_interval: never, web_server: { sorting_group_id: g_test, sorting_weight: 5 } }
@@ -1372,6 +1605,10 @@ sensor:
     name: "Wi-Fi signal"
     web_server: { sorting_group_id: g_health, sorting_weight: 1 }
     update_interval: 10s
+    on_value:                             # below -70 dBm = weak, above -65 dBm = good again
+      - lambda: |-
+          const bool weak = id(wifi_weak) ? x < -65 : x < -70;
+          if (weak != id(wifi_weak)) { id(wifi_weak) = weak; id(cam_apply).execute(); }
   - platform: uptime
     name: "Uptime"
     web_server: { sorting_group_id: g_health, sorting_weight: 2 }
@@ -1396,7 +1633,7 @@ esp32_camera:
   href_pin: GPIO23
   pixel_clock_pin: GPIO22
   power_down_pin: GPIO32
-  resolution: ${cam_resolution}
+  resolution: ${cam_resolution}   # the size really used: "Video size" (cam_apply)
   jpeg_quality: 12
   max_framerate: ${cam_fps}
   idle_framerate: 0.1 fps
@@ -1414,9 +1651,10 @@ esp32_camera:
           return;
         }
         if (apps::on_frame(image.data, image.length)) return;   // an app of the Apps page uses the camera
+        if (robot.analysing()) { vision::submit(image.data, image.length, vision::JOB_ANALYSE, robot.standing()); return; }
         const bool max_power = robot.demo == D_MAX;
         const bool want_vf = id(vf_switch).state || max_power;
-        const bool want_track = robot.demo == D_FOLLOW || (id(eyes_switch).state && id(eyes_follow).state && robot.standing());
+        const bool want_track = robot.demo == D_FOLLOW || robot.demo == D_JEDI || (id(eyes_switch).state && id(eyes_follow).state && robot.standing());
         static uint32_t last = 0;
         if ((!want_vf && !want_track) || (!max_power && now - last < 250)) return;
         last = now;

@@ -1,4 +1,4 @@
-// neo_apps.h - the 26 apps of the Apps page, for workshops with 14-year-olds.
+// neo_apps.h - the 35 apps of the Apps page, for workshops with 14-year-olds.
 //
 // The page (neo_apps_page.h, in French, English and Arabic) is served at http://neo-robot.local/neo/
 // and opens with the "Apps" button of the robot's web page. One app runs at a time; it runs inside
@@ -31,6 +31,8 @@
 #include "esp_attr.h"
 #include "esp_heap_caps.h"
 #include "esp_timer.h"
+#include "esp_wifi.h"
+#include "lwip/sockets.h"
 #include "esphome/components/web_server_base/web_server_base.h"
 #include "esphome/components/wifi/wifi_component.h"
 #include "esphome/core/application.h"
@@ -297,11 +299,14 @@ class NeoApp {
   const char *id;
   bool joy = false, cam = false;
   bool carry = false;                              // made to be carried or tipped: a tilt is no accident
+  bool button = false;                             // uses USER2: click()
+  bool picture = false;                            // the camera makes the black and white picture (vision::vf_bits)
   explicit NeoApp(const char *i) : id(i) {}
   virtual ~NeoApp() {}
   virtual void start() {}
   virtual void loop() {}
   virtual void stop() {}
+  virtual void click() {}                          // USER2, or "click" on the page
   virtual void cmd(const std::string &k, const std::string &v) {}
   virtual void telemetry(Json &j) {}
   virtual bool busy() const { return false; }      // runs on its own: no switching off for "unused"
@@ -1421,6 +1426,434 @@ class Mission : public NeoApp {
   }
 };
 
+
+// ------------------------------------------------------------------ 27 .. 35: the lab games (from the ESP32-CAM plugin v5)
+// A click = USER2 on the robot, or the button on the page.
+inline Rgb wheel_colour(float h) { return lights::hsv(h - floorf(h), 1, 1); }
+inline void px_count(int n, Rgb c) {               // n of the 24 NeoPixels lit
+  for (int i = 0; i < 24; i++) lights::app_px[i] = i < n ? c : lights::BLACK;
+}
+// Wi-Fi signal -> 0 (-90 dBm or less) .. 24 (-35 or more)
+inline int signal_leds(int dbm) { return dbm >= 0 ? 0 : clampi((dbm + 90) * 24 / 55, 0, 24); }
+inline const char *hot(int n) { return n >= 19 ? "hot" : n >= 13 ? "warm" : n >= 7 ? "cool" : "cold"; }
+// A number in binary, as boxes over the screen: filled = 1
+static unsigned bits_value = 0;
+static int bits_n = 5;
+static std::string bits_title;
+inline void draw_bits(ui::Display &it, int) {
+  const int W = it.get_width(), w = W / bits_n;
+  it.print(0, 0, ui::info.small, bits_title.c_str());
+  for (int i = 0; i < bits_n; i++) {
+    const int x = i * w + 1;
+    if (bits_value >> (bits_n - 1 - i) & 1) it.filled_rectangle(x, 20, w - 3, 26); else it.rectangle(x, 20, w - 3, 26);
+    if (w >= 16) it.print(x + w / 2 - 1, it.get_height(), ui::info.small, ui::COLOR_ON, ui::TextAlign::BOTTOM_CENTER,
+                          std::to_string(1 << (bits_n - 1 - i)).c_str());
+  }
+}
+
+// ---------- 27. chameleon: the lights copy the colour in front of the camera
+class Chameleon : public NeoApp {
+  uint32_t seq_ = 0;
+  const char *name_ = "none";
+  Rgb c_ = lights::BLACK;
+ public:
+  Chameleon() : NeoApp("chameleon") { cam = carry = true; }
+  void start() override { seq_ = vision::ana_seq; lights_own(true); c_ = lights::BLACK; if (!robot.camera_ok) note = "nocam"; }
+  void loop() override {
+    if (vision::ana_seq != seq_) {
+      seq_ = vision::ana_seq;
+      const float r = vision::col_r, g = vision::col_g, b = vision::col_b, m = std::max(r, std::max(g, b)), n = std::min(r, std::min(g, b));
+      if (m < 24) name_ = "dark";
+      else if (m - n < 30) name_ = m > 170 ? "white" : "grey";
+      else if (r == m) name_ = g > b + 40 ? (g > r * 0.75f ? "yellow" : "orange") : b > g + 40 ? "pink" : "red";
+      else if (g == m) name_ = b > r + 30 ? "cyan" : "green";
+      else name_ = r > g + 30 ? "purple" : "blue";
+      c_ = m < 24 ? lights::BLACK : Rgb{r / m, g / m, b / m};
+    }
+    px_clear();                                    // the front stays dark: its light would tint the picture
+    px_ring(lights::R_RL, c_);
+    px_ring(lights::R_RR, c_);
+    show_text(main_panel(), "CHAMELEON", std::string("I see: ") + name_, "", "show me a colour");
+    show_text(side_panel(), fmt("R %.0f", vision::col_r), fmt("G %.0f", vision::col_g), fmt("B %.0f", vision::col_b));
+  }
+  void telemetry(Json &j) override {
+    j.integer("r", lroundf(vision::col_r)).integer("g", lroundf(vision::col_g)).integer("b", lroundf(vision::col_b)).str("col", name_);
+  }
+};
+
+// ---------- 28. Wi-Fi hunt: lights, colour and beeps show the signal. Drive around to find the router.
+class WifiHunt : public NeoApp {
+  bool mute_ = false;
+  uint32_t beep_ms_ = 0;
+  int n_ = 0;
+ public:
+  WifiHunt() : NeoApp("wifihunt") { joy = carry = button = true; }
+  void start() override { lights_own(true); mute_ = false; }
+  void click() override { mute_ = !mute_; }
+  void loop() override {
+    joy_drive(0.6f);
+    const int dbm = rssi();
+    n_ = signal_leds(dbm);
+    px_count(n_, lights::dim(wheel_colour(n_ / 72.0f), 0.5f));       // red (cold) .. green (hot)
+    if (!mute_ && dbm && now_ms - beep_ms_ >= (uint32_t) (1600 - n_ * 60)) { beep_ms_ = now_ms; beep(1500 + n_ * 40, 40); }
+    show_big(main_panel(), dbm ? std::to_string(dbm) : "--", "dBm");
+    show_text(side_panel(), "WI-FI HUNT", dbm ? hot(n_) : "no Wi-Fi", "find the router!", mute_ ? "(quiet)" : "");
+  }
+  void cmd(const std::string &k, const std::string &v) override { if (k == "sound") mute_ = v != "1"; }
+  void telemetry(Json &j) override { j.integer("n", n_).str("st", hot(n_)).boolean("sound", !mute_); }
+};
+
+// ---------- 29. binary clock: hours on the front left ring, tens of minutes front right, minutes rear right
+class BinClock : public NeoApp {
+ public:
+  BinClock() : NeoApp("binclock") { carry = true; }
+  void start() override { lights_own(true); }
+  static void hours(ui::Display &it, int s) { bits_n = 5; bits_value = ui::info.hour; bits_title = "HOURS = " + std::to_string(ui::info.hour); draw_bits(it, s); }
+  static void minutes(ui::Display &it, int s) { bits_n = 6; bits_value = ui::info.minute; bits_title = "MINUTES = " + std::to_string(ui::info.minute); draw_bits(it, s); }
+  void loop() override {
+    stop_wheels();
+    px_clear();
+    if (ui::info.hour < 0) { show_text(main_panel(), "BINARY CLOCK", "waiting for", "the time (Wi-Fi)"); show_text(side_panel(), ""); return; }
+    ring(lights::R_FL, ui::info.hour, lights::AMBER);
+    ring(lights::R_FR, ui::info.minute / 10, lights::GREEN);
+    ring(lights::R_RR, ui::info.minute % 10, lights::GREEN);
+    ui::app_screen = true;
+    main_panel().kind = side_panel().kind = Panel::DRAW;
+    main_panel().draw = hours;
+    side_panel().draw = minutes;
+  }
+  static void ring(int r, int v, Rgb c) {          // bit 0 = centre, then front, right, rear, left
+    for (int i = 0; i < 5; i++) if (v >> i & 1) px(r, i, lights::dim(c, 0.6f));
+  }
+  void telemetry(Json &j) override {
+    if (ui::info.hour < 0) return;
+    std::string h, m;
+    for (int i = 4; i >= 0; i--) h += ui::info.hour >> i & 1 ? '1' : '0';
+    for (int i = 5; i >= 0; i--) m += ui::info.minute >> i & 1 ? '1' : '0';
+    j.str("h", h).str("m", m);
+  }
+};
+
+// ---------- 30. binary quiz: click as many times as the number says. 3 right in a row = one more bit.
+class BinQuiz : public NeoApp {
+  int bits_ = 3, target_ = 0, clicks_ = 0, score_ = 0, streak_ = 0, answer_ = 0;
+  uint32_t click_ms_ = 0, until_ = 0;
+  bool ok_ = false;
+ public:
+  BinQuiz() : NeoApp("binquiz") { button = carry = true; }
+  void start() override { bits_ = 3; score_ = streak_ = 0; target_ = 0; clicks_ = 0; until_ = 0; lights_own(true); }
+  void click() override { if (until_ == 0) { clicks_++; click_ms_ = now_ms; beep(1200, 40); } }
+  void loop() override {
+    stop_wheels();
+    if (until_ != 0 && now_ms > until_) { until_ = 0; target_ = 0; }
+    if (target_ == 0) { target_ = 1 + (int) (esp_random() % ((1u << bits_) - 1)); clicks_ = 0; }
+    if (until_ == 0 && clicks_ > 0 && now_ms - click_ms_ > 2500) {   // 2.5 s without a click = the answer
+      ok_ = clicks_ == target_;
+      answer_ = clicks_;
+      until_ = now_ms + (ok_ ? 1800 : 3500);
+      if (ok_) { score_++; if (++streak_ >= 3 && bits_ < 8) { bits_++; streak_ = 0; } ask.tune = "right:d=16,o=6,b=200:c,e,g,c7"; }
+      else { streak_ = 0; ask.tune = "wrong:d=8,o=4,b=140:g,c"; }
+    }
+    if (until_ == 0) px_count(clicks_, lights::dim(lights::BLUE, 0.5f));
+    else px_all(lights::dim(ok_ ? lights::GREEN : lights::RED, (now_ms / 150) % 2 ? 0.6f : 0.1f));
+    bits_n = until_ && bits_ < 5 ? std::max(bits_, 3) : bits_;
+    bits_value = target_;
+    bits_title = "What number?";
+    ui::app_screen = true;
+    main_panel().kind = Panel::DRAW;
+    main_panel().draw = draw_bits;
+    if (until_ == 0) show_text(side_panel(), "click it with", "USER2", "clicks: " + std::to_string(clicks_), "score " + std::to_string(score_));
+    else show_text(side_panel(), ok_ ? "RIGHT!" : "No, it was", ok_ ? "" : std::to_string(target_), "", "score " + std::to_string(score_));
+  }
+  void telemetry(Json &j) override {
+    std::string b;
+    for (int i = bits_ - 1; i >= 0; i--) b += target_ >> i & 1 ? '1' : '0';
+    j.str("num", b).integer("clicks", until_ ? answer_ : clicks_).integer("score", score_).integer("bits", bits_)
+     .str("st", until_ == 0 ? "ask" : ok_ ? "right" : "wrong");
+    if (until_ != 0) j.integer("was", target_);
+  }
+};
+
+// ---------- 31. Conway's Game of Life, started from the camera picture
+class Life : public NeoApp {
+  static const int W = vision::VF_W, H = vision::VF_H;
+  static inline uint8_t cell_[2][W * H / 8] = {};
+  static inline volatile int front_ = 0;
+  bool seeded_ = false;
+  uint32_t t_ = 0, asked_ = 0;
+  int gen_ = 0, alive_ = 0;
+  static bool get_(const uint8_t *b, int i) { return b[i >> 3] >> (i & 7) & 1; }
+  static int step_(const uint8_t *in, uint8_t *out) {   // the edges wrap round
+    int alive = 0;
+    memset(out, 0, W * H / 8);
+    for (int y = 0; y < H; y++) {
+      const int up = (y + H - 1) % H * W, down = (y + 1) % H * W, row = y * W;
+      for (int x = 0; x < W; x++) {
+        const int l = (x + W - 1) % W, r = (x + 1) % W;
+        const int n = get_(in, up + l) + get_(in, up + x) + get_(in, up + r) + get_(in, row + l) + get_(in, row + r) +
+                      get_(in, down + l) + get_(in, down + x) + get_(in, down + r);
+        if (n == 3 || (n == 2 && get_(in, row + x))) { out[(row + x) >> 3] |= 1 << ((row + x) & 7); alive++; }
+      }
+    }
+    return alive;
+  }
+  static void draw_(ui::Display &it, int) { ui::bits(it, cell_[front_]); }
+ public:
+  Life() : NeoApp("life") { cam = button = carry = picture = true; }
+  void start() override { click(); lights_own(true); }
+  void click() override { seeded_ = false; asked_ = now_ms; vision::vf_new = false; gen_ = 0; }
+  void loop() override {
+    stop_wheels();
+    if (!seeded_) {
+      if (vision::vf_new) memcpy(cell_[0], vision::vf_bits, sizeof(cell_[0]));
+      else if (now_ms - asked_ > 2000 || !robot.camera_ok) for (auto &b : cell_[0]) b = (uint8_t) (esp_random() & esp_random());   // no camera
+      else { show_text(main_panel(), "GAME OF LIFE", "smile!"); show_text(side_panel(), ""); return; }
+      vision::vf_new = false;
+      front_ = 0; gen_ = 0; seeded_ = true; t_ = now_ms;
+    }
+    if (now_ms - t_ >= 200) {
+      t_ = now_ms;
+      alive_ = step_(cell_[front_], cell_[1 - front_]);
+      front_ = 1 - front_;
+      gen_++;
+      if (alive_ < 8 || gen_ > 600) click();       // everything died, or it settled down: a new picture
+    }
+    px_count(std::min(24, alive_ * 24 / 1500), lights::dim(lights::GREEN, 0.3f));
+    ui::app_screen = true;
+    main_panel().kind = Panel::DRAW;
+    main_panel().draw = draw_;
+    show_text(side_panel(), "GAME OF LIFE", "step " + std::to_string(gen_), "alive " + std::to_string(alive_), "USER2 = again");
+  }
+  void telemetry(Json &j) override { j.integer("gen", gen_).integer("alive", alive_); }
+};
+
+// ---------- 32. QR code: scan it to open the robot's page (or to join its own network when there is no Wi-Fi)
+class QrApp : public NeoApp {
+  static inline std::string text_;
+  uint32_t t_ = 0;
+  static void draw_(ui::Display &it, int) { if (ui::info.qr != nullptr && !text_.empty()) ui::info.qr(it, text_); }
+ public:
+  QrApp() : NeoApp("qr") { carry = true; }
+  void start() override { t_ = 0; text_.clear(); }
+  void loop() override {
+    stop_wheels();
+    if (t_ == 0 || now_ms - t_ > 2000) {
+      t_ = now_ms;
+      if (robot.link && !ui::info.ip.empty() && isdigit((unsigned char) ui::info.ip[0])) text_ = "http://" + ui::info.ip + "/";
+      else text_ = "WIFI:S:" + std::string(esphome::App.get_name().c_str()) + " fallback;T:nopass;;";
+    }
+    ui::app_screen = true;
+    main_panel().kind = Panel::DRAW;
+    main_panel().draw = draw_;
+    show_text(side_panel(), "SCAN ME", "with a phone", robot.link ? ui::info.ip : "to join my Wi-Fi");
+  }
+  void telemetry(Json &j) override { j.str("text", text_); }
+};
+
+// ---------- 33. a robot pet: pat it (USER2), it gets sad, cross, sleepy...
+class Pet : public NeoApp {
+  float joy_ = 70;
+  uint32_t decay_ = 0, whine_ = 0, love_ = 0, cross_ = 0, burst_ = 0, lit_ = 0;
+  int n_ = 0, mood_ = eyes::HAPPY;
+  bool asleep_ = false;
+ public:
+  Pet() : NeoApp("pet") { button = carry = true; }
+  void start() override { joy_ = 70; decay_ = whine_ = now_ms; love_ = cross_ = 0; n_ = 0; lights_own(true); }
+  void click() override {
+    if (now_ms - burst_ > 4000) { burst_ = now_ms; n_ = 0; }
+    if (++n_ >= 6) { cross_ = now_ms + 3000; joy_ = std::max(0.0f, joy_ - 10); ask.tune = "grr:d=16,o=4,b=200:c,c#,c"; }   // too much!
+    else { joy_ = std::min(100.0f, joy_ + 12); love_ = now_ms + 2500; ask.tune = "purr:d=32,o=6,b=200:e,g,e,g,c7"; }
+  }
+  void loop() override {
+    using namespace eyes;
+    stop_wheels();
+    if (now_ms - lit_ > 1000) { lit_ = now_ms; const float l = robot.lightness(); asleep_ = l >= 0 && l < (asleep_ ? cfg.dark_below + 5 : cfg.dark_below); }
+    if (now_ms - decay_ > 4000) { decay_ = now_ms; joy_ = clampf(joy_ + (asleep_ ? 1 : -1), 0, 100); }
+    mood_ = now_ms < cross_ ? ANGRY : asleep_ ? SLEEPY : now_ms < love_ ? LOVE : joy_ >= 70 ? HAPPY : joy_ >= 25 ? NORMAL : TIRED;
+    if (mood_ == TIRED && now_ms - whine_ > 20000) { whine_ = now_ms; ask.tune = "whine:d=8,o=6,b=100:e,d,c"; }
+    show_eyes(mood_);
+    const Rgb c = mood_ == SLEEPY ? Rgb{0.12f, 0.03f, 0.18f} : mood_ == ANGRY ? lights::RED : mood_ == LOVE ? Rgb{1, 0.2f, 0.5f}
+                : mood_ == TIRED ? Rgb{0.05f, 0.1f, 0.5f} : Rgb{0.05f, 0.6f, 0.1f};
+    px_count((int) (joy_ * 24 / 100 + 0.5f), c);
+  }
+  void telemetry(Json &j) override {
+    static const char *const N[] = {"normal", "happy", "angry", "sad", "surprised", "love", "sleepy", "dizzy"};
+    j.integer("joy", lroundf(joy_)).str("st", N[mood_]);
+  }
+};
+
+// ---------- 34. colour Simon: the robot shows colours and notes; repeat them with cards in front of the camera
+class CardSimon : public NeoApp {
+  enum { PAUSE, SHOW, PLAY, WRONG, RIGHT } st_ = PAUSE;
+  std::vector<int> seq_;
+  vision::CardReader reader_;
+  int at_ = 0, slot_ = -1, best_ = 0, lit_ = -1;
+  uint32_t t_ = 0, pic_ = 0;
+  static const char *name_(int c) { static const char *const N[] = {"red", "green", "blue", "yellow"}; return c < 0 ? "none" : N[c]; }
+  void note_(int c) {
+    static const char *const T[] = {"r:d=8,o=6,b=180:c", "g:d=8,o=6,b=180:e", "b:d=8,o=6,b=180:g", "y:d=8,o=7,b=180:c"};
+    ask.tune = T[c];
+  }
+ public:
+  CardSimon() : NeoApp("cardsimon") { cam = button = carry = true; }
+  void start() override { click(); lights_own(true); if (!robot.camera_ok) note = "nocam"; }
+  void click() override { seq_.clear(); st_ = PAUSE; t_ = now_ms; lit_ = -1; }     // a new game
+  bool busy() const override { return st_ != PLAY; }
+  void loop() override {
+    static const Rgb C[4] = {lights::RED, lights::GREEN, lights::BLUE, {1, 0.6f, 0}};
+    stop_wheels();
+    switch (st_) {
+      case PAUSE:
+        lit_ = -1;
+        if (now_ms - t_ < 1200) break;
+        seq_.push_back(esp_random() % 4);
+        st_ = SHOW; t_ = now_ms; slot_ = -1;
+        break;
+      case SHOW: {                                 // 0.5 s lit, 0.25 s dark each
+        const int s = (now_ms - t_) / 750;
+        if (s >= (int) seq_.size()) { st_ = PLAY; at_ = 0; t_ = now_ms; lit_ = -1; reader_.reset(); pic_ = vision::ana_seq; break; }
+        if ((now_ms - t_) % 750 < 500) { if (s != slot_) { slot_ = s; lit_ = seq_[s]; note_(lit_); } } else lit_ = -1;
+        break;
+      }
+      case PLAY:
+        if (vision::ana_seq != pic_) {
+          pic_ = vision::ana_seq;
+          const int c = reader_.feed(vision::classify_colour((int) vision::col_r, (int) vision::col_g, (int) vision::col_b));
+          if (c >= 0) {
+            lit_ = c; t_ = now_ms;
+            if (c != seq_[at_]) st_ = WRONG;
+            else { note_(c); if (++at_ == (int) seq_.size()) { st_ = RIGHT; best_ = std::max(best_, (int) seq_.size()); ask.tune = "win:d=16,o=6,b=200:c,e,g,c7"; } }
+          }
+        }
+        if (st_ == PLAY && now_ms - t_ > 12000) st_ = WRONG;
+        if (st_ == WRONG) { t_ = now_ms; ask.tune = "lose:d=8,o=4,b=120:g,e,c"; }
+        break;
+      case WRONG: lit_ = (now_ms - t_) / 250 % 2 ? -1 : 0; if (now_ms - t_ > 2500) click(); break;
+      case RIGHT: if (now_ms - t_ > 1000) { st_ = PAUSE; t_ = now_ms; } break;
+    }
+    px_clear();                                    // the front stays dark: its light would tint the cards
+    if (lit_ >= 0) { px_ring(lights::R_RL, C[lit_]); px_ring(lights::R_RR, C[lit_]); if (st_ == SHOW) { px_ring(lights::R_FL, C[lit_]); px_ring(lights::R_FR, C[lit_]); } }
+    show_text(main_panel(), "SIMON " + std::to_string(seq_.size()), st_ == PLAY ? "your turn: cards!" : st_ == WRONG ? "oops!" : st_ == RIGHT ? "YES!" : "watch me",
+              st_ == PLAY || st_ == SHOW ? name_(lit_) : "", "best " + std::to_string(best_));
+    show_panel_eyes(side_panel(), st_ == WRONG ? eyes::TIRED : st_ == RIGHT ? eyes::HAPPY : eyes::NORMAL);
+  }
+  void telemetry(Json &j) override {
+    j.integer("round", seq_.size()).integer("at", at_).integer("best", best_).str("col", name_(lit_))
+     .str("st", st_ == PLAY ? "yourturn" : st_ == WRONG ? "wrong" : st_ == RIGHT ? "right" : "watch");
+  }
+};
+
+// ---------- 35. Wi-Fi treasure: hide and seek with radio waves
+// No name = this robot is the treasure (it calls out on the network 4 times a second). The last 6 characters of
+// another robot's Wi-Fi address (or a phone's) = hunt it: the radio listens to that one device and shows how strong.
+namespace treasure {
+static volatile uint8_t tgt[3] = {0, 0, 0};
+static volatile int rssi_sum = 0, rssi_n = 0;
+static bool listening = false;
+static int sock = -1;
+static void IRAM_ATTR on_frame(void *buf, wifi_promiscuous_pkt_type_t) {
+  const auto *pkt = (const wifi_promiscuous_pkt_t *) buf;
+  if (pkt->rx_ctrl.sig_len < 16) return;
+  const uint8_t *a2 = pkt->payload + 10;           // frame control 2, duration 2, address 1 (6): then who sent it
+  if (a2[3] != tgt[0] || a2[4] != tgt[1] || a2[5] != tgt[2]) return;
+  rssi_sum = rssi_sum + pkt->rx_ctrl.rssi;
+  rssi_n = rssi_n + 1;
+}
+inline bool parse(const std::string &s, uint8_t out[3]) {   // "86384c", "3c:71:bf:86:38:4c": the last 6 hex digits
+  std::string hex;
+  for (char c : s) if (isxdigit((unsigned char) c)) hex += c;
+  if (hex.size() < 6) return false;
+  hex = hex.substr(hex.size() - 6);
+  for (int i = 0; i < 3; i++) out[i] = (uint8_t) strtol(hex.substr(i * 2, 2).c_str(), nullptr, 16);
+  return true;
+}
+inline bool listen(const uint8_t t[3]) {
+  tgt[0] = t[0]; tgt[1] = t[1]; tgt[2] = t[2];
+  rssi_sum = 0; rssi_n = 0;
+  if (listening) return true;
+  wifi_promiscuous_filter_t f = {};
+  f.filter_mask = WIFI_PROMIS_FILTER_MASK_DATA | WIFI_PROMIS_FILTER_MASK_MGMT;
+  esp_wifi_set_promiscuous_filter(&f);
+  esp_wifi_set_promiscuous_rx_cb(&on_frame);
+  listening = esp_wifi_set_promiscuous(true) == ESP_OK;
+  return listening;
+}
+inline int take() {                                // average since the last call, 0 = nothing heard
+  const int n = rssi_n, sum = rssi_sum;
+  rssi_n = 0; rssi_sum = 0;
+  return n ? sum / n : 0;
+}
+inline void beacon() {
+  if (sock < 0) {
+    sock = ::lwip_socket(AF_INET, SOCK_DGRAM, 0);
+    if (sock < 0) return;
+    int yes = 1;
+    ::lwip_setsockopt(sock, SOL_SOCKET, SO_BROADCAST, &yes, sizeof(yes));
+  }
+  struct sockaddr_in to = {};
+  to.sin_family = AF_INET;
+  to.sin_port = htons(9);                          // the "discard" port: nobody answers
+  to.sin_addr.s_addr = htonl(INADDR_BROADCAST);
+  ::lwip_sendto(sock, "treasure", 8, MSG_DONTWAIT, (struct sockaddr *) &to, sizeof(to));
+}
+inline void end() {
+  if (listening) { esp_wifi_set_promiscuous(false); listening = false; }
+  if (sock >= 0) { ::lwip_close(sock); sock = -1; }
+}
+}  // namespace treasure
+class Treasure : public NeoApp {
+  std::string want_, me_;
+  bool hunt_ = false, mute_ = false, bad_ = false;
+  uint32_t send_ = 0, take_ = 0, heard_ = 0, beep_ms_ = 0;
+  int dbm_ = 0, n_ = 0;
+ public:
+  Treasure() : NeoApp("treasure") { joy = button = carry = true; }
+  void start() override {
+    lights_own(true);
+    want_.clear(); hunt_ = bad_ = mute_ = false; dbm_ = n_ = 0; heard_ = 0;
+    me_ = esphome::get_mac_address().substr(6);
+  }
+  void stop() override { treasure::end(); }
+  void click() override { mute_ = !mute_; }
+  bool busy() const override { return !hunt_; }     // hidden: it must stay on
+  void loop() override {
+    if (!hunt_) {
+      stop_wheels();
+      if (now_ms - send_ >= 250) { send_ = now_ms; treasure::beacon(); }
+      for (int i = 0; i < 24; i++) lights::app_px[i] = (now_ms / 300 + i) % 2 ? lights::dim(lights::AMBER, 0.4f) : lights::BLACK;
+      show_text(main_panel(), "I am the", "TREASURE!", "hide me");
+      show_text(side_panel(), "find me:", me_, bad_ ? "(6 letters please)" : "");
+      return;
+    }
+    joy_drive(0.6f);
+    if (now_ms - take_ >= 500) {
+      take_ = now_ms;
+      const int r = treasure::take();
+      if (r) { heard_ = now_ms; dbm_ = dbm_ ? (dbm_ * 2 + r) / 3 : r; }
+      if (now_ms - heard_ > 4000) dbm_ = 0;        // not heard for 4 s: lost
+      n_ = signal_leds(dbm_);
+    }
+    if (dbm_) px_count(n_, lights::dim(wheel_colour(n_ / 72.0f), 0.5f)); else px_all(Rgb{0.02f, 0.02f, 0.08f});
+    if (!mute_ && dbm_ && now_ms - beep_ms_ >= (uint32_t) (1600 - n_ * 60)) { beep_ms_ = now_ms; beep(1500 + n_ * 40, 40); }
+    show_big(main_panel(), dbm_ ? std::to_string(dbm_) : "--", "dBm");
+    show_text(side_panel(), "hunting", want_, dbm_ ? hot(n_) : "can't hear it");
+  }
+  void cmd(const std::string &k, const std::string &v) override {
+    if (k == "sound") mute_ = v != "1";
+    if (k != "find") return;
+    uint8_t t[3];
+    want_ = v.substr(0, 17);
+    bad_ = false; dbm_ = n_ = 0; heard_ = 0;
+    treasure::end();
+    hunt_ = !want_.empty() && treasure::parse(want_, t);
+    if (hunt_) hunt_ = treasure::listen(t); else bad_ = !want_.empty();
+  }
+  void telemetry(Json &j) override {
+    j.str("me", me_).str("want", hunt_ ? want_ : "").integer("dbm", dbm_).integer("n", n_)
+     .str("st", bad_ ? "sixletters" : !hunt_ ? "treasure" : dbm_ == 0 ? "lost" : hot(n_));
+  }
+};
+
 // ------------------------------------------------------------------ the list, switching, the loop
 static std::vector<NeoApp *> list;
 static NeoApp *cur = nullptr;
@@ -1451,6 +1884,8 @@ inline void switch_to(NeoApp *a) {
   robot.app_joy = a->joy;
   robot.app_cam = a->cam;
   robot.app_carry = a->carry;
+  robot.app_button = a->button;
+  robot.app_click = false;
   robot.app_on = a != home;
   if (robot.app_on && robot.demo != D_OFF) { robot.set_demo(D_OFF); ask.demo = D_OFF; }
   cur = a;
@@ -1479,6 +1914,7 @@ inline void handle(const Msg &m) {
     return;
   }
   if (m.k == "@clear") { es.clear(); return; }
+  if (cur != nullptr && m.k == "click") { cur->click(); return; }
   if (cur != nullptr) cur->cmd(m.k, m.v);
 }
 
@@ -1524,6 +1960,7 @@ inline void tick(uint32_t now, float dt) {
     if (!cur->carry && gyro_ok() && board().tilt > 45) estop("tilt");
     if (robot.low_batt) estop("battery");
     if (robot.app_stop_event && strcmp(cur->id, "estop") != 0) { robot.app_stop_event = false; estop("button"); }
+    if (robot.app_click) { robot.app_click = false; cur->click(); }
     cur->loop();
     // The page asks for news 4 times a second. Silence = phone locked, out of range or page closed: no wheels
     // without someone who can press STOP.
@@ -1543,7 +1980,7 @@ inline void tick(uint32_t now, float dt) {
 inline bool on_frame(const uint8_t *d, size_t len) {
   if (!robot.app_on || cur == nullptr || !cur->cam) return false;
   if (photo_wanted) { photo_wanted = false; photo_add(d, len); }
-  vision::submit(d, len, vision::JOB_ANALYSE, robot.standing());
+  vision::submit(d, len, cur->picture ? vision::JOB_VIEWFINDER : vision::JOB_ANALYSE, robot.standing());
   return true;
 }
 
@@ -1638,7 +2075,8 @@ inline void begin() {
   list = {home = new Home(), new DriveApp(), new TelemetryApp(), new StatusApp(), new LightsApp(), new EstopApp(),
           new DistLab(), new LightLog(), new Incline(), new WifiMap(), new MotorBench(), new SpeedTest(), new Endurance(),
           new Avoid(), new Parking(), new Straight(), new Turns(), new Radar(), new Follow(), new LineFollow(), new Colors(),
-          new Guard(), new LiftAlarm(), new Bumps(), new Timelapse(), new Replay(), new Mission()};
+          new Guard(), new LiftAlarm(), new Bumps(), new Timelapse(), new Replay(), new Mission(),
+          new Chameleon(), new WifiHunt(), new BinClock(), new BinQuiz(), new Life(), new QrApp(), new Pet(), new CardSimon(), new Treasure()};
   switch_to(home);
   robot.app_tick = tick;
   robot.app_end = [] { switch_to(home); };

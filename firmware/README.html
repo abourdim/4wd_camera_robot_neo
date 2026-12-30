@@ -114,11 +114,54 @@ four notes. With the slide switch <strong>SW3</strong>, the firmware never touch
 <td>Battery test with everything on. Lift the robot</td>
 <td></td>
 </tr>
+<tr>
+<td>Line follower 🛣️</td>
+<td>Follows tape on the floor. Tape across the track = finish line, lap times</td>
+<td>camera</td>
+</tr>
+<tr>
+<td>Colour cards 🎨</td>
+<td>Paper cards on the floor are orders: green dash, red stop, blue left, yellow right</td>
+<td>camera</td>
+</tr>
+<tr>
+<td>Maze 🧩</td>
+<td>Right hand on the wall</td>
+<td>bumpers or distance sensor</td>
+</tr>
+<tr>
+<td>Colour hunt 🎯</td>
+<td>Finds the <em>Hunt colour</em> and drives to it</td>
+<td>camera</td>
+</tr>
+<tr>
+<td>Card coder 🃏</td>
+<td>Show colour cards one by one, press USER2: they run as a Turtle program</td>
+<td>camera</td>
+</tr>
+<tr>
+<td>Jedi 🖐️</td>
+<td>Wave a hand: it turns, or backs away</td>
+<td>camera</td>
+</tr>
 </tbody>
 </table>
 <p>Also: photo booth, peekaboo, eyes that follow motion, Morse key and sender, clock on the two screens.</p>
+<h2 id="the-web-page">The web page</h2>
+<p>One tab per group, in English, French or Arabic (🌐 at the top). At the bottom, four buttons:</p>
+<ul>
+<li><strong>🎮 Drive pad</strong>: camera, joystick, phone tilt, keyboard.</li>
+<li><strong>🔬 Apps</strong>: the learning apps, see below.</li>
+<li><strong>📷 Studio</strong>: photos, videos, stop-motion, time-lapse, fun filters, a colour picker that lights the robot, and
+  the camera settings (size, brightness, effect...). The video has one viewer place: close the Drive pad first.</li>
+<li><strong>❓ Help</strong>: one sentence for every option. The small <strong>?</strong> beside an option shows the same.</li>
+</ul>
+<p>Three tabs have a panel of their own: <strong>🚗 Drive</strong> (arrows, record and replay, live map, dance DJ), <strong>🐢 Turtle</strong>
+(blocks, draw a path, write your name, light painting, film each step, open and save) and <strong>🎮 Demos</strong> (a card each).</p>
+<p>The page is <code>web_page.js</code>, made by <code>make_web_js.py</code> from ESPHome's own page and our scripts. <code>launch.sh</code> makes it
+before each compile. If you compile without <code>launch.sh</code>, run <code>make_web_js.py</code> first after changing a script.</p>
 <h2 id="apps">Apps 🔬</h2>
-<p>The <strong>🔬 Apps</strong> button (above the Drive pad) opens 26 apps for learning, in French, English or Arabic. The page is
+<p>The <strong>🔬 Apps</strong> button (above the Drive pad) opens 35 apps for learning, in French, English or Arabic. The page is
 also at <code>http://neo-robot.local/neo/</code>. Each app says what it does and what it teaches, shows its values live, and
 most can download their measurements as a CSV file for a spreadsheet. The big <strong>STOP</strong> button stops the app and the
 wheels, and a running demo too. The demos above stay as they are.</p>
@@ -150,6 +193,10 @@ wheels, and a running demo too. The demos above stay as they are.</p>
 <td><strong>Programming</strong></td>
 <td>25 Record and replay · 26 Waypoint mission (<code>forward 50</code>, <code>turn 90</code>, <code>wait 2</code>… in French or English)</td>
 </tr>
+<tr>
+<td><strong>Lab games</strong></td>
+<td>27 Chameleon · 28 Wi-Fi hunt · 29 Binary clock · 30 Binary quiz · 31 Game of Life · 32 QR code · 33 Robot pet · 34 Colour Simon (with cards) · 35 Wi-Fi treasure (hide and seek between robots)</td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -174,7 +221,7 @@ wheels, and a running demo too. The demos above stay as they are.</p>
   side up a positive roll. If both are reversed, set it to -1. "Up" is measured by itself at the start;
 - that the XL9535 interrupt reaches IO13: without it, the Emergency stop app shows <code>--</code> for the reaction time
   (the stop itself still works);
-- the line follower and colour cards: the thresholds depend on the floor and the light.</p>
+- the line follower, colour cards, colour hunt and card games: the thresholds depend on the floor and the light.</p>
 <p>To try the page without a robot: copy the HTML between the two <code>NEOHTML</code> markers of <code>neo_apps_page.h</code> into a file
 and open it in a browser with <code>?demo</code> at the end of the address. It then answers with made-up values.</p>
 <h2 id="safety">Safety</h2>
@@ -190,6 +237,9 @@ and open it in a browser with <code>?demo</code> at the end of the address. It t
   the same network can drive the robot and see its camera.</li>
 </ul>
 <h2 id="new-compared-with-the-2wd-robot">New compared with the 2WD robot</h2>
+<p>The web page, the Studio, the Turtle, Drive and Demos panels, six demos and the lab games come from the ESP32-CAM
+plugin v5 (<code>024_esp32_cam_plugin_v5</code>). Not ported from it: the start-up demo, the guard dog's bark and photo, the
+night light, and the command-line tools for a class (<code>robot.py</code>).</p>
 <p>Four motors on the PCA9685, brakes for obstacles, bumpers by side, gyro (drives straight, exact turns, notices falls
 and shakes), battery percentage, soft power, two-screen eyes, automatic car lights (head, tail, brake, reverse, turn
 signals), 12 light modes, four servos, five new demos (Keep distance, Simon, Theremin, Dance as a demo, and choosing
@@ -267,11 +317,15 @@ from 1.5 kHz to 50 Hz, and the motors run a little rougher. Leave it off without
 </tr>
 <tr>
 <td><code>neo_apps.h</code>, <code>neo_apps_page.h</code></td>
-<td>The 26 apps and their page</td>
+<td>The 35 apps and their page</td>
 </tr>
 <tr>
-<td><code>drive.js</code></td>
-<td>The 🎮 Drive pad and the 🔬 Apps button</td>
+<td><code>page.js</code>, <code>help.js</code>, <code>drive.js</code>, <code>studio.js</code></td>
+<td>The web page: tabs, languages and panels; help; Drive pad and Apps button; Studio</td>
+</tr>
+<tr>
+<td><code>make_web_js.py</code>, <code>web_page.js</code></td>
+<td>Joins them with ESPHome's page; the result (do not edit)</td>
 </tr>
 <tr>
 <td><code>launch.sh</code></td>

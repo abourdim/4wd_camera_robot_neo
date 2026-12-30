@@ -27,11 +27,13 @@ using esphome::millis;
 //   gray[]      128x64 auto-contrast grey picture (viewfinder, photo booth)
 //   track_*     where something moved, from a 32x16 grid of brightness averages
 static const int VF_W = 128, VF_H = 64;          // OLED size
-static const int SRC_W = 160, SRC_H = 120;       // 320x240 JPEG decoded at 1/2 scale (picture)
-                                                 // or 80x60 at 1/4 scale (tracking only, ~4x faster)
+static const int MAX_DEC_PIXELS = 400 * 300;     // the camera sends up to 800x600: decoded at 1/2 scale (picture)
+                                                 // or 1/4 scale (tracking, apps: ~4x faster)
 static const int GRID_W = 32, GRID_H = 16;       // motion grid: 4x4 OLED pixels per cell
 
-static uint16_t *vf_rgb = nullptr;               // 160x120 RGB565, in PSRAM
+static uint16_t *vf_rgb = nullptr;               // decoded RGB565, in PSRAM
+static size_t vf_rgb_cap = 0;                    // its size in bytes
+static int dec_w = 80, dec_h = 60;               // size of the last decoded picture
 static int16_t gray[VF_W * VF_H];                // last picture, 0..255 after auto contrast
 static uint8_t vf_bits[VF_W * VF_H / 8];         // viewfinder, 1 bit per OLED pixel
 static uint8_t photo_bits[VF_W * VF_H / 8];      // photo booth picture
@@ -47,6 +49,26 @@ static uint32_t track_ms = 0;                    // millis() of the last valid d
 static bool track_reset = false;                 // set when the robot moved: drop the old grid
 static uint32_t decode_ms = 0;                   // how long the last decode took
 
+// Width and height from the JPEG frame header (SOFn marker)
+inline bool jpeg_size(const uint8_t *p, size_t n, int &w, int &h) {
+  if (n < 4 || p[0] != 0xFF || p[1] != 0xD8) return false;
+  size_t i = 2;
+  while (i + 9 < n) {
+    if (p[i] != 0xFF) { i++; continue; }
+    const uint8_t m = p[i + 1];
+    if (m == 0xFF) { i++; continue; }                               // fill byte
+    if (m == 0x01 || (m >= 0xD0 && m <= 0xD8)) { i += 2; continue; }  // markers without a length
+    if (m >= 0xC0 && m <= 0xCF && m != 0xC4 && m != 0xC8 && m != 0xCC) {
+      h = (p[i + 5] << 8) | p[i + 6];
+      w = (p[i + 7] << 8) | p[i + 8];
+      return w > 0 && h > 0;
+    }
+    if (m == 0xDA || m == 0xD9) return false;                       // scan / end before a frame header
+    i += 2 + ((p[i + 2] << 8) | p[i + 3]);
+  }
+  return false;
+}
+
 // Decode a frame into gray[] and update the motion tracking.
 // still = false while the robot drives / the camera is covered: the whole
 // picture changes then, so the frame only becomes the new reference.
@@ -55,12 +77,21 @@ static uint32_t decode_ms = 0;                   // how long the last decode too
 inline bool decode_gray(const uint8_t *jpg, size_t len, bool still, uint32_t now, bool full = true) {
   if (jpg == nullptr || len < 100) return false;
   const uint32_t t0 = millis();
-  const int sw = full ? SRC_W : SRC_W / 2, sh = full ? SRC_H : SRC_H / 2;
-  if (vf_rgb == nullptr) {
-    vf_rgb = (uint16_t *) heap_caps_malloc(SRC_W * SRC_H * 2, MALLOC_CAP_SPIRAM);
+  int jw = 0, jh = 0;
+  if (!jpeg_size(jpg, len, jw, jh)) return false;
+  const int scale = full ? 2 : 4;
+  const int sw = (jw + scale - 1) / scale, sh = (jh + scale - 1) / scale;
+  if (sw < 24 || sh < 24 || sw * sh > MAX_DEC_PIXELS) return false;
+  // jpg2rgb565 is not told the size of the buffer: make sure the whole picture fits, and a row of blocks more
+  const size_t need = (size_t) (sw + 16) * (sh + 16) * 2;
+  if (need > vf_rgb_cap) {
+    if (vf_rgb != nullptr) heap_caps_free(vf_rgb);
+    vf_rgb = (uint16_t *) heap_caps_malloc(need, MALLOC_CAP_SPIRAM);
+    vf_rgb_cap = vf_rgb != nullptr ? need : 0;
     if (vf_rgb == nullptr) return false;
   }
   if (!jpg2rgb565(jpg, len, (uint8_t *) vf_rgb, full ? JPG_SCALE_2X : JPG_SCALE_4X)) return false;
+  dec_w = sw; dec_h = sh;
 
   static uint16_t grid_sum[GRID_W * GRID_H];
   memset(grid_sum, 0, sizeof(grid_sum));
@@ -158,7 +189,7 @@ static TaskHandle_t job_task = nullptr;
 // ------------------------------------------------------------------ for the apps (neo_apps.h)
 // JOB_ANALYSE decodes at 1/4 scale (80 x 60) and measures two things:
 //   line : where the dark (or light) tape is, in a band across the bottom third of the picture
-//   colour : the average colour of the 20 x 20 square in the middle
+//   colour : the average colour of the square in the middle, of the floor just ahead, and where a colour is (hunt)
 // The motion grid above runs too: track_strength is the part of the picture that changed.
 static volatile uint32_t ana_seq = 0;            // counts the analysed frames
 static int line_thr_user = 0;                    // 0 = automatic threshold
@@ -166,6 +197,38 @@ static bool line_dark = true;                    // a dark line on a light floor
 static float line_cx = NAN;                      // 0 .. ana_w, NAN = no line seen
 static int line_thr = 0, ana_w = 80, ana_h = 60;
 static float col_r = 0, col_g = 0, col_b = 0;    // 0 .. 255
+static bool line_wide = false;                   // tape right across the picture: the finish line
+static float floor_r = 0, floor_g = 0, floor_b = 0;   // the floor just ahead (colour cards)
+static volatile int hunt_target = -1;            // colour the Colour hunt looks for, -1 = none
+static bool hunt_ok = false;
+static float hunt_x = 0, hunt_wide = 0;          // where it is, -1 left .. 1 right, and how much of the width it covers
+
+// A paper card or a toy seen by the camera: red, green, blue, yellow, or none (grey or white, or too dark to tell).
+// Same order as "Hunt colour" on the page.
+enum Colour : int { COL_NONE = -1, COL_RED = 0, COL_GREEN, COL_BLUE, COL_YELLOW };
+inline int classify_colour(int r, int g, int b) {
+  const int mx = r > g ? (r > b ? r : b) : (g > b ? g : b), mn = r < g ? (r < b ? r : b) : (g < b ? g : b);
+  if (mx < 50) return COL_NONE;                        // too dark
+  if ((mx - mn) * 100 < 35 * mx) return COL_NONE;      // grey, white, beige: not a colour
+  if (r * 10 > b * 16 && g * 10 > b * 16 && abs(r - g) * 10 < mx * 3) return COL_YELLOW;
+  if (r == mx) return g * 10 < r * 6 ? COL_RED : COL_YELLOW;     // orange paper counts as yellow
+  return g == mx ? COL_GREEN : COL_BLUE;
+}
+// Cards held up to the camera, one at a time: a colour counts once two pictures in a row show it. The same colour
+// again only counts after the card was taken away.
+struct CardReader {
+  int last = COL_NONE, votes = 0, taken = COL_NONE;
+  bool away = true;
+  void reset() { *this = CardReader(); }
+  int feed(int col) {                                  // -> the colour taken now, or COL_NONE
+    if (col == COL_NONE) { away = true; votes = 0; last = COL_NONE; return COL_NONE; }
+    votes = col == last ? votes + 1 : 1;
+    last = col;
+    if (votes < 2 || (!away && col == taken)) return COL_NONE;
+    away = false; taken = col;
+    return col;
+  }
+};
 
 inline void rgb_at(const uint16_t *p, int &r, int &g, int &b) {
   r = (*p >> 11) << 3; g = ((*p >> 5) & 0x3F) << 2; b = (*p & 0x1F) << 3;
@@ -173,8 +236,9 @@ inline void rgb_at(const uint16_t *p, int &r, int &g, int &b) {
 inline void analyse(int w, int h) {
   int r, g, b;
   long sr = 0, sg = 0, sb = 0, n = 0;
-  for (int y = h / 2 - 10; y < h / 2 + 10; y++)
-    for (int x = w / 2 - 10; x < w / 2 + 10; x++) { rgb_at(vf_rgb + y * w + x, r, g, b); sr += r; sg += g; sb += b; n++; }
+  const int q = w / 8;                               // half the side of the square (10 pixels at 320x240)
+  for (int y = h / 2 - q; y < h / 2 + q; y++)
+    for (int x = w / 2 - q; x < w / 2 + q; x++) { rgb_at(vf_rgb + y * w + x, r, g, b); sr += r; sg += g; sb += b; n++; }
   col_r = (float) sr / n; col_g = (float) sg / n; col_b = (float) sb / n;
   const int y0 = h * 2 / 3, y1 = h - 2;
   long sum = 0; n = 0;
@@ -190,6 +254,22 @@ inline void analyse(int w, int h) {
       if (line_dark ? v < line_thr : v > line_thr) { sx += x; cnt++; }
     }
   line_cx = cnt > n / 50 && cnt < n * 6 / 10 ? (float) sx / cnt : NAN;   // a few pixels = noise, most = no line
+  line_wide = cnt >= n * 6 / 10;
+  sr = sg = sb = n = 0;                            // the floor just ahead: bottom quarter, middle third
+  for (int y = h * 3 / 4; y < h; y++)
+    for (int x = w / 3; x < w * 2 / 3; x++) { rgb_at(vf_rgb + y * w + x, r, g, b); sr += r; sg += g; sb += b; n++; }
+  floor_r = (float) sr / n; floor_g = (float) sg / n; floor_b = (float) sb / n;
+  if (hunt_target >= 0) {                          // columns with several matching pixels make the target
+    float tx = 0;
+    int cols = 0;
+    for (int x = 0; x < w; x++) {
+      int hit = 0;
+      for (int y = 0; y < h; y++) { rgb_at(vf_rgb + y * w + x, r, g, b); if (classify_colour(r, g, b) == hunt_target) hit++; }
+      if (hit * 16 >= h) { tx += x; cols++; }
+    }
+    hunt_ok = cols * 40 >= w;                      // a few columns: not a speck of noise
+    if (hunt_ok) { hunt_x = tx / cols / (w - 1) * 2 - 1; hunt_wide = (float) cols / w; }
+  } else hunt_ok = false;
   ana_w = w; ana_h = h;
 }
 
@@ -198,7 +278,7 @@ inline void job_loop(void *) {
     ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
     const JobKind kind = job_kind;
     const bool ok = decode_gray(job_buf, job_len, job_still && kind != JOB_PHOTO, millis(), kind != JOB_TRACK && kind != JOB_ANALYSE);
-    if (ok && kind == JOB_ANALYSE) { analyse(SRC_W / 2, SRC_H / 2); ana_seq = ana_seq + 1; }
+    if (ok && kind == JOB_ANALYSE) { analyse(dec_w, dec_h); ana_seq = ana_seq + 1; }
     if (ok && kind == JOB_VIEWFINDER) { dither(vf_bits); vf_valid = true; vf_new = true; }
     if (ok && kind == JOB_PHOTO) { dither(photo_bits); photo_valid = true; }
     if (kind == JOB_PHOTO) photo_done = true;    // also on failure, so the booth goes on
